@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.env
+.local-db/
+.local-db-test/
+src/generated/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
+.next-test/
+capture_ngulik_data_com/
+*.log
