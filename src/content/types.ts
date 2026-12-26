@@ -1,0 +1,114 @@
+import type { Cells, Formats } from "@/lib/sheet/engine";
+
+export const locales = ["id", "en"] as const;
+export type Locale = (typeof locales)[number];
+export const isLocale = (v: string): v is Locale =>
+  (locales as readonly string[]).includes(v);
+export type L = Record<Locale, string>;
+
+export type Level = "easy" | "medium" | "hard" | "case";
+export const levelPoints: Record<Level, number> = {
+  easy: 10,
+  medium: 20,
+  hard: 30,
+  case: 50,
+};
+
+export type Exercise = {
+  id: string;
+  /** Function drilled, or "CASE" for a work case. */
+  fn: string;
+  topic: TopicId;
+  level: Level;
+  free?: boolean;
+  title: L;
+  story: L;
+  task: L;
+  cells: Cells;
+  formats?: Formats;
+  solution: Cells;
+  requires: string[];
+  vary?: Cells;
+  hints: L[];
+};
+
+export const topicIds = [
+  "basic",
+  "stats",
+  "conditional",
+  "logic",
+  "lookup",
+  "text",
+  "numdate",
+] as const;
+export type TopicId = (typeof topicIds)[number];
+
+export type Block =
+  | { k: "p"; text: L }
+  | { k: "h"; text: L }
+  | { k: "tip"; text: L }
+  | { k: "video"; youtubeId: string; title: L }
+  | { k: "sheet"; cells: Cells; formats?: Formats; caption: L; select?: string };
+
+export type Question = { q: L; options: L[]; answer: number; why: L };
+
+export type Lesson = { slug: string; title: L; minutes: number } & (
+  | { type: "read"; blocks: Block[] }
+  | { type: "quiz"; questions: Question[] }
+  | { type: "practice"; exercise: string }
+);
+export type Module = { title: L; free?: boolean; lessons: Lesson[] };
+/** Solid cover colours, defined as tokens in globals.css. */
+export const covers = ["green", "forest", "blue", "amber", "red", "teal"] as const;
+export type Cover = (typeof covers)[number];
+export type Course = {
+  slug: string;
+  /** A case study is one job told in stages. It gives points but no certificate. */
+  kind: "course" | "case";
+  color: Cover;
+  /** Short formula printed on the cover. */
+  cover: string;
+  title: L;
+  summary: L;
+  outcomes: L[];
+  modules: Module[];
+};
+
+/** What the owner manages in the CMS besides content. */
+export type SiteData = {
+  price: number;
+  priceBefore: number;
+  whatsapp: string;
+  instructions: string;
+  privacy: L;
+  terms: L;
+};
+
+/** Pure helpers for walking through a course. */
+export const lessonsOf = (course: Course) =>
+  course.modules.flatMap((m) => m.lessons.map((lesson) => ({ lesson, module: m })));
+export const lessonKey = (course: string, lesson: string) => `${course}/${lesson}`;
+export const courseMinutes = (course: Course) =>
+  lessonsOf(course).reduce((sum, { lesson }) => sum + lesson.minutes, 0);
+
+/** Builds cells from rows written as text: columns split by "|". */
+export function table(rows: string, startRow = 1): Cells {
+  const cells: Cells = {};
+  rows
+    .trim()
+    .split("\n")
+    .forEach((line, r) =>
+      line.split("|").forEach((value, c) => {
+        if (value !== "")
+          cells[`${String.fromCharCode(65 + c)}${r + startRow}`] = value;
+      }),
+    );
+  return cells;
+}
+/** Same format for a run of cells: span("B", 2, 5, "idr"). */
+export function span<T>(cols: string, from: number, to: number, value: T) {
+  const out: Record<string, T> = {};
+  for (const col of cols)
+    for (let r = from; r <= to; r++) out[`${col}${r}`] = value;
+  return out;
+}

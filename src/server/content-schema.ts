@@ -1,0 +1,50 @@
+import { z } from "zod";
+import { covers, topicIds } from "@/content/types";
+import { ALL_FUNCTIONS } from "@/lib/sheet/functions";
+import { MAX_ROWS } from "@/lib/sheet/parser";
+
+/** Shapes accepted from the CMS. Unknown keys are dropped. */
+const text = (max: number) =>
+  z.object({ id: z.string().trim().max(max), en: z.string().trim().max(max) }).transform((v) => ({ id: v.id, en: v.en || v.id }));
+const address = z.string().regex(/^[A-Z][1-9]\d{0,2}$/).refine((a) => Number(a.slice(1)) <= MAX_ROWS);
+export const slugShape = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(70);
+const cells = z.record(address, z.string().max(400)).refine((c) => Object.keys(c).length <= 600);
+const filled = cells.transform((c) => Object.fromEntries(Object.entries(c).filter(([, v]) => v !== "")));
+const formats = z.record(address, z.enum(["idr", "num", "pct", "date"])).optional();
+
+const block = z.discriminatedUnion("k", [
+  z.object({ k: z.enum(["p", "h", "tip"]), text: text(3000) }),
+  z.object({ k: z.literal("video"), youtubeId: z.string().regex(/^([\w-]{11})?$/), title: text(160) }),
+  z.object({ k: z.literal("sheet"), cells: filled, formats, caption: text(400), select: address.optional() }),
+]);
+const question = z.object({ q: text(400), options: z.array(text(200)).max(6), answer: z.number().int().min(0).max(5), why: text(400) });
+const base = { slug: z.union([slugShape, z.literal("")]), title: text(120), minutes: z.number().int().min(1).max(240) };
+const lesson = z.discriminatedUnion("type", [
+  z.object({ ...base, type: z.literal("read"), blocks: z.array(block).max(60) }),
+  z.object({ ...base, type: z.literal("quiz"), questions: z.array(question).max(30) }),
+  z.object({ ...base, type: z.literal("practice"), exercise: z.string().max(80) }),
+]);
+export const courseShape = z.object({
+  title: text(90), summary: text(240), color: z.enum(covers), cover: z.string().trim().max(24),
+  outcomes: z.array(text(140)).max(8).transform((list) => list.filter((o) => o.id)),
+  modules: z.array(z.object({ title: text(90), free: z.boolean().optional(), lessons: z.array(lesson).max(60) })).max(20),
+});
+export const exerciseShape = z.object({
+  title: text(120), story: text(600), task: text(600), topic: z.enum(topicIds), level: z.enum(["easy", "medium", "hard", "case"]), free: z.boolean().optional(),
+  cells: filled, formats, solution: filled, vary: cells.optional(),
+  requires: z.array(z.string().refine((f) => ALL_FUNCTIONS.includes(f))).max(8),
+  hints: z.array(text(400)).max(6).transform((list) => list.filter((h) => h.id)),
+});
+export const siteShape = z.object({
+  price: z.number().int().min(1000).max(100_000_000), priceBefore: z.number().int().min(0).max(100_000_000),
+  whatsapp: z.string().transform((v) => v.replace(/\D/g, "").replace(/^0/, "62")).refine((v) => v === "" || /^\d{9,15}$/.test(v)),
+  instructions: z.string().trim().max(2000), privacy: text(20_000), terms: text(20_000),
+});
+
+export const slugify = (s: string) => s.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 56).replace(/-+$/, "") || "baru";
+export function unique(wanted: string, taken: { has(v: string): boolean }) {
+  if (!taken.has(wanted)) return wanted;
+  let n = 2;
+  while (taken.has(`${wanted}-${n}`)) n++;
+  return `${wanted}-${n}`;
+}
