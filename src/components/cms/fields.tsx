@@ -1,0 +1,158 @@
+"use client";
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ExternalLink, PencilLine, Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, useTransition } from "react";
+import { locales, type L, type Locale } from "@/content/types";
+import { cms } from "@/i18n/cms";
+import { fill } from "@/i18n/messages";
+import { cn } from "@/lib/cn";
+import type { SaveResult } from "@/server/cms-actions";
+import { useLocale } from "../locale";
+import { Segmented, Switch } from "../controls";
+import { ask, toast } from "../feedback";
+import { Badge, Button } from "../ui";
+
+export function useCms() {
+  const { locale, t } = useLocale();
+  return { locale, t, c: cms[locale] };
+}
+
+/** One text in two languages. The switch above the form picks which one is edited. */
+export function TextL({ label, value, onChange, lang, rows, max = 600, hint }: { label: string; value: L; onChange: (v: L) => void; lang: Locale; rows?: number; max?: number; hint?: string }) {
+  const props = {
+    value: value[lang], maxLength: max, placeholder: lang === "en" ? value.id : undefined, className: cn("field", rows && "py-2.5 leading-6"),
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const text = e.target.value;
+      // English that merely mirrors the Indonesian text keeps following it.
+      onChange(lang === "id" && value.en === value.id ? { id: text, en: text } : { ...value, [lang]: text });
+    },
+  };
+  return (
+    <label className="block">
+      <span className="mb-1.5 block font-semibold">{label}</span>
+      {rows ? <textarea rows={rows} {...props} /> : <input {...props} />}
+      {hint && <span className="mt-1 block text-sm text-muted-foreground">{hint}</span>}
+    </label>
+  );
+}
+
+export function LangSwitch({ lang, onChange }: { lang: Locale; onChange: (l: Locale) => void }) {
+  const { c } = useCms();
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <Segmented label={c.editor.language} value={lang} onChange={onChange} options={locales.map((l) => ({ value: l, label: l === "id" ? "Indonesia" : "English" }))} />
+      {lang === "en" && <p className="text-sm text-muted-foreground">{c.editor.languageHint}</p>}
+    </div>
+  );
+}
+
+const small = "flex size-10 items-center justify-center rounded-md hover:bg-muted disabled:opacity-30 [&_svg]:size-4.5";
+export function Move({ at, count, onMove, onRemove, name }: { at: number; count: number; onMove: (by: 1 | -1) => void; onRemove?: () => void; name: string }) {
+  const { c } = useCms();
+  return (
+    <span className="flex shrink-0">
+      <button type="button" className={small} disabled={!at} onClick={() => onMove(-1)} aria-label={`${c.list.up}: ${name}`} title={c.list.up}><ArrowUp aria-hidden="true" /></button>
+      <button type="button" className={small} disabled={at === count - 1} onClick={() => onMove(1)} aria-label={`${c.list.down}: ${name}`} title={c.list.down}><ArrowDown aria-hidden="true" /></button>
+      {onRemove && <button type="button" className={cn(small, "text-danger hover:bg-danger-soft")} onClick={onRemove} aria-label={`${c.editor.remove}: ${name}`} title={c.editor.remove}><Trash2 aria-hidden="true" /></button>}
+    </span>
+  );
+}
+
+/** List helpers that never mutate. */
+export const put = <T,>(list: T[], at: number, v: T) => list.map((x, i) => (i === at ? v : x));
+export const drop = <T,>(list: T[], at: number) => list.filter((_, i) => i !== at);
+export function swap<T>(list: T[], at: number, by: 1 | -1) {
+  const out = [...list];
+  [out[at], out[at + by]] = [out[at + by], out[at]];
+  return out;
+}
+
+export type Status = "DRAFT" | "PUBLISHED";
+/** Turns a refused save into a message the owner can act on. */
+export function useProblem() {
+  const { c } = useCms();
+  return (r: { code: string; where?: string } | null) => toast("error", r ? fill(c.errors[r.code] ?? c.editor.failed, { where: r.where ?? "" }) : c.editor.failed);
+}
+
+/** Title, on and off switch, and the save button. Stays in view while editing. */
+export function EditorBar<T>({ title, back, preview, status: first, value, save, remove, onSaved }: {
+  title: string; back: string; preview: string; status: Status; value: T;
+  save: (value: T, status: Status) => Promise<SaveResult<T>>; remove: () => Promise<SaveResult<null>>;
+  /** Returns the value that now matches the server. */
+  onSaved?: (saved: T, sent: T) => T;
+}) {
+  const { c } = useCms();
+  const e = c.editor;
+  const router = useRouter();
+  const problem = useProblem();
+  const [status, setStatus] = useState(first);
+  const [stored, setStored] = useState(value);
+  const [pending, start] = useTransition();
+  const dirty = stored !== value;
+  const live = status === "PUBLISHED";
+  useEffect(() => {
+    if (!dirty) return;
+    // Closing the tab can only be stopped by the browser itself. Links inside the CMS use our own question.
+    const closing = (ev: BeforeUnloadEvent) => ev.preventDefault();
+    const leaving = (ev: MouseEvent) => {
+      const link = (ev.target as HTMLElement).closest?.<HTMLAnchorElement>("a[href]");
+      if (!link || link.target === "_blank" || ev.ctrlKey || ev.metaKey || ev.shiftKey || link.origin !== location.origin) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      ask({ title: e.leave, body: e.leaveBody, danger: true }).then((ok) => { if (ok) router.push(link.pathname + link.search); });
+    };
+    addEventListener("beforeunload", closing);
+    document.addEventListener("click", leaving, true);
+    return () => {
+      removeEventListener("beforeunload", closing);
+      document.removeEventListener("click", leaving, true);
+    };
+  }, [dirty, e, router]);
+  const run = (next: Status) =>
+    start(async () => {
+      const r = await save(value, next).catch(() => null);
+      if (!r?.ok) return problem(r);
+      toast("success", next === status ? e.saved : fill(next === "PUBLISHED" ? e.live : e.hidden, { name: title }));
+      setStatus(next);
+      setStored(onSaved ? onSaved(r.data, value) : value);
+    });
+  const destroy = async () => {
+    if (!(await ask({ title: fill(e.removeAsk, { name: title }), body: e.removeBody, yes: e.remove, danger: true }))) return;
+    start(async () => {
+      const r = await remove().catch(() => null);
+      if (!r?.ok) return problem(r);
+      toast("success", fill(e.removed, { name: title }));
+      setStored(value);
+      router.push(back);
+    });
+  };
+  return (
+    <div className="sticky top-16 z-20 border-b border-border-strong bg-surface lg:top-0">
+      <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <Link href={back} aria-label={e.back} title={e.back} className={small}><ArrowLeft aria-hidden="true" /></Link>
+          <h1 className="truncate text-xl">{title}</h1>
+          {dirty && <Badge tone="wait" icon={PencilLine}>{e.dirty}</Badge>}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <a href={preview} target="_blank" rel="noopener" className={small} aria-label={e.preview} title={e.preview}><ExternalLink aria-hidden="true" /></a>
+          <button type="button" className={cn(small, "text-danger hover:bg-danger-soft")} aria-label={e.remove} title={e.remove} disabled={pending} onClick={destroy}><Trash2 aria-hidden="true" /></button>
+          <Switch checked={live} disabled={pending} onChange={(on) => run(on ? "PUBLISHED" : "DRAFT")} label={c.status.PUBLISHED} className="mx-2" />
+          <Button busy={pending} onClick={() => run(status)}><Check aria-hidden="true" />{e.save}</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function NewItem({ label, action }: { label: string; action: (form: FormData) => Promise<void> }) {
+  const { c } = useCms();
+  const [pending, start] = useTransition();
+  return (
+    <form action={(f) => start(() => action(f))} className="flex w-full gap-2 sm:w-auto">
+      <input name="title" required minLength={2} maxLength={90} placeholder={`${label}: ${c.list.title.toLowerCase()}`} aria-label={label} className="field min-w-0 flex-1 sm:w-72" />
+      <Button busy={pending}><Plus aria-hidden="true" />{c.list.create}</Button>
+    </form>
+  );
+}
