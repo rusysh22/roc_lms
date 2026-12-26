@@ -1,0 +1,58 @@
+import type { Locale } from "@/content/types";
+
+/** Texts for the owner's CMS. */
+const id = {
+  nav: { home: "Ringkasan", orders: "Pesanan", courses: "Kursus", cases: "Studi kasus", exercises: "Bank soal", learners: "Peserta", settings: "Pengaturan", back: "Kembali ke aplikasi" },
+  status: { DRAFT: "Draf", PUBLISHED: "Tayang", DELETED: "Dihapus" } as Record<string, string>,
+  home: {
+    learners: "Peserta", paid: "Akses penuh", active: "Aktif 7 hari", income: "Pemasukan", waiting: "{n} pesanan menunggu", none: "Tidak ada pesanan menunggu", open: "Buka pesanan",
+    setup: "Persiapan situs", ready: "Siap", todo: "Belum", steps: { whatsapp: "Nomor WhatsApp", instructions: "Cara pembayaran", google: "Masuk dengan Google", mail: "Pengiriman email" }, env: "Diatur di server",
+  },
+  list: { newCourse: "Kursus baru", newCase: "Studi kasus baru", newExercise: "Soal baru", title: "Judul", create: "Buat", up: "Naikkan", down: "Turunkan", edit: "Ubah", lessons: "{n} pelajaran", stages: "{n} tahap", empty: "Belum ada isi. Buat yang pertama.", search: "Cari judul", used: "Dipakai di {name}" },
+  editor: {
+    back: "Kembali", preview: "Lihat hasil", saveDraft: "Simpan draf", publish: "Terbitkan", save: "Simpan", hide: "Sembunyikan", remove: "Hapus", removeAsk: "Hapus {name}?", removeBody: "Peserta tidak bisa membukanya lagi.", removePart: "Bagian ini baru hilang setelah kamu menekan Simpan.", saved: "Tersimpan", saving: "Menyimpan", dirty: "Belum disimpan", leave: "Tinggalkan halaman ini?", leaveBody: "Perubahan yang belum disimpan akan hilang.", removed: "{name} dihapus", live: "{name} sekarang tayang", hidden: "{name} disembunyikan", failed: "Gagal menyimpan. Periksa koneksi lalu coba lagi.",
+    language: "Bahasa yang diisi", languageHint: "Bahasa Inggris boleh kosong. Teks Indonesia akan dipakai.", info: "Informasi", title: "Judul", summary: "Ringkasan satu kalimat", color: "Warna sampul", cover: "Rumus di sampul", outcomes: "Yang akan dikuasai", addOutcome: "Tambah poin",
+    contents: "Isi", group: "Bagian", addGroup: "Tambah bagian", groupTitle: "Nama bagian", free: "Gratis", lessonTitle: "Judul pelajaran", minutes: "Menit", addLesson: "Tambah ke bagian ini", noLessons: "Bagian ini masih kosong.",
+    types: { read: "Bacaan", video: "Video", practice: "Latihan", quiz: "Kuis" },
+    blocks: { p: "Teks", h: "Judul", tip: "Tips", sheet: "Tabel", video: "Video" }, caption: "Keterangan tabel", youtube: "Tautan YouTube", youtubeBad: "Tautan belum dikenali. Tempel alamat video dari YouTube.", videoTitle: "Judul video",
+    exercise: "Pilih soal", noExercise: "Belum dipilih", question: "Pertanyaan", option: "Pilihan {n}", right: "Jawaban benar", why: "Penjelasan", addQuestion: "Tambah pertanyaan", addOption: "Tambah pilihan", code: "Apit rumus dengan tanda ` supaya tampil sebagai kode.",
+  },
+  ex: {
+    story: "Cerita singkat", task: "Yang harus dikerjakan", level: "Tingkat", topic: "Topik", free: "Bisa dibuka gratis", tabs: { table: "1. Tabel soal", key: "2. Kunci jawaban", vary: "3. Data uji" },
+    tableHint: "Ketik data yang dilihat peserta. Sel untuk jawaban dibiarkan kosong.", keyHint: "Tulis rumus yang benar di sel jawaban. Sel ini otomatis menjadi sel yang dinilai.", varyHint: "Boleh dilewati. Angka diubah otomatis saat menilai. Ubah beberapa sel di sini bila soalnya berisi teks.", varyReset: "Pakai pengubah otomatis",
+    format: "Format sel terpilih", formats: { none: "Biasa", idr: "Rupiah", num: "Angka", pct: "Persen", date: "Tanggal" }, requires: "Fungsi wajib", hints: "Petunjuk", addHint: "Tambah petunjuk", check: "Pemeriksaan soal", good: "Soal siap diterbitkan",
+    problems: { "no-target": "Isi kunci jawaban minimal satu sel.", overlap: "Sel {cells} terisi di tabel soal dan kunci jawaban.", error: "Kunci jawaban di {cells} menghasilkan error.", "not-formula": "Kunci jawaban di {cells} harus berupa rumus yang membaca sel lain.", requires: "Kunci jawaban belum memakai {cells}.", guessable: "Hasilnya tetap sama saat data diubah, jadi jawabannya bisa diketik manual. Ubah beberapa sel di tab Data uji." } as Record<string, string>,
+  },
+  errors: { title: "Judul wajib diisi.", shape: "Ada isian yang tidak sesuai. Periksa lagi: {where}", empty: "Isi minimal satu pelajaran sebelum terbit.", lesson: "Pelajaran {where} belum lengkap.", exercise: "Soal di pelajaran {where} belum tayang.", used: "Soal ini masih dipakai di {where}.", unfair: "Soal belum lolos pemeriksaan.", text: "Cerita dan tugas wajib diisi.", hints: "Tulis minimal satu petunjuk.", gone: "Data ini sudah tidak ada." } as Record<string, string>,
+  learners: { search: "Cari nama atau email", grant: "Buka akses", revoke: "Cabut akses", revokeAsk: "Cabut akses penuh {name}?", revokeBody: "Materi berbayar akan terkunci lagi. Kemajuannya tetap tersimpan.", granted: "Akses {name} dibuka", revoked: "Akses {name} dicabut", points: "Poin", joined: "Bergabung", showing: "Menampilkan {n} dari {total}", none: "Tidak ada peserta yang cocok." },
+  site: { price: "Harga", before: "Harga coret", beforeHint: "Isi 0 untuk menyembunyikan.", whatsapp: "Nomor WhatsApp", whatsappHint: "Contoh: 6281234567890", instructions: "Cara pembayaran", instructionsHint: "Tampil di halaman pesanan. Tulis bank, nomor rekening, dan nama pemilik.", payment: "Harga dan pembayaran", legal: "Halaman hukum", privacy: "Privasi", terms: "Ketentuan", legalHint: "Baris yang diawali # menjadi judul.", bad: "Periksa lagi harga dan nomor WhatsApp." },
+};
+export type Cms = typeof id;
+
+const en: Cms = {
+  nav: { home: "Overview", orders: "Orders", courses: "Courses", cases: "Case studies", exercises: "Exercises", learners: "Learners", settings: "Settings", back: "Back to the app" },
+  status: { DRAFT: "Draft", PUBLISHED: "Live", DELETED: "Deleted" },
+  home: {
+    learners: "Learners", paid: "Full access", active: "Active in 7 days", income: "Income", waiting: "{n} orders waiting", none: "No orders waiting", open: "Open orders",
+    setup: "Site setup", ready: "Ready", todo: "To do", steps: { whatsapp: "WhatsApp number", instructions: "Payment instructions", google: "Sign in with Google", mail: "Email delivery" }, env: "Set on the server",
+  },
+  list: { newCourse: "New course", newCase: "New case study", newExercise: "New exercise", title: "Title", create: "Create", up: "Move up", down: "Move down", edit: "Edit", lessons: "{n} lessons", stages: "{n} stages", empty: "Nothing here yet. Create the first one.", search: "Search titles", used: "Used in {name}" },
+  editor: {
+    back: "Back", preview: "View result", saveDraft: "Save draft", publish: "Publish", save: "Save", hide: "Hide", remove: "Delete", removeAsk: "Delete {name}?", removeBody: "Learners will no longer be able to open it.", removePart: "This part only disappears after you press Save.", saved: "Saved", saving: "Saving", dirty: "Not saved yet", leave: "Leave this page?", leaveBody: "Changes you have not saved will be lost.", removed: "{name} was deleted", live: "{name} is live now", hidden: "{name} is hidden", failed: "Saving failed. Check your connection and try again.",
+    language: "Language to fill in", languageHint: "English may stay empty. The Indonesian text is used instead.", info: "Details", title: "Title", summary: "One sentence summary", color: "Cover colour", cover: "Formula on the cover", outcomes: "What learners will master", addOutcome: "Add a point",
+    contents: "Contents", group: "Part", addGroup: "Add a part", groupTitle: "Part name", free: "Free", lessonTitle: "Lesson title", minutes: "Minutes", addLesson: "Add to this part", noLessons: "This part is still empty.",
+    types: { read: "Reading", video: "Video", practice: "Practice", quiz: "Quiz" },
+    blocks: { p: "Text", h: "Heading", tip: "Tip", sheet: "Table", video: "Video" }, caption: "Table caption", youtube: "YouTube link", youtubeBad: "Link not recognised. Paste a video address from YouTube.", videoTitle: "Video title",
+    exercise: "Choose an exercise", noExercise: "Not chosen yet", question: "Question", option: "Option {n}", right: "Correct answer", why: "Explanation", addQuestion: "Add a question", addOption: "Add an option", code: "Put ` around formulas to show them as code.",
+  },
+  ex: {
+    story: "Short story", task: "What to do", level: "Level", topic: "Topic", free: "Open for free", tabs: { table: "1. Question table", key: "2. Answer key", vary: "3. Test data" },
+    tableHint: "Type the data learners will see. Leave the answer cells empty.", keyHint: "Write the correct formulas in the answer cells. These cells are graded automatically.", varyHint: "You may skip this. Numbers change automatically during grading. Change some cells here when the exercise is about text.", varyReset: "Use automatic changes",
+    format: "Format of selected cells", formats: { none: "Plain", idr: "Rupiah", num: "Number", pct: "Percent", date: "Date" }, requires: "Required functions", hints: "Hints", addHint: "Add a hint", check: "Exercise check", good: "Ready to publish",
+    problems: { "no-target": "Fill in at least one answer cell.", overlap: "Cells {cells} are filled in both the question and the answer key.", error: "The answer key in {cells} returns an error.", "not-formula": "The answer key in {cells} must be a formula that reads other cells.", requires: "The answer key does not use {cells} yet.", guessable: "The result stays the same when the data changes, so the answer could be typed by hand. Change some cells in the Test data tab." },
+  },
+  errors: { title: "A title is required.", shape: "Some input is not valid. Check: {where}", empty: "Add at least one lesson before publishing.", lesson: "Lesson {where} is not complete.", exercise: "The exercise in lesson {where} is not live.", used: "This exercise is still used in {where}.", unfair: "The exercise did not pass the check.", text: "The story and the task are required.", hints: "Write at least one hint.", gone: "This item no longer exists." },
+  learners: { search: "Search a name or email", grant: "Give access", revoke: "Remove access", revokeAsk: "Remove full access from {name}?", revokeBody: "Paid content will lock again. Progress is kept.", granted: "{name} now has access", revoked: "Access removed from {name}", points: "Points", joined: "Joined", showing: "Showing {n} of {total}", none: "No learner matches." },
+  site: { price: "Price", before: "Crossed out price", beforeHint: "Enter 0 to hide it.", whatsapp: "WhatsApp number", whatsappHint: "Example: 6281234567890", instructions: "Payment instructions", instructionsHint: "Shown on the order page. Include the bank, account number, and account holder.", payment: "Price and payment", legal: "Legal pages", privacy: "Privacy", terms: "Terms", legalHint: "Lines starting with # become headings.", bad: "Check the prices and the WhatsApp number." },
+};
+export const cms: Record<Locale, Cms> = { id, en };

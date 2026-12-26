@@ -1,0 +1,326 @@
+@import "tailwindcss";
+
+/* Tokens follow docs/03_DESIGN.md. Colour carries meaning, surfaces stay neutral. */
+:root {
+  color-scheme: light;
+  --background: #eff4ef;
+  --surface: #ffffff;
+  --surface-2: #f4f8f4;
+  --muted: #dfe8e0;
+  --foreground: #07100b;
+  --muted-foreground: #3b4a41;
+  --border: #c5d1c7;
+  --border-strong: #84978a;
+  --primary: #107c41;
+  --primary-hover: #0c6635;
+  --primary-foreground: #ffffff;
+  --primary-soft: #d3efdd;
+  --primary-text: #075c2d;
+  --points: #9a4a00;
+  --points-soft: #ffe7bd;
+  --danger: #b81d1d;
+  --danger-soft: #ffe0dc;
+  --brand: #082a18;
+  --navbar: #082a18;
+  --navbar-foreground: #ffffff;
+  --navbar-muted: #c4dccd;
+  --navbar-hover: #12492b;
+  /* The bright mark on dark navigation: selected cell, main menu button. */
+  --accent: #4ade94;
+  --accent-hover: #7bf0b6;
+  --accent-foreground: #04150b;
+  /* On, live, accepted. Stays green in the studio too. */
+  --on: #107c41;
+  --on-soft: #d3efdd;
+  --on-text: #075c2d;
+  --info: #1747b5;
+  --info-soft: #dce7ff;
+  /* Cover and tile colours, the same in both themes. */
+  --cover-green: #107c41;
+  --cover-forest: #0b3d24;
+  --cover-blue: #1747b5;
+  --cover-amber: #f7b500;
+  --cover-red: #c4301a;
+  --cover-teal: #09666e;
+  --ninja-ink: #15201a;
+  --ninja-forest: #0f5a35;
+  --ninja-green: #33c481;
+  --ninja-blue: #2f62d9;
+  --ninja-red: #d6402a;
+  --ninja-amber: #f7b500;
+  --ninja-plum: #5b2f86;
+  --ninja-snow: #eef3ef;
+  --skin-light: #ffd9b8;
+  --skin-tan: #e9b184;
+  --skin-brown: #b87a4b;
+  --skin-deep: #7a4a2b;
+  --grid-line: #cdd8cf;
+  --grid-head: #e3ebe4;
+  --ref-0: #1f5fd0;
+  --ref-1: #c23b3b;
+  --ref-2: #7a3fc0;
+  --ref-3: #0d7f86;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #060a08;
+  --surface: #0f1713;
+  --surface-2: #15201a;
+  --muted: #213029;
+  --foreground: #f5faf6;
+  --muted-foreground: #bccbc1;
+  --border: #2e4036;
+  --border-strong: #5f7769;
+  --primary: #33c481;
+  --primary-hover: #52d396;
+  --primary-foreground: #04150b;
+  --primary-soft: #10402a;
+  --primary-text: #7ae6b1;
+  --points: #ffb84d;
+  --points-soft: #40290a;
+  --danger: #ff8f88;
+  --danger-soft: #471717;
+  --brand: #0e3b22;
+  --navbar: #081c11;
+  --navbar-foreground: #ffffff;
+  --navbar-muted: #bcd3c5;
+  --navbar-hover: #13402a;
+  --grid-line: #2e4036;
+  --grid-head: #1a2620;
+  --ref-0: #7fb0ff;
+  --ref-1: #ff9a94;
+  --ref-2: #c9a2ff;
+  --ref-3: #66d3da;
+  --on: #33c481;
+  --on-soft: #10402a;
+  --on-text: #7ae6b1;
+  --info: #9dbdff;
+  --info-soft: #14264d;
+}
+/* The owner's studio: midnight and gold, so it is never mistaken for the learning app. */
+:root:has([data-area="cms"]) {
+  --background: #f1f1f5;
+  --surface-2: #f6f6fa;
+  --muted: #e2e3ec;
+  --foreground: #0b0d1a;
+  --muted-foreground: #43475c;
+  --border: #cdcfdd;
+  --border-strong: #82869e;
+  --primary: #232a5c;
+  --primary-hover: #343d7d;
+  --primary-soft: #e3e6fa;
+  --primary-text: #2a3485;
+  --navbar: #0d1022;
+  --navbar-muted: #c3c7de;
+  --navbar-hover: #1f2446;
+  --accent: #f2c14e;
+  --accent-hover: #ffd87c;
+  --accent-foreground: #1c1403;
+  --cover-ink: #161a38;
+}
+:root[data-theme="dark"]:has([data-area="cms"]) {
+  --background: #06070e;
+  --surface: #10131f;
+  --surface-2: #161a2a;
+  --muted: #232841;
+  --foreground: #f6f6fb;
+  --muted-foreground: #bfc3d8;
+  --border: #2c314c;
+  --border-strong: #666d92;
+  --primary: #f2c14e;
+  --primary-hover: #ffd87c;
+  --primary-foreground: #1c1403;
+  --primary-soft: #3a2f10;
+  --primary-text: #ffd87c;
+  --navbar: #090b18;
+  --cover-ink: #181d3d;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-on: var(--on);
+  --color-on-soft: var(--on-soft);
+  --color-on-text: var(--on-text);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-muted: var(--muted);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-text: var(--primary-text);
+  --color-points: var(--points);
+  --color-points-soft: var(--points-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-brand: var(--brand);
+  --color-navbar: var(--navbar);
+  --color-navbar-foreground: var(--navbar-foreground);
+  --color-navbar-muted: var(--navbar-muted);
+  --color-navbar-hover: var(--navbar-hover);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-grid-line: var(--grid-line);
+  --color-grid-head: var(--grid-head);
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-mono: "Martian Mono Variable", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply min-h-dvh bg-background font-sans text-[0.9375rem] leading-6 text-foreground antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-bold text-balance;
+    letter-spacing: -0.02em;
+  }
+  p { text-wrap: pretty; }
+  button, summary { cursor: pointer; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  ::selection { background: var(--primary); color: var(--primary-foreground); }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+}
+
+@layer components {
+  /* A solid block with worksheet lines. Used by covers and menu tiles. */
+  .cover {
+    color: #fff;
+    background-color: var(--cover);
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.16) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.16) 1px, transparent 1px);
+    background-size: 56px 28px;
+  }
+  .cover[data-color="green"] { --cover: var(--cover-green); }
+  .cover[data-color="forest"] { --cover: var(--cover-forest); }
+  .cover[data-color="blue"] { --cover: var(--cover-blue); }
+  .cover[data-color="red"] { --cover: var(--cover-red); }
+  .cover[data-color="teal"] { --cover: var(--cover-teal); }
+  .cover[data-color="ink"] {
+    --cover: var(--cover-ink);
+    background-image:
+      linear-gradient(to right, rgb(242 193 78 / 0.14) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(242 193 78 / 0.14) 1px, transparent 1px);
+  }
+  .cover[data-color="ink"] svg { color: #f2c14e; }
+  .cover[data-color="amber"] {
+    --cover: var(--cover-amber);
+    color: #1d1400;
+    background-image:
+      linear-gradient(to right, rgb(0 0 0 / 0.12) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(0 0 0 / 0.12) 1px, transparent 1px);
+  }
+  /* The selected cell: outline plus the small fill handle. */
+  .cell-active { position: relative; outline: 2px solid var(--cell, var(--accent)); outline-offset: -2px; }
+  .cell-active::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 9px;
+    height: 9px;
+    background: var(--cell, var(--accent));
+    border: 2px solid var(--cell-gap, var(--navbar));
+  }
+
+  .wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .panel { @apply rounded-lg border bg-surface; }
+  .mono { font-family: var(--font-mono); font-stretch: 87%; }
+  .field {
+    @apply block min-h-11 w-full rounded-md border border-border-strong bg-surface px-3 text-[0.9375rem] placeholder:text-muted-foreground;
+  }
+  .field:focus-visible { outline-offset: 0; border-color: var(--primary); }
+  .link { @apply font-semibold text-primary-text underline-offset-4 hover:underline; }
+  .rich code {
+    @apply rounded-sm bg-muted px-1 py-0.5 whitespace-nowrap;
+    font-family: var(--font-mono);
+    font-stretch: 87%;
+    font-size: 0.84em;
+  }
+  /* Worksheet lines behind the hero, one cell is 96 by 32 px. */
+  .sheet-lines {
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 96px 32px;
+  }
+}
+
+#all-menus::backdrop { background: rgb(2 12 6 / 0.55); backdrop-filter: blur(6px); }
+/* Every pop-up shares this glass: the page blurs behind it. */
+.glass-dialog { background: transparent; max-width: none; max-height: none; width: 100dvw; height: 100dvh; margin: 0; padding: 0; overflow: hidden; }
+.glass-dialog::backdrop { background: rgb(2 12 6 / 0.5); backdrop-filter: blur(10px) saturate(1.2); animation: fade 200ms ease-out; }
+.glass { background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(24px); border: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+@keyframes flash { from { background: color-mix(in srgb, var(--primary) 35%, transparent); } }
+@keyframes wave {
+  40% { background: color-mix(in srgb, var(--primary) 55%, transparent); transform: scale(0.94); }
+}
+@keyframes fade { from { opacity: 0; } }
+@keyframes burst { 0% { opacity: 0; transform: scale(0.5) rotate(-6deg); } 60% { opacity: 1; transform: scale(1.06) rotate(1deg); } }
+@keyframes beat {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 60%, transparent); }
+  30% { transform: scale(1.05); }
+  70% { box-shadow: 0 0 0 14px transparent; }
+}
+@keyframes toast-in { from { opacity: 0; transform: translateX(24px); } }
+@keyframes drain { to { transform: scaleX(0); } }
+@keyframes bob { 50% { transform: translateY(-3px); } }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+@keyframes spin-star { to { transform: rotate(360deg); } }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@keyframes caret { 50% { opacity: 0; } }
+@keyframes grow { from { transform: scaleX(0); } }
+.anim-rise { animation: rise 400ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.anim-pop { animation: pop 140ms ease-out; }
+.anim-flash { animation: flash 500ms ease-out; }
+.anim-wave { animation: wave 420ms ease-in-out both; }
+.anim-shake { animation: shake 150ms ease-in-out 2; }
+.anim-burst { animation: burst 480ms cubic-bezier(0.2, 0.8, 0.3, 1.2) backwards; }
+/* Points at the next step, then rests. */
+.scroll-x { scrollbar-width: none; }
+.anim-beat { animation: beat 1.3s ease-in-out 12; }
+.anim-toast { animation: toast-in 220ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes fill-cell { 30%, 60% { background: var(--primary); } }
+.cell-wait { animation: fill-cell 1.1s ease-in-out infinite; }
+/* Quick pages never flash the loading screen. */
+.anim-late { animation: fade 200ms ease-out 180ms backwards; }
+.ninja-bob { animation: bob 2.4s ease-in-out infinite; }
+.ninja-blink { transform-origin: 50px 51px; animation: blink 4s linear infinite; }
+.ninja-spin { transform-origin: 80px 80px; animation: spin-star 3s linear infinite; }
+.anim-caret { animation: caret 1s steps(1) infinite; }
+.anim-grow { transform-origin: left; animation: grow 800ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+/* Scroll reveal without scripts. Browsers without support simply show the content. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: rise linear backwards;
+    animation-timeline: view();
+    animation-range: entry 0% entry 25%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}
