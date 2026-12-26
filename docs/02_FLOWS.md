@@ -1,0 +1,126 @@
+# Alur
+
+## 1. Perjalanan utama
+
+```mermaid
+flowchart TD
+  L[Landing page] --> T[Coba lembar kerja di hero]
+  T --> D[Daftar dengan email atau Google]
+  L --> D
+  D --> W[Pilih tujuan belajar]
+  W --> P1[Pelajaran pertama]
+  P1 --> H[Beranda peserta]
+  H --> K[Lanjutkan kursus]
+  H --> PR[Latihan per fungsi]
+  H --> C[Kasus kerja]
+  K --> S[Sertifikat]
+  PR --> PT[Poin, level, lencana]
+  C --> PT
+  K --> PT
+  PT --> H
+```
+
+Prinsipnya: setiap layar punya satu tombol utama yang membawa peserta ke langkah berikutnya. Peserta tidak perlu memilih dari menu untuk terus belajar.
+
+## 2. Tamu mencoba dulu
+
+```mermaid
+flowchart LR
+  A[Tamu buka latihan gratis] --> B[Kerjakan]
+  B --> C{Benar?}
+  C -- Belum --> F[Umpan balik per sel] --> B
+  C -- Ya --> E[Ajakan daftar supaya poin tersimpan]
+  E --> G[Daftar] --> A
+```
+
+Hasil tamu dinilai tetapi tidak disimpan.
+
+## 3. Pelajaran
+
+```mermaid
+flowchart TD
+  A[Buka pelajaran] --> B{Punya hak akses?}
+  B -- Belum masuk --> C[Halaman masuk]
+  B -- Butuh akses penuh --> D[Halaman harga]
+  B -- Pelajaran sebelumnya belum selesai --> E[Diarahkan ke pelajaran yang harus selesai dulu]
+  B -- Ya --> F{Jenis}
+  F -- Bacaan --> T[Timer baca berjalan, boleh dilewati]
+  T --> G[Pelajaran selesai]
+  F -- Kuis --> H[Semua jawaban benar]
+  F -- Latihan --> I[Lulus penilaian server]
+  G --> J[Poin masuk]
+  H --> J
+  I --> J
+  J --> K{Pelajaran terakhir?}
+  K -- Tidak --> L[Pelajaran berikutnya]
+  K -- Ya --> M[Bonus kursus dan sertifikat]
+```
+
+## 4. Mengerjakan latihan
+
+```mermaid
+sequenceDiagram
+  participant P as Peserta
+  participant B as Browser
+  participant S as Server
+  P->>B: Tulis rumus
+  B->>B: Hitung langsung, tampilkan hasil
+  P->>B: Periksa jawaban
+  B->>S: Kirim isi sel yang boleh diubah
+  S->>S: Cek hasil, fungsi wajib, data yang diubah
+  S->>S: Simpan percobaan, poin, lencana dalam satu transaksi
+  S-->>B: Hasil per sel dan poin
+  B-->>P: Animasi sel atau pesan perbaikan
+```
+
+- Petunjuk dibuka satu per satu dari server.
+- Solusi terbuka setelah berhasil atau setelah 3 percobaan gagal.
+
+## 5. Akses penuh
+
+```mermaid
+stateDiagram-v2
+  [*] --> Menunggu: Peserta membuat pesanan
+  Menunggu --> Lunas: Admin mengonfirmasi
+  Menunggu --> Ditolak: Admin menolak
+  Lunas --> [*]: Akses penuh terbuka
+  Ditolak --> Menunggu: Peserta membuat pesanan baru
+```
+
+Satu peserta hanya punya satu pesanan yang menunggu. Membuka halaman harga lagi akan membawa ke pesanan yang sama.
+
+## 6. Google SSO
+
+```mermaid
+flowchart LR
+  A[Klik Lanjut dengan Google] --> B[Layar persetujuan Google]
+  B --> C[Kembali ke /api/auth/callback/google]
+  C --> D{Akun baru?}
+  D -- Ya --> E[Pilih tujuan belajar]
+  D -- Tidak --> F[Beranda]
+```
+
+## 7. Peta halaman
+
+| Alamat (diawali `/id` atau `/en`) | Isi | Siapa |
+| --- | --- | --- |
+| `/` | Landing page | Semua |
+| `/courses`, `/courses/[slug]` | Katalog dan isi kursus | Semua |
+| `/learn/[course]/[lesson]` | Pelajaran | Peserta |
+| `/practice`, `/practice/[id]` | Daftar latihan dan lembar kerja | Semua, sebagian terkunci |
+| `/functions`, `/functions/[name]` | Kamus rumus | Semua |
+| `/leaderboard` | Peringkat | Semua |
+| `/pricing` | Harga | Semua |
+| `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` | Akun | Tamu |
+| `/welcome` | Pilih tujuan | Peserta baru |
+| `/dashboard` | Beranda peserta | Peserta |
+| `/progress` | Statistik, lencana, sertifikat | Peserta |
+| `/settings` | Profil | Peserta |
+| `/orders/[id]` | Instruksi pembayaran | Pemilik pesanan |
+| `/certificate/[code]` | Verifikasi sertifikat | Semua |
+| `/cases`, `/cases/[slug]` | Studi kasus dan tahapnya | Semua |
+| `/privacy`, `/terms` | Halaman hukum | Semua |
+| `/admin` | Ringkasan CMS | Admin |
+| `/admin/orders`, `/admin/learners` | Pesanan dan peserta | Admin |
+| `/admin/courses`, `/admin/cases`, `/admin/exercises` | Daftar dan editor isi | Admin |
+| `/admin/settings` | Harga, pembayaran, halaman hukum | Admin |

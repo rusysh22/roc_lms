@@ -1,0 +1,57 @@
+# Kuncian dan keputusan
+
+Bagian pertama berisi aturan apa yang terkunci bagi peserta. Bagian kedua berisi keputusan proyek yang sudah dikunci.
+
+## 1. Kuncian akses
+
+Semua kuncian diperiksa di server melalui `src/server/access.ts`. Ikon gembok di layar hanya penanda.
+
+| Kuncian | Terbuka ketika | Yang dilihat peserta |
+| --- | --- | --- |
+| Akun | Peserta sudah masuk | Diarahkan ke halaman masuk, lalu kembali ke tujuan semula |
+| Akses penuh | Pesanan dikonfirmasi admin | Gembok dan tombol ke halaman harga |
+| Urutan pelajaran | Pelajaran sebelumnya selesai | Gembok, tautan ke pelajaran yang harus selesai dulu |
+| Petunjuk | Dibuka satu per satu, minus 2 poin | Biaya disebut sebelum dibuka |
+| Solusi | Latihan berhasil, atau sudah 3 percobaan gagal | Sisa percobaan sebelum terbuka |
+| Poin | Aktivitas belum pernah diberi poin | Mengerjakan ulang tetap bisa, tanpa poin |
+| Sertifikat | Semua pelajaran kursus selesai | Jumlah pelajaran yang tersisa |
+| Admin | Peran admin di database | Halaman tidak ditemukan |
+
+### Batas gratis dan akses penuh
+
+| Isi | Gratis | Akses penuh |
+| --- | --- | --- |
+| Kursus | Modul pertama tiap kursus | Semua modul |
+| Latihan | Latihan pertama tiap fungsi | Semua latihan |
+| Kasus kerja | Satu kasus | Semua kasus |
+| Kamus rumus, peringkat, statistik | Semua | Semua |
+| Sertifikat | Tidak bisa, karena modul lanjutan terkunci | Ya |
+
+## 2. Keputusan terkunci
+
+| Kode | Keputusan | Alasan |
+| --- | --- | --- |
+| D01 | Stack mengikuti roc_tax | Satu pola untuk semua proyek Next.js |
+| D02 | Satu aplikasi di akar folder, tanpa monorepo | Hanya ada satu aplikasi |
+| D03 | Mesin rumus dibuat sendiri di `src/lib/sheet` | HyperFormula berlisensi GPL atau komersial. Mesin sendiri berjalan sama di browser dan server |
+| D04 | Penilaian memakai data yang diubah | Jawaban yang diketik manual tertolak |
+| D05 | Poin disimpan sebagai buku besar dengan kunci unik | Klik ganda dan permintaan paralel tidak menggandakan poin |
+| D06 | Isi kursus ada di database dan diubah lewat CMS. `src/content` hanya isi awal | Pemilik bisa mengubah sendiri. Isi awal tetap diuji otomatis |
+| D07 | Satu paket sekali bayar. Harga awal Rp99.000, diatur lewat CMS | Disetujui pemilik untuk sementara. Payment gateway menyusul |
+| D08 | Google SSO aktif dari variabel lingkungan | Bisa dinyalakan tanpa mengubah kode |
+| D09 | Admin hanya diberikan lewat skrip | Tidak ada celah menjadi admin dari pendaftaran |
+| D10 | Latihan bisa dicoba tanpa akun | Pengunjung merasakan produk sebelum mendaftar |
+| D11 | Studi kasus disimpan sebagai kursus dengan `kind: "case"` | Kemajuan, kuncian, dan poin memakai aturan yang sama. Tidak ada sertifikat |
+| D12 | Alamat kursus, pelajaran, dan soal tidak berubah setelah dibuat | Kemajuan peserta menunjuk ke alamat itu |
+| D13 | Menghapus di CMS hanya menandai status `DELETED` | Riwayat peserta tetap utuh dan isi awal tidak muncul lagi |
+| D14 | Soal baru harus lolos pemeriksaan yang sama dengan penilaian sebelum terbit | Tidak ada soal yang mustahil dikerjakan atau bisa ditebak |
+| D15 | Admin melihat draf dan melewati semua kuncian | Bisa meninjau sebelum terbit |
+| D16 | Timer bacaan adalah perkiraan. Melewati tetap menyelesaikan pelajaran dengan poin yang sama | Pembaca cepat tidak dihukum |
+| D17 | Avatar ninja disimpan sebagai kode bagian, bukan gambar | Tidak ada unggahan yang perlu dimoderasi |
+| D18 | Alat ninja terbuka lewat level dan diperiksa di server | Memberi alasan untuk terus berlatih |
+| D19 | Kartu ninja hanya menampilkan peserta yang mau tampil di peringkat | Privasi mengikuti satu pengaturan |
+
+## 3. Batas mesin rumus
+
+Didukung: rumus per sel, rentang, alamat `$`, dan fungsi di kamus rumus.
+Belum didukung: Pivot Table, grafik, array dinamis, antar lembar, format bersyarat. Kursus Pivot dan Dashboard memakai video sampai fitur ini tersedia.
