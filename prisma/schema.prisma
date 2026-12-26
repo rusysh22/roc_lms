@@ -1,0 +1,214 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  LEARNER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  REJECTED
+}
+
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+
+  role              Role      @default(LEARNER)
+  /// Set once a payment is confirmed. Access never expires.
+  premiumAt         DateTime? @db.Timestamptz(3)
+  /// Course chosen on the welcome screen. Null until onboarding is done.
+  startCourse       String?
+  showOnLeaderboard Boolean   @default(true)
+  /// Ninja parts joined with dots, see src/content/ninja.ts. Null uses one derived from the id.
+  avatar            String?
+
+  sessions     Session[]
+  accounts     Account[]
+  lessons      LessonProgress[]
+  practices    PracticeProgress[]
+  points       PointEntry[]
+  activity     ActivityDay[]
+  badges       UserBadge[]
+  certificates Certificate[]
+  orders       Order[]          @relation("buyer")
+  decisions    Order[]          @relation("decider")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime @db.Timestamptz(3)
+  token     String   @unique
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
+}
+
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+}
+
+/// Reading and quiz lessons. Practice lessons follow PracticeProgress.
+model LessonProgress {
+  userId      String
+  lessonKey   String
+  completedAt DateTime @default(now()) @db.Timestamptz(3)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, lessonKey])
+}
+
+model PracticeProgress {
+  userId       String
+  exerciseId   String
+  attempts     Int       @default(0)
+  hintsOpened  Int       @default(0)
+  solutionSeen Boolean   @default(false)
+  solvedAt     DateTime? @db.Timestamptz(3)
+  answer       Json?
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, exerciseId])
+}
+
+/// Points ledger. The key makes every award happen at most once.
+model PointEntry {
+  userId    String
+  sourceKey String
+  points    Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, sourceKey])
+  @@index([createdAt])
+}
+
+model ActivityDay {
+  userId String
+  /// Calendar day in Asia/Jakarta, YYYY-MM-DD.
+  day    String
+  count  Int    @default(1)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+}
+
+model UserBadge {
+  userId   String
+  badgeId  String
+  earnedAt DateTime @default(now()) @db.Timestamptz(3)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, badgeId])
+}
+
+model Certificate {
+  code       String   @id
+  userId     String
+  courseSlug String
+  /// Name printed on the certificate at the time it was issued.
+  name       String
+  issuedAt   DateTime @default(now()) @db.Timestamptz(3)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseSlug])
+}
+
+model Order {
+  id          String      @id
+  userId      String
+  amount      Int
+  status      OrderStatus @default(PENDING)
+  createdAt   DateTime    @default(now()) @db.Timestamptz(3)
+  decidedAt   DateTime?   @db.Timestamptz(3)
+  decidedById String?
+  user        User        @relation("buyer", fields: [userId], references: [id], onDelete: Cascade)
+  decidedBy   User?       @relation("decider", fields: [decidedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([userId])
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  /// Kept so progress, certificates, and later seeds stay consistent.
+  DELETED
+}
+
+/// Courses and case studies. `data` follows the Course type in src/content/types.ts.
+model Course {
+  slug      String        @id
+  position  Int
+  status    ContentStatus @default(DRAFT)
+  data      Json
+  updatedAt DateTime      @updatedAt @db.Timestamptz(3)
+}
+
+model Exercise {
+  id        String        @id
+  position  Int
+  status    ContentStatus @default(DRAFT)
+  data      Json
+  updatedAt DateTime      @updatedAt @db.Timestamptz(3)
+}
+
+/// One row. `version` grows with every content change and refreshes the cache.
+model Site {
+  id      Int  @id @default(1)
+  version Int  @default(1)
+  data    Json
+}
