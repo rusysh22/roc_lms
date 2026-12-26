@@ -1,0 +1,184 @@
+"use server";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { refresh } from "next/cache";
+import { z } from "zod";
+import { lessonKey, lessonsOf, levelPoints, locales } from "@/content/types";
+import { gearLevel, ninjaOf, packNinja, parseNinja } from "@/content/ninja";
+import { levelFor, practicePoints } from "@/lib/progress";
+import { formatDay } from "@/lib/day";
+import { grade } from "@/lib/sheet/grade";
+import { MAX_ROWS } from "@/lib/sheet/parser";
+import { canPractice, canSeeSolution, lessonGate } from "./access";
+import { auth } from "./auth";
+import { getCatalog } from "./catalog";
+import { db } from "./db";
+import { newCode, reward, snapshot } from "./progress";
+import { getUser, requireAdmin } from "./user";
+
+const localeSchema = z.enum(locales);
+const answerSchema = z
+  .record(
+    z.string().regex(/^[A-Z][1-9]\d{0,2}$/).refine((a) => Number(a.slice(1)) <= MAX_ROWS),
+    z.string().max(400),
+  )
+  .refine((cells) => Object.keys(cells).length <= 150);
+
+export async function checkAnswer(exerciseId: string, input: unknown) {
+  const [catalog, user] = [await getCatalog(), await getUser()];
+  const ex = catalog.exercise(exerciseId, user);
+  const answer = answerSchema.safeParse(input);
+  if (!ex || !answer.success) return { status: "invalid" as const };
+  if (!canPractice(user, ex)) return { status: "locked" as const };
+  const result = grade(ex, answer.data);
+  if (!user) return { status: "graded" as const, result, reward: null, attempts: 0, saved: false };
+
+  const where = { userId_exerciseId: { userId: user.id, exerciseId } };
+  const { gained, attempts } = await db().$transaction(async (tx) => {
+    // The upsert locks this row, so double clicks are handled one at a time.
+    const row = await tx.practiceProgress.upsert({
+      where,
+      create: { userId: user.id, exerciseId, attempts: 1, answer: answer.data },
+      update: { attempts: { increment: 1 }, answer: answer.data },
+    });
+    if (!result.ok) return { gained: null, attempts: row.attempts };
+    if (!row.solvedAt) await tx.practiceProgress.update({ where, data: { solvedAt: new Date() } });
+    const points = practicePoints(levelPoints[ex.level], row.hintsOpened, row.solutionSeen);
+    return { gained: await reward(tx, catalog, user, `practice:${exerciseId}`, points), attempts: row.attempts };
+  });
+  return { status: "graded" as const, result, reward: gained, attempts, saved: true };
+}
+
+export async function openHint(exerciseId: string, index: number) {
+  const user = await getUser();
+  const ex = (await getCatalog()).exercise(exerciseId, user);
+  if (!ex || !canPractice(user, ex) || !Number.isInteger(index) || !ex.hints[index]) return null;
+  if (user) {
+    const key = { userId: user.id, exerciseId };
+    await db().practiceProgress.createMany({ data: [key], skipDuplicates: true });
+    // Counts upwards only, and hints cannot be skipped.
+    const moved = await db().practiceProgress.updateMany({
+      where: { ...key, hintsOpened: index },
+      data: { hintsOpened: index + 1 },
+    });
+    if (!moved.count) {
+      const row = await db().practiceProgress.findUnique({ where: { userId_exerciseId: key } });
+      if (!row || row.hintsOpened < index) return null;
+    }
+  }
+  return ex.hints[index];
+}
+
+export async function openSolution(exerciseId: string) {
+  const user = await getUser();
+  const ex = (await getCatalog()).exercise(exerciseId, user);
+  if (!ex || !user || !canPractice(user, ex)) return null;
+  const where = { userId_exerciseId: { userId: user.id, exerciseId } };
+  const row = await db().practiceProgress.findUnique({ where });
+  if (!canSeeSolution(row)) return null;
+  if (!row!.solvedAt) await db().practiceProgress.update({ where, data: { solutionSeen: true } });
+  return ex.solution;
+}
+
+async function openLesson(courseSlug: string, slug: string) {
+  const user = await getUser();
+  const course = (await getCatalog()).course(courseSlug, user);
+  const found = course && lessonsOf(course).find((x) => x.lesson.slug === slug);
+  if (!course || !found || !user) return null;
+  const { done } = await snapshot(user.id);
+  if (!lessonGate(user, course, slug, done).open) return null;
+  return { user, lesson: found.lesson, key: lessonKey(courseSlug, slug) };
+}
+async function finishLesson(user: { id: string; name: string }, key: string, points: number) {
+  const catalog = await getCatalog();
+  return db().$transaction(async (tx) => {
+    await tx.lessonProgress.createMany({ data: [{ userId: user.id, lessonKey: key }], skipDuplicates: true });
+    return reward(tx, catalog, user, `lesson:${key}`, points);
+  });
+}
+
+export async function completeReading(courseSlug: string, slug: string) {
+  const open = await openLesson(courseSlug, slug);
+  if (open?.lesson.type !== "read") return null;
+  return finishLesson(open.user, open.key, 5);
+}
+
+export async function checkQuiz(courseSlug: string, slug: string, answers: number[]) {
+  const open = await openLesson(courseSlug, slug);
+  if (open?.lesson.type !== "quiz" || !Array.isArray(answers)) return null;
+  const marks = open.lesson.questions.map((q, i) => ({
+    ok: q.answer === answers[i],
+    // Explain only what was answered correctly, so a retry still teaches.
+    why: q.answer === answers[i] ? q.why : null,
+  }));
+  const passed = marks.every((m) => m.ok);
+  return { marks, reward: passed ? await finishLesson(open.user, open.key, 10) : null };
+}
+
+export async function chooseStart(locale: string, courseSlug: string) {
+  const l = localeSchema.parse(locale);
+  const user = await getUser();
+  const course = (await getCatalog()).course(courseSlug, user);
+  if (!user || !course) redirect(`/${l}/sign-in`);
+  await db().user.update({ where: { id: user.id }, data: { startCourse: courseSlug } });
+  redirect(`/${l}/learn/${courseSlug}`);
+}
+
+const profileShape = z.object({ name: z.string().trim().min(2).max(60), board: z.boolean(), avatar: z.string().max(80) });
+export async function saveProfile(input: unknown) {
+  const user = await getUser();
+  const form = profileShape.safeParse(input);
+  const look = form.success ? parseNinja(form.data.avatar) : null;
+  if (!user || !form.success || !look) return { ok: false };
+  // Gear is a reward, so the level is checked here as well.
+  if (user.role !== "ADMIN" && gearLevel[look.gear] > levelFor((await snapshot(user.id)).points).level) return { ok: false };
+  await db().user.update({ where: { id: user.id }, data: { name: form.data.name, showOnLeaderboard: form.data.board, avatar: packNinja(look) } });
+  refresh();
+  return { ok: true };
+}
+
+/** What anyone may see about a learner who appears on the leaderboard. */
+export async function ninjaCard(id: string, locale: string) {
+  const l = localeSchema.parse(locale);
+  const viewer = await getUser();
+  const user = await db().user.findUnique({ where: { id: z.string().max(80).parse(id) }, include: { _count: { select: { badges: true } } } });
+  const mine = viewer?.id === user?.id;
+  if (!user || !(mine || user.showOnLeaderboard || viewer?.role === "ADMIN")) return null;
+  const s = await snapshot(user.id);
+  const { level, ratio } = levelFor(s.points);
+  return { name: user.name, look: ninjaOf(user), level, ratio, points: s.points, solved: s.solved.size, badges: user._count.badges, streak: s.streak.current, since: formatDay(user.createdAt, l), mine };
+}
+
+export async function signOut(locale: string) {
+  await auth().api.signOut({ headers: await headers() });
+  redirect(`/${localeSchema.parse(locale)}`);
+}
+
+export async function createOrder(locale: string) {
+  const l = localeSchema.parse(locale);
+  const user = await getUser();
+  if (!user) redirect(`/${l}/sign-up?next=${encodeURIComponent(`/${l}/pricing`)}`);
+  if (user.premiumAt) redirect(`/${l}/dashboard`);
+  const { price } = (await getCatalog()).site;
+  const id = await db().$transaction(async (tx) => {
+    // Lock the buyer so two clicks cannot create two pending orders.
+    await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${user.id} FOR UPDATE`;
+    const waiting = await tx.order.findFirst({ where: { userId: user.id, status: "PENDING" } });
+    return (waiting ?? (await tx.order.create({ data: { id: `EH${newCode(8)}`, userId: user.id, amount: price } }))).id;
+  });
+  redirect(`/${l}/orders/${id}`);
+}
+
+export async function decideOrder(id: string, approve: boolean) {
+  const admin = await requireAdmin();
+  await db().$transaction(async (tx) => {
+    const now = new Date();
+    const changed = await tx.order.updateManyAndReturn({
+      where: { id, status: "PENDING" },
+      data: { status: approve ? "PAID" : "REJECTED", decidedAt: now, decidedById: admin.id },
+    });
+    if (approve && changed[0])
+      await tx.user.updateMany({ where: { id: changed[0].userId, premiumAt: null }, data: { premiumAt: now } });
+  });
+  refresh();
+}
