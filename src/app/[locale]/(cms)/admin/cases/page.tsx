@@ -15,7 +15,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const items = rows.map((r) => ({ ...(r.data as unknown as Course), status: r.status as "DRAFT" | "PUBLISHED" })).filter((x) => x.kind === "case");
   return (
     <div className="wrap">
-      <PageHead title={c.nav.cases}><NewItem label={c.list.newCase} action={createCourse.bind(null, locale, "case")} /></PageHead>
+      <PageHead title={c.nav.cases}><NewItem label={c.list.newCase} eg="case" action={createCourse.bind(null, locale, "case")} /></PageHead>
       <CourseRows items={items.map((x) => ({ slug: x.slug, title: x.title, color: x.color, cover: x.cover, kind: x.kind, lessons: lessonsOf(x).length, status: x.status }))} />
     </div>
   );

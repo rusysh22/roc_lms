@@ -114,18 +114,22 @@ export async function setExerciseLive(id: string, on: boolean): Promise<SaveResu
   return r;
 }
 
-/** Swaps places with the neighbour of the same kind. */
-export async function moveCourse(slug: string, by: 1 | -1) {
+/** Moves a course past `by` neighbours of the same kind. */
+export async function moveCourse(slug: string, by: number) {
   await requireAdmin();
+  z.number().int().parse(by);
   await change(async (tx) => {
     const rows = await tx.course.findMany({ where: { status: { not: "DELETED" } }, orderBy: [{ position: "asc" }, { slug: "asc" }] });
     const me = rows.find((r) => r.slug === slug);
     if (!me) return;
     const peers = rows.filter((r) => (r.data as unknown as Course).kind === (me.data as unknown as Course).kind);
-    const other = peers[peers.indexOf(me) + (by === 1 ? 1 : -1)];
-    if (!other) return;
-    [rows[rows.indexOf(me)], rows[rows.indexOf(other)]] = [other, me];
-    for (const [position, r] of rows.entries()) if (r.position !== position) await tx.course.update({ where: { slug: r.slug }, data: { position } });
+    const from = peers.indexOf(me);
+    const next = [...peers];
+    next.splice(from, 1);
+    next.splice(Math.min(peers.length - 1, Math.max(0, from + by)), 0, me);
+    // Other kinds keep their places in the shared list.
+    const mixed = rows.map((r) => (peers.includes(r) ? next.shift()! : r));
+    for (const [position, r] of mixed.entries()) if (r.position !== position) await tx.course.update({ where: { slug: r.slug }, data: { position } });
   });
   refresh();
 }

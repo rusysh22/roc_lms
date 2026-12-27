@@ -1,16 +1,17 @@
 "use client";
-import { ArrowDown, ArrowLeft, ArrowUp, Check, ExternalLink, PencilLine, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ExternalLink, GripVertical, PencilLine, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { locales, type L, type Locale } from "@/content/types";
-import { cms } from "@/i18n/cms";
+import { cms, type Cms } from "@/i18n/cms";
 import { fill } from "@/i18n/messages";
 import { cn } from "@/lib/cn";
 import type { SaveResult } from "@/server/cms-actions";
 import { useLocale } from "../locale";
 import { Segmented, Switch } from "../controls";
 import { ask, toast } from "../feedback";
+import { shift } from "../flow";
 import { Badge, Button } from "../ui";
 
 export function useCms() {
@@ -19,9 +20,9 @@ export function useCms() {
 }
 
 /** One text in two languages. The switch above the form picks which one is edited. */
-export function TextL({ label, value, onChange, lang, rows, max = 600, hint }: { label: string; value: L; onChange: (v: L) => void; lang: Locale; rows?: number; max?: number; hint?: string }) {
+export function TextL({ label, value, onChange, lang, rows, max = 600, hint, eg }: { eg: keyof Cms["eg"]; label: string; value: L; onChange: (v: L) => void; lang: Locale; rows?: number; max?: number; hint?: string }) {
   const props = {
-    value: value[lang], maxLength: max, placeholder: lang === "en" ? value.id : undefined, className: cn("field", rows && "py-2.5 leading-6"),
+    value: value[lang], maxLength: max, placeholder: (lang === "en" && value.id) || cms[lang].eg[eg], className: cn("field", rows && "py-2.5 leading-6"),
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       const text = e.target.value;
       // English that merely mirrors the Indonesian text keeps following it.
@@ -40,7 +41,7 @@ export function TextL({ label, value, onChange, lang, rows, max = 600, hint }: {
 export function LangSwitch({ lang, onChange }: { lang: Locale; onChange: (l: Locale) => void }) {
   const { c } = useCms();
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <div data-tour="lang" className="flex w-fit flex-wrap items-center gap-x-4 gap-y-2">
       <Segmented label={c.editor.language} value={lang} onChange={onChange} options={locales.map((l) => ({ value: l, label: l === "id" ? "Indonesia" : "English" }))} />
       {lang === "en" && <p className="text-sm text-muted-foreground">{c.editor.languageHint}</p>}
     </div>
@@ -52,6 +53,7 @@ export function Move({ at, count, onMove, onRemove, name }: { at: number; count:
   const { c } = useCms();
   return (
     <span className="flex shrink-0">
+      {count > 1 && <span data-grip="" title={c.list.drag} className={cn(small, "cursor-grab touch-none text-muted-foreground max-sm:hidden")}><GripVertical aria-hidden="true" /></span>}
       <button type="button" className={small} disabled={!at} onClick={() => onMove(-1)} aria-label={`${c.list.up}: ${name}`} title={c.list.up}><ArrowUp aria-hidden="true" /></button>
       <button type="button" className={small} disabled={at === count - 1} onClick={() => onMove(1)} aria-label={`${c.list.down}: ${name}`} title={c.list.down}><ArrowDown aria-hidden="true" /></button>
       {onRemove && <button type="button" className={cn(small, "text-danger hover:bg-danger-soft")} onClick={onRemove} aria-label={`${c.editor.remove}: ${name}`} title={c.editor.remove}><Trash2 aria-hidden="true" /></button>}
@@ -62,11 +64,7 @@ export function Move({ at, count, onMove, onRemove, name }: { at: number; count:
 /** List helpers that never mutate. */
 export const put = <T,>(list: T[], at: number, v: T) => list.map((x, i) => (i === at ? v : x));
 export const drop = <T,>(list: T[], at: number) => list.filter((_, i) => i !== at);
-export function swap<T>(list: T[], at: number, by: 1 | -1) {
-  const out = [...list];
-  [out[at], out[at + by]] = [out[at + by], out[at]];
-  return out;
-}
+export const swap = <T,>(list: T[], at: number, by: 1 | -1) => shift(list, at, at + by);
 
 export type Status = "DRAFT" | "PUBLISHED";
 /** Turns a refused save into a message the owner can act on. */
@@ -128,7 +126,7 @@ export function EditorBar<T>({ title, back, preview, status: first, value, save,
     });
   };
   return (
-    <div className="sticky top-16 z-20 border-b border-border-strong bg-surface lg:top-0">
+    <div data-bar="" data-tour="bar" className="sticky top-16 z-20 border-b border-border-strong bg-surface lg:top-0">
       <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
         <div className="flex min-w-0 items-center gap-3">
           <Link href={back} aria-label={e.back} title={e.back} className={small}><ArrowLeft aria-hidden="true" /></Link>
@@ -146,12 +144,12 @@ export function EditorBar<T>({ title, back, preview, status: first, value, save,
   );
 }
 
-export function NewItem({ label, action }: { label: string; action: (form: FormData) => Promise<void> }) {
+export function NewItem({ label, eg, action }: { label: string; eg: "title" | "case" | "exercise"; action: (form: FormData) => Promise<void> }) {
   const { c } = useCms();
   const [pending, start] = useTransition();
   return (
     <form action={(f) => start(() => action(f))} className="flex w-full gap-2 sm:w-auto">
-      <input name="title" required minLength={2} maxLength={90} placeholder={`${label}: ${c.list.title.toLowerCase()}`} aria-label={label} className="field min-w-0 flex-1 sm:w-72" />
+      <input name="title" required minLength={2} maxLength={90} placeholder={c.eg[eg]} aria-label={label} className="field min-w-0 flex-1 sm:w-72" />
       <Button busy={pending}><Plus aria-hidden="true" />{c.list.create}</Button>
     </form>
   );

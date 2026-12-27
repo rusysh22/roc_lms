@@ -1,14 +1,14 @@
 "use client";
 import { Search } from "lucide-react";
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import type { Course, L } from "@/content/types";
 import { fill } from "@/i18n/messages";
-import { cn } from "@/lib/cn";
 import { moveCourse, setAccess, setCourseLive, setExerciseLive } from "@/server/cms-actions";
 import { Cover } from "../cover";
 import { Switch } from "../controls";
 import { ask, toast } from "../feedback";
+import { Flow, shift } from "../flow";
 import { Move, useCms, useProblem, type Status } from "./fields";
 
 type Saved = { ok: true } | { ok: false; code: string; where?: string };
@@ -25,12 +25,18 @@ function LiveSwitch({ status, name, save }: { status: Status; name: string; save
   })} />;
 }
 
-export function CourseRows({ items }: { items: { slug: string; title: L; color: Course["color"]; cover: string; kind: Course["kind"]; lessons: number; status: Status }[] }) {
+export function CourseRows({ items: saved }: { items: { slug: string; title: L; color: Course["color"]; cover: string; kind: Course["kind"]; lessons: number; status: Status }[] }) {
   const { c, locale } = useCms();
-  const [pending, start] = useTransition();
+  const [, start] = useTransition();
+  const [items, reorder] = useOptimistic(saved, (list, [from, to]: [number, number]) => shift(list, from, to));
+  const problem = useProblem();
+  const move = (from: number, to: number) => start(async () => {
+    reorder([from, to]);
+    await moveCourse(items[from].slug, to - from).catch(() => problem(null));
+  });
   if (!items.length) return <p className="mt-6">{c.list.empty}</p>;
   return (
-    <ul className={cn("panel mt-6 divide-y overflow-hidden", pending && "opacity-60")}>
+    <Flow as="ul" onMove={move} className="panel mt-6 divide-y">
       {items.map((i, n) => (
         <li key={i.slug} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-3 sm:flex-nowrap">
           <Link href={`/${locale}/admin/${i.kind === "case" ? "cases" : "courses"}/${i.slug}`} className="group flex min-w-0 flex-1 basis-full items-center gap-4 sm:basis-auto">
@@ -38,10 +44,10 @@ export function CourseRows({ items }: { items: { slug: string; title: L; color: 
             <span className="min-w-0"><span className="block text-lg leading-snug font-bold group-hover:text-primary-text">{i.title[locale]}</span><span className="font-medium text-muted-foreground">{fill(i.kind === "case" ? c.list.stages : c.list.lessons, { n: i.lessons })}</span></span>
           </Link>
           <LiveSwitch status={i.status} name={i.title[locale]} save={(on) => setCourseLive(i.slug, on)} />
-          <Move at={n} count={items.length} name={i.title[locale]} onMove={(by) => start(() => moveCourse(i.slug, by))} />
+          <Move at={n} count={items.length} name={i.title[locale]} onMove={(by) => move(n, n + by)} />
         </li>
       ))}
-    </ul>
+    </Flow>
   );
 }
 
@@ -53,7 +59,7 @@ export function ExerciseRows({ items }: { items: { id: string; title: string; fn
   return (
     <>
       <label className="relative block max-w-md"><span className="sr-only">{c.list.search}</span><Search aria-hidden="true" className="absolute top-3 left-3 size-5" /><input type="search" className="field pl-10" value={query} placeholder={c.list.search} onChange={(e) => setQuery(e.target.value)} /></label>
-      <ul className="panel mt-5 divide-y overflow-hidden">
+      <Flow as="ul" className="panel mt-5 divide-y">
         {found.map((i) => (
           <li key={i.id} className="flex items-center gap-3 pr-4 hover:bg-primary-soft">
             <Link href={`/${locale}/admin/exercises/${i.id}`} className="flex min-h-16 min-w-0 flex-1 items-center gap-4 py-2 pl-4">
@@ -63,7 +69,7 @@ export function ExerciseRows({ items }: { items: { id: string; title: string; fn
             <LiveSwitch status={i.status} name={i.title} save={(on) => setExerciseLive(i.id, on)} />
           </li>
         ))}
-      </ul>
+      </Flow>
     </>
   );
 }

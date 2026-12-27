@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { TileGrid } from "@/components/nav";
 import { navUser } from "@/components/shell";
+import { Tour } from "@/components/tour";
 import { Badge, Button, PageHead } from "@/components/ui";
 import type { Locale } from "@/content/types";
 import { cms } from "@/i18n/cms";
@@ -35,7 +36,8 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   return (
     <div className="wrap">
       <PageHead title={c.nav.home} />
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <Tour name="cms" />
+      <dl data-tour="facts" className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
         {facts.map(([label, n]) => <div key={label} className="panel flex flex-col-reverse p-5"><dt className="font-semibold text-muted-foreground">{label}</dt><dd className="text-2xl font-bold tabular-nums sm:text-3xl">{n}</dd></div>)}
       </dl>
       <section className={`mt-5 flex flex-wrap items-center justify-between gap-4 rounded-lg p-5 ${waiting ? "border-2 border-points bg-points-soft" : "panel"}`}>
@@ -45,7 +47,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       <h2 className="mt-10 mb-4 text-2xl">{messages[locale].nav.menu}</h2>
       <TileGrid area="cms" user={await navUser()} skip="admin" />
       <h2 className="mt-10 text-2xl">{c.home.setup}</h2>
-      <ul className="panel mt-4 divide-y">
+      <ul data-tour="setup" className="panel mt-4 divide-y">
         {steps.map(([label, ok, href]) => (
           <li key={label} className="flex min-h-14 items-center gap-3 px-4">
             <span className="flex-1 font-semibold">{label}</span>

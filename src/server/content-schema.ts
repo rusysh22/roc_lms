@@ -38,6 +38,11 @@ export const exerciseShape = z.object({
 export const siteShape = z.object({
   price: z.number().int().min(1000).max(100_000_000), priceBefore: z.number().int().min(0).max(100_000_000),
   whatsapp: z.string().transform((v) => v.replace(/\D/g, "").replace(/^0/, "62")).refine((v) => v === "" || /^\d{9,15}$/.test(v)),
+  promos: z.array(z.object({
+    title: text(80).refine((v) => v.id !== ""), text: text(160), button: text(40).refine((v) => v.id !== ""), color: z.enum(covers),
+    // Only pages of this site and secure links, never scripts.
+    href: z.string().trim().max(300).regex(/^(https:\/\/[^\s/]+|\/(?!\/))\S*$/),
+  })).max(6).optional(),
   instructions: z.string().trim().max(2000), privacy: text(20_000), terms: text(20_000),
 });
 

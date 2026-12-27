@@ -12,6 +12,7 @@ import { Combo, Segmented } from "../controls";
 import { ask, toast } from "../feedback";
 import { Ninja } from "../ninja";
 import { NinjaCardButton } from "../ninja-card";
+import { Flow } from "../flow";
 import { Badge, Button } from "../ui";
 import { useCms } from "./fields";
 import { AccessSwitch } from "./lists";
@@ -102,7 +103,7 @@ export function Learners({ rows, counts, total, pages, filters: f }: { rows: Lea
                 <th scope="col" className="w-32 px-3 font-bold text-muted-foreground max-lg:hidden">{t.settings.fullAccess}</th>
               </tr>
             </thead>
-            <tbody className="divide-y max-lg:block">
+            <Flow as="tbody" className="divide-y max-lg:block">
               {rows.map((r) => {
                 const on = !r.owner && (everyone || picked.has(r.id));
                 return (
@@ -125,7 +126,7 @@ export function Learners({ rows, counts, total, pages, filters: f }: { rows: Lea
                   </tr>
                 );
               })}
-            </tbody>
+            </Flow>
           </table>
         </div>
       )}

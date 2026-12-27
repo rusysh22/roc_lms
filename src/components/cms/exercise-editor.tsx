@@ -9,9 +9,10 @@ import { unfair } from "@/lib/sheet/fair";
 import { functionsIn } from "@/lib/sheet/parser";
 import { deleteExercise, saveExercise } from "@/server/cms-actions";
 import { Sheet } from "../sheet";
+import { Flow, shift } from "../flow";
 import { Combo, Segmented, Switch } from "../controls";
 import { Button } from "../ui";
-import { drop, EditorBar, LangSwitch, Move, put, swap, TextL, useCms, type Status } from "./fields";
+import { drop, EditorBar, LangSwitch, Move, put, TextL, useCms, type Status } from "./fields";
 
 type Tab = "table" | "key" | "vary";
 export function ExerciseEditor({ exercise: first, status }: { exercise: Exercise; status: Status }) {
@@ -22,6 +23,9 @@ export function ExerciseEditor({ exercise: first, status }: { exercise: Exercise
   const [tab, setTab] = useState<Tab>("table");
   const [picked, setPicked] = useState<string[]>([]);
   const [round, setRound] = useState(0);
+  // Hints have no id of their own, so stable keys travel beside them.
+  const [keys, setKeys] = useState(() => first.hints.map((_, i) => i));
+  const move = (from: number, to: number) => { setKeys(shift(keys, from, to)); set({ hints: shift(ex.hints, from, to) }); };
   const set = (v: Partial<Exercise>) => setEx((e) => ({ ...e, ...v }));
   const used = useMemo(() => [...new Set(Object.values(ex.solution).flatMap(functionsIn))], [ex.solution]);
   const problems = useMemo(() => unfair({ ...ex, requires: ex.requires.filter((f) => used.includes(f)) }), [ex, used]);
@@ -48,13 +52,13 @@ export function ExerciseEditor({ exercise: first, status }: { exercise: Exercise
       <div className="wrap space-y-8 pt-6">
         <LangSwitch lang={lang} onChange={setLang} />
         <section className="panel grid gap-5 p-5 sm:p-6 lg:grid-cols-2">
-          <TextL label={c.editor.title} lang={lang} max={120} value={ex.title} onChange={(title) => set({ title })} />
+          <TextL eg="exercise" label={c.editor.title} lang={lang} max={120} value={ex.title} onChange={(title) => set({ title })} />
           <div className="grid gap-4 sm:grid-cols-2">
             <Combo label={x.level} value={ex.level} onChange={(v) => set({ level: v as Level })} options={(Object.keys(levelPoints) as Level[]).map((l) => ({ value: l, label: t.levels[l], note: `${levelPoints[l]} ${t.points}` }))} />
             <Combo label={x.topic} value={ex.topic} onChange={(v) => set({ topic: v as TopicId })} options={topicIds.map((k) => ({ value: k, label: t.topics[k] }))} />
           </div>
-          <TextL label={x.story} lang={lang} rows={3} value={ex.story} onChange={(story) => set({ story })} />
-          <TextL label={x.task} lang={lang} rows={3} hint={c.editor.code} value={ex.task} onChange={(task) => set({ task })} />
+          <TextL eg="story" label={x.story} lang={lang} rows={3} value={ex.story} onChange={(story) => set({ story })} />
+          <TextL eg="task" label={x.task} lang={lang} rows={3} hint={c.editor.code} value={ex.task} onChange={(task) => set({ task })} />
           <Switch checked={Boolean(ex.free)} onChange={(free) => set({ free })} label={x.free} />
         </section>
 
@@ -78,10 +82,10 @@ export function ExerciseEditor({ exercise: first, status }: { exercise: Exercise
           </section>
           <section className="panel space-y-4 p-5">
             <h2 className="text-xl">{x.hints}</h2>
-            {ex.hints.map((h, i) => (
-              <div key={i} className="flex items-end gap-2"><div className="flex-1"><TextL label={`${i + 1}`} lang={lang} max={400} value={h} onChange={(v) => set({ hints: put(ex.hints, i, v) })} /></div><Move at={i} count={ex.hints.length} name={`${x.hints} ${i + 1}`} onMove={(by) => set({ hints: swap(ex.hints, i, by) })} onRemove={() => set({ hints: drop(ex.hints, i) })} /></div>
-            ))}
-            {ex.hints.length < 6 && <Button type="button" variant="outline" onClick={() => set({ hints: [...ex.hints, { id: "", en: "" }] })}><Plus aria-hidden="true" />{x.addHint}</Button>}
+            <Flow className="space-y-4" onMove={move}>{ex.hints.map((h, i) => (
+              <div key={keys[i] ?? i} className="flex items-end gap-2"><div className="flex-1"><TextL eg="hint" label={`${i + 1}`} lang={lang} max={400} value={h} onChange={(v) => set({ hints: put(ex.hints, i, v) })} /></div><Move at={i} count={ex.hints.length} name={`${x.hints} ${i + 1}`} onMove={(by) => move(i, i + by)} onRemove={() => { setKeys(drop(keys, i)); set({ hints: drop(ex.hints, i) }); }} /></div>
+            ))}</Flow>
+            {ex.hints.length < 6 && <Button type="button" variant="outline" onClick={() => { setKeys([...keys, Math.max(0, ...keys) + 1]); set({ hints: [...ex.hints, { id: "", en: "" }] }); }}><Plus aria-hidden="true" />{x.addHint}</Button>}
           </section>
         </div>
       </div>
