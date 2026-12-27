@@ -100,7 +100,7 @@ test("owner changes the price, payment details, and a learner's access", async (
   const guest = await (await browser.newContext()).newPage();
   const learner = await signUp(guest);
   try {
-    await page.getByLabel("Harga", { exact: false }).first().fill("123000");
+    await page.getByRole("textbox", { name: /^Harga/ }).first().fill("123000");
     await page.getByLabel("Nomor WhatsApp").fill("0812 3456 7890");
     await page.getByRole("button", { name: "Tambah promo" }).click();
     await page.getByLabel("Judul promo").fill("Kelas Sabtu Uji");
@@ -117,7 +117,7 @@ test("owner changes the price, payment details, and a learner's access", async (
     await expect(guest.getByRole("region", { name: "Penawaran" })).toContainText("Kelas Sabtu Uji");
     await expect(guest.getByRole("link", { name: "Ikut kelas" })).toHaveAttribute("href", "/id/cases");
   } finally {
-    await page.getByLabel("Harga", { exact: false }).first().fill("99000");
+    await page.getByRole("textbox", { name: /^Harga/ }).first().fill("99000");
     await page.getByLabel("Nomor WhatsApp").fill("");
     await page.getByRole("button", { name: /^Hapus: Promo/ }).click();
     await save();

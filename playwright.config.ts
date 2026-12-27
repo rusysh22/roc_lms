@@ -9,6 +9,8 @@ const env = {
   NEXT_DIST_DIR: ".next-test",
   AUTH_PROXY_IP_HEADER: "x-test-ip",
   GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: "", SMTP_HOST: "", SMTP_FROM: "",
+  // tests/e2e/billing.spec.ts plays Berlanggan on this port.
+  BERLANGGAN_URL: "http://127.0.0.1:3499", BERLANGGAN_WEBHOOK_SECRET: "webhook-tests-only", BERLANGGAN_PRODUCT_SECRET: "", BERLANGGAN_PUBLIC_KEY: "",
 };
 Object.assign(process.env, env);
 export default defineConfig({
@@ -20,8 +22,10 @@ export default defineConfig({
     storageState: { cookies: [], origins: [{ origin: process.env.BASE_URL ?? "http://localhost:3410", localStorage: [{ name: "eh_tours", value: "off" }] }] },
     contextOptions: { reducedMotion: "reduce" } },
   projects: [
-    { name: "desktop", testIgnore: /mobile/, use: { ...devices["Desktop Chrome"], viewport: { width: 1360, height: 860 } } },
+    { name: "desktop", testIgnore: /mobile|billing/, use: { ...devices["Desktop Chrome"], viewport: { width: 1360, height: 860 } } },
     { name: "mobile", testMatch: /mobile/, use: { ...devices["Pixel 7"] } },
+    // Changes how the whole site sells, so it runs after everything else.
+    { name: "billing", testMatch: /billing/, dependencies: ["desktop", "mobile"], use: { ...devices["Desktop Chrome"], viewport: { width: 1360, height: 900 } } },
   ],
   webServer: process.env.BASE_URL ? undefined : {
     command: `npx prisma migrate deploy && npx tsx scripts/seed.ts && npx next build && npx next start -p ${port}`,

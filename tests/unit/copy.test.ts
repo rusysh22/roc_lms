@@ -7,6 +7,7 @@ import { seedCourses as courses, seedExercises as exercises, seedSite } from "@/
 import { functionDocs } from "@/content/functions";
 import { cms } from "@/i18n/cms";
 import { messages } from "@/i18n/messages";
+import { seasons } from "@/content/seasons";
 
 /** Writing and icon rules from docs/03_DESIGN.md. */
 const banned = /[\u2013\u2014\u00b7\u2022;\u26a1]|--/;
@@ -21,7 +22,7 @@ const files = (dir: string): string[] =>
   );
 
 describe("copy", () => {
-  it.each([["messages", messages], ["cms", cms], ["courses", courses], ["exercises", exercises], ["functions", functionDocs], ["badges", badges], ["demos", demos.map((d) => [d.title, d.task])], ["site", seedSite]] as const)(
+  it.each([["messages", messages], ["cms", cms], ["courses", courses], ["exercises", exercises], ["functions", functionDocs], ["badges", badges], ["demos", demos.map((d) => [d.title, d.task])], ["site", seedSite], ["seasons", seasons]] as const)(
     "%s has no banned punctuation", (_, source) => {
       expect([...strings(source)].filter(([, s]) => banned.test(s))).toEqual([]);
     });
