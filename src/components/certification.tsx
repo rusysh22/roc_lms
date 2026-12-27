@@ -41,8 +41,8 @@ export async function Certification({ user, s, catalog, locale }: { user: { id: 
     <section id="certificates" aria-labelledby="cert-head" className="vault scroll-mt-24 rounded-lg p-5 sm:p-8">
       <h2 id="cert-head" className="text-3xl sm:text-4xl">{t.section}</h2>
       <p className="vault-soft mt-2 max-w-xl text-[1.0625rem]">{t.lead}</p>
-      <div className="mt-7 grid items-start gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-10">
-        <div className="min-w-0 lg:sticky lg:top-6">
+      <div className="mt-7 grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-10">
+        <div className="min-w-0 lg:min-h-[32rem]">
           {sheet && (best
             ? <Link href={`/${locale}/certificate/${best.code}`} className="cert-sheet"><CertificateArt shapes={sheet.shapes} label={sheet.label} /></Link>
             : <><div className="cert-sheet" data-dim=""><CertificateArt shapes={sheet.shapes} label={t.none} /></div><p className="mt-5 flex items-center gap-2.5 text-lg font-bold"><Lock aria-hidden="true" className="vault-gold size-5 shrink-0" />{t.none}</p></>)}
@@ -65,9 +65,10 @@ export async function Certification({ user, s, catalog, locale }: { user: { id: 
             </>
           )}
         </div>
-        <div className="min-w-0">
-          <h3 className="text-xl">{t.ways}</h3>
-          <ol>
+        {/* On wide screens the left side sets the height, and the list scrolls inside it. */}
+        <div className="relative min-w-0"><div className="flex flex-col lg:absolute lg:inset-0">
+          <h3 id="cert-ways" className="text-xl lg:mb-3">{t.ways}</h3>
+          <ol tabIndex={0} aria-labelledby="cert-ways" className="vault-scroll min-h-0 flex-1">
             <li className="vault-row border-b py-5">
               <div className="flex gap-4">
                 <Seal tier="emerald" />
@@ -116,7 +117,7 @@ export async function Certification({ user, s, catalog, locale }: { user: { id: 
             })}
           </ol>
           <p className="vault-soft mt-4 text-sm">{t.nameNote} <Link href={`/${locale}/settings`} className="link">{messages[locale].user.settings}</Link></p>
-        </div>
+        </div></div>
       </div>
     </section>
   );
