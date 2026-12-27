@@ -39,6 +39,12 @@ model User {
   showOnLeaderboard Boolean   @default(true)
   /// Ninja parts joined with dots, see src/content/ninja.ts. Null uses one derived from the id.
   avatar            String?
+  /// Whether this learner wants the seasonal menu. Null until they were asked.
+  festive           Boolean?
+  /// Optional answers for the owner's market view, see src/content/about.ts.
+  about             Json?
+  /// Private note of the owner. Never shown to the learner.
+  ownerNote         String    @default("")
 
   sessions     Session[]
   accounts     Account[]

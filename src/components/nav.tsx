@@ -15,11 +15,13 @@ import type { Look } from "@/content/seasons";
 import { ask } from "./feedback";
 import { useLocale } from "./locale";
 import { NinjaCardButton } from "./ninja-card";
-import { TourButton } from "./tour";
+import { guided, TourButton } from "./tour";
 import { mascot, Ninja } from "./ninja";
-import { Flurry, Garland, Greeting } from "./season";
+import { Drift } from "./drift";
+import { Greeting } from "./mood";
+import { Garland } from "./season";
 import { Languages, Preferences } from "./preferences";
-import { Logo, Mark } from "./ui";
+import { LogoText, Mark } from "./ui";
 
 export type NavUser = { id: string; name: string; look: NinjaLook; admin: boolean; premium: boolean } | null;
 export type Area = "app" | "cms";
@@ -163,6 +165,48 @@ export function GridMenu({ area, user, caseSlugs }: { area: Area; user: NavUser;
   );
 }
 
+/** The mark doubles as the switch of the menu: it turns into the show or hide icon when pointed at. */
+function Brand({ home, sub, rail, fixed, onToggle }: { home: string; sub?: string; rail: boolean; fixed?: boolean; onToggle: () => void }) {
+  const { t } = useLocale();
+  const [tip, setTip] = useState(false);
+  const label = rail ? t.nav.expand : t.nav.collapse;
+  const learned = () => {
+    setTip(false);
+    try { localStorage.setItem("eh_menu_tip", "done"); } catch { /* Private windows may refuse storage. */ }
+  };
+  // The hint returns every ten seconds, three times per visit, until the button was used once.
+  useEffect(() => {
+    if (fixed || !guided()) return;
+    const count = () => { try { return localStorage.getItem("eh_menu_tip") ? 9 : Number(sessionStorage.getItem("eh_menu_tip") ?? 0); } catch { return 9; } };
+    let hide: ReturnType<typeof setTimeout>;
+    const show = setInterval(() => {
+      const n = count();
+      if (n >= 3 || document.hidden || document.querySelector("dialog[open]")) return;
+      try { sessionStorage.setItem("eh_menu_tip", String(n + 1)); } catch { return; }
+      setTip(true);
+      hide = setTimeout(() => setTip(false), 5000);
+    }, 10_000);
+    return () => { clearInterval(show); clearTimeout(hide); };
+  }, [fixed]);
+  return (
+    <div className={cn("relative z-20 flex h-18 shrink-0 items-center gap-2 px-3", rail && "justify-center px-0")}>
+      {fixed ? <Link href={home} aria-label="ExcelHack Academy" className="flex size-12 items-center justify-center"><Mark className="h-7 w-auto" /></Link> : (
+        <button type="button" onClick={() => { learned(); onToggle(); }} aria-label={label} title={label} data-on={tip || undefined} className="flip size-12 shrink-0 rounded-md hover:bg-navbar-hover data-on:bg-navbar-hover">
+          <span className="flip-in"><span><Mark className="h-7 w-auto" /></span><span className="text-accent">{rail ? <PanelLeftOpen aria-hidden="true" className="size-6" /> : <PanelLeftClose aria-hidden="true" className="size-6" />}</span></span>
+        </button>
+      )}
+      {!rail && <Link href={home} aria-label="ExcelHack Academy" className="rounded-sm"><LogoText sub={sub} /></Link>}
+      {tip && (
+        <div role="status" className="anim-burst absolute top-3 left-[calc(100%+0.5rem)] flex w-68 items-center gap-2 rounded-lg border-2 border-primary bg-surface py-2 pr-1 pl-3.5 text-foreground shadow-2xl">
+          <span aria-hidden="true" className="absolute top-4 -left-2 size-3.5 rotate-45 border-2 border-t-0 border-r-0 border-primary bg-surface" />
+          <p className="flex-1 text-[0.9375rem] leading-snug font-semibold">{rail ? t.nav.tipOpen : t.nav.tipClose}</p>
+          <button type="button" onClick={learned} aria-label={t.ui.close} className="flex size-9 shrink-0 items-center justify-center rounded-md hover:bg-muted"><X aria-hidden="true" className="size-4.5" /></button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Looks like a worksheet column: numbered rows, and the current page is the selected cell. */
 export function Sidebar({ area, user, caseSlugs, narrow, focus, stats, festive }: { festive?: { look: Look; title: string } | null;  area: Area; user: NavUser; caseSlugs: string[]; narrow: boolean; focus?: boolean; stats?: React.ReactNode }) {
   const { locale, t } = useLocale();
@@ -174,7 +218,6 @@ export function Sidebar({ area, user, caseSlugs, narrow, focus, stats, festive }
     setSmall(!small);
     document.cookie = `eh_menu=${small ? "wide" : "narrow"};path=/;max-age=31536000;samesite=lax`;
   };
-  const tool = "flex size-10 items-center justify-center rounded-md text-navbar-muted hover:bg-navbar-hover hover:text-navbar-foreground";
   const row = (i: Item, n: number) => {
     const Icon = i.icon;
     return (
@@ -188,22 +231,18 @@ export function Sidebar({ area, user, caseSlugs, narrow, focus, stats, festive }
     );
   };
   return (
-    <aside data-season={festive?.look} className={cn("no-print sticky top-0 z-40 hidden h-dvh shrink-0 flex-col bg-navbar text-navbar-foreground transition-[width] duration-200 lg:flex", rail ? "w-18" : "w-64")}>
-      {festive && <Flurry look={festive.look} />}
-      <div className={cn("flex h-18 shrink-0 items-center justify-between px-4", rail && "justify-center px-0")}>
-        <Link href={`/${locale}${area === "cms" ? "/admin" : user ? "/dashboard" : ""}`} aria-label="ExcelHack Academy">{rail ? <Mark className="h-7 w-auto" /> : <Logo sub={area === "cms" ? "studio" : undefined} />}</Link>
-        {!rail && <button type="button" onClick={toggle} aria-label={t.nav.collapse} title={t.nav.collapse} className={tool}><PanelLeftClose aria-hidden="true" className="size-5" /></button>}
-      </div>
+    <aside data-season={festive?.look} data-rail={rail || undefined} className={cn("no-print sticky top-0 z-40 hidden h-dvh shrink-0 flex-col bg-navbar text-navbar-foreground transition-[width] duration-200 lg:flex", rail ? "w-18" : "w-64")}>
+      {festive && <Drift key={festive.look} look={festive.look} />}
+      <Brand home={`/${locale}${area === "cms" ? "/admin" : user ? "/dashboard" : ""}`} sub={area === "cms" ? "studio" : undefined} rail={rail} fixed={focus} onToggle={toggle} />
       {festive && <div className="-mt-1 mb-2"><Garland look={festive.look} count={8} /></div>}
-      <MenuButton data-tour="all-menus" title={t.nav.all} aria-label={t.nav.all} className={cn("mx-3 mb-3 flex min-h-11 items-center gap-3 rounded-md bg-accent px-3.5 font-bold text-accent-foreground hover:bg-accent-hover", rail && "justify-center px-0")}><LayoutGrid aria-hidden="true" className="size-5" />{!rail && t.nav.all}</MenuButton>
+      <MenuButton data-ledge="" data-tour="all-menus" title={t.nav.all} aria-label={t.nav.all} className={cn("mx-3 mb-3 flex min-h-11 items-center gap-3 rounded-md bg-accent px-3.5 font-bold text-accent-foreground hover:bg-accent-hover", rail && "justify-center px-0")}><LayoutGrid aria-hidden="true" className="size-5" />{!rail && t.nav.all}</MenuButton>
       <nav data-tour="menu" aria-label={t.nav.main} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-width:thin]">
         <ul className={cn("border-t border-navbar-hover pr-1", rail && "space-y-1 border-t-0 pt-1 pr-0")}>{[...main, ...(area === "cms" || user?.admin ? extra.slice(-1) : [])].map((i, n) => row(i, n + 1))}</ul>
       </nav>
       {festive && !rail && <Greeting {...festive} ninja={user?.look ?? mascot} className="hidden shrink-0 [@media(min-height:52rem)]:flex" />}
       <div className={cn("shrink-0 space-y-2 border-t border-navbar-hover p-3", rail && "flex flex-col items-center px-0")}>
         {!rail && stats}
-        {!focus && rail && <button type="button" onClick={toggle} aria-label={t.nav.expand} title={t.nav.expand} className={tool}><PanelLeftOpen aria-hidden="true" className="size-5" /></button>}
-        {rail ? <Languages stacked /> : <Preferences />}
+        {rail ? <div data-ledge=""><Languages stacked /></div> : <div data-ledge=""><Preferences /></div>}
         {user ? <Account user={user} rail={rail} panel={rail ? "bottom-0 left-full ml-2" : "bottom-full left-0 mb-2"} /> : !rail && (
           <div className="grid gap-2">
             <Link href={`/${locale}/sign-up`} className="flex min-h-11 items-center justify-center rounded-md bg-white font-bold text-[#082a18] hover:bg-[#d3efdd]">{t.user.start}</Link>

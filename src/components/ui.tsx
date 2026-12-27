@@ -54,17 +54,10 @@ export function Mark({ className }: { className?: string }) {
     </svg>
   );
 }
-export function Logo({ sub = "academy" }: { sub?: string }) {
-  return (
-    <span className="flex items-center gap-2.5">
-      <Mark className="h-7 w-auto" />
-      <span className="text-[1.0625rem] leading-[1.05] font-bold tracking-tight">
-        excelhack
-        <span className="block text-[0.9375rem] font-normal">{sub}</span>
-      </span>
-    </span>
-  );
-}
+export const LogoText = ({ sub = "academy" }: { sub?: string }) => (
+  <span className="text-[1.0625rem] leading-[1.05] font-bold tracking-tight">excelhack<span className="block text-[0.9375rem] font-normal">{sub}</span></span>
+);
+export const Logo = ({ sub }: { sub?: string }) => <span className="flex items-center gap-2.5"><Mark className="h-7 w-auto" /><LogoText sub={sub} /></span>;
 
 export function Bar({ value, className, label }: { value: number; className?: string; label: string }) {
   const pct = Math.round(Math.min(1, Math.max(0, value)) * 100);

@@ -255,6 +255,9 @@
     border: 2px solid var(--cell-gap, var(--navbar));
   }
 
+  /* Width of the menu, for bubbles that stand next to it. */
+  :root { --side: 0rem; }
+  @media (width >= 64rem) { :root { --side: 16rem; } :root:has(aside[data-rail]) { --side: 4.5rem; } }
   .wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
   .panel { @apply rounded-lg border bg-surface; }
   /* A long list keeps its own scroll, so the page head never leaves the screen. */
@@ -315,17 +318,15 @@
 .tour-bubble { position: absolute; transition: left 380ms cubic-bezier(0.2, 0.7, 0.2, 1), top 380ms cubic-bezier(0.2, 0.7, 0.2, 1); }
 .tour-tail { position: absolute; width: 16px; height: 16px; margin-left: -8px; rotate: 45deg; background: var(--surface); border-radius: 2px; }
 
-/* Festive pieces behind the menu: soft dots that fall, or stars that glow. */
+/* Festive ornaments sway. What falls and piles up is drawn in src/components/drift.tsx. */
 .season-sway { transform-origin: 16px 5px; animation: sway 3.4s ease-in-out infinite alternate; }
 @keyframes sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
-.season-flurry i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--s1); opacity: 0.35; animation: glow 4s ease-in-out infinite alternate; }
-.season-flurry i:nth-child(2n) { width: 7px; height: 7px; background: var(--navbar-foreground); opacity: 0.25; }
-.season-flurry[data-falls] i { animation: drift 16s linear infinite; }
-[data-season="christmas"] .season-flurry i { background: #fff; }
-[data-season="spring"] .season-flurry i { width: 9px; height: 7px; border-radius: 80% 10% 80% 10%; }
-[data-season="newyear"] .season-flurry i, [data-season="independence"] .season-flurry i { border-radius: 1px; height: 8px; }
-@keyframes glow { to { opacity: 0.08; } }
-@keyframes drift { from { transform: translate(0, -30vh) rotate(0); } to { transform: translate(18px, 70vh) rotate(300deg); } }
+/* The mark in the menu turns over and shows what a press does. */
+.flip { perspective: 420px; }
+.flip-in { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 420ms cubic-bezier(0.3, 0.8, 0.3, 1.2); }
+.flip-in > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; backface-visibility: hidden; }
+.flip-in > span + span { transform: rotateY(180deg); }
+.flip:is(:hover, :focus-visible, [data-on]) .flip-in { transform: rotateY(180deg); }
 
 /* Home: a night scene for the ninja. */
 .night { min-height: 13rem; }

@@ -17,6 +17,8 @@ const targets: Record<TourName, string[]> = {
 };
 const KEY = "eh_tours";
 const read = () => { try { return localStorage.getItem(KEY) ?? ""; } catch { return "off"; } };
+/** False when guidance is switched off for this browser. */
+export const guided = () => read() !== "off";
 /** The first match that is really on screen: menus exist twice, once for phones and once for computers. */
 const find = (name: string) => [...document.querySelectorAll<HTMLElement>(`[data-tour="${name}"]`)].find((el) => el.getClientRects().length > 0);
 

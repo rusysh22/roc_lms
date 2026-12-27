@@ -13,13 +13,14 @@ import { Ninja } from "./ninja";
 import { NinjaCardButton } from "./ninja-card";
 import { Badge, Button } from "./ui";
 
-export function ProfileForm({ user, look: first, level }: { user: { id: string; name: string; email: string; board: boolean; admin: boolean; premium: boolean; until?: string }; look: NinjaLook; level: number }) {
+export function ProfileForm({ user, look: first, level }: { user: { id: string; name: string; email: string; board: boolean; festive: boolean; admin: boolean; premium: boolean; until?: string }; look: NinjaLook; level: number }) {
   const { locale, t } = useLocale();
   const [s, n] = [t.settings, t.ninja];
   const [look, setLook] = useState(first);
   const [part, setPart] = useState<Part>("mask");
   const [name, setName] = useState(user.name);
   const [board, setBoard] = useState(user.board);
+  const [festive, setFestive] = useState(user.festive);
   const [pending, start] = useTransition();
   const open = (gear: NinjaLook["gear"]) => user.admin || level >= gearLevel[gear];
   const random = () => {
@@ -31,7 +32,7 @@ export function ProfileForm({ user, look: first, level }: { user: { id: string; 
     <form className="grid items-start gap-5 *:min-w-0 lg:grid-cols-[20rem_1fr]" onSubmit={(e) => {
       e.preventDefault();
       start(async () => {
-        const r = await saveProfile({ name, board, avatar: packNinja(look) }).catch(() => null);
+        const r = await saveProfile({ name, board, festive, avatar: packNinja(look) }).catch(() => null);
         toast(r?.ok ? "success" : "error", r?.ok ? s.saved : s.failed);
       });
     }}>
@@ -63,7 +64,7 @@ export function ProfileForm({ user, look: first, level }: { user: { id: string; 
         </section>
         <section className="panel space-y-5 p-5 sm:p-6">
           <label className="block"><span className="mb-1.5 block font-semibold">{s.name}</span><input value={name} onChange={(e) => setName(e.target.value)} minLength={2} maxLength={60} required autoComplete="name" placeholder={t.auth.eg.name} className="field" /><span className="mt-1 block text-sm text-muted-foreground">{s.nameHint}</span></label>
-          <Switch checked={board} onChange={setBoard} label={s.board} />
+          <div className="flex flex-col items-start"><Switch checked={board} onChange={setBoard} label={s.board} /><Switch checked={festive} onChange={setFestive} label={t.mood.setting} /></div>
           <dl className="grid gap-4 border-t pt-5 sm:grid-cols-2">
             <div><dt className="mb-1 text-sm text-muted-foreground">{s.email}</dt><dd className="font-semibold break-all">{user.email}</dd></div>
             <div><dt className="mb-1 text-sm text-muted-foreground">{s.access}</dt><dd className="flex flex-wrap items-center gap-3">

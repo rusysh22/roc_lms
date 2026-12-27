@@ -13,6 +13,7 @@ import { snapshot } from "@/server/progress";
 import { getUser } from "@/server/user";
 import { GridMenu, MenuButton, Sidebar, TabBar, WebNav, type Area, type NavUser } from "./nav";
 import { Languages } from "./preferences";
+import { MoodOffer } from "./mood";
 import { Garland } from "./season";
 import { Bar, Logo } from "./ui";
 import { ViewerProvider } from "./viewer";
@@ -31,7 +32,8 @@ export async function AppShell({ locale, area = "app", focus, children }: { loca
   const s = user && area === "app" ? await snapshot(user.id) : null;
   const level = s && levelFor(s.points);
   const caseSlugs = catalog.cases.map((c) => c.slug);
-  const wear = area === "app" ? festiveOn(seasonOf(catalog.site), jakartaDay()) : null;
+  const wants = user ? user.festive !== false : jar.get("eh_season")?.value !== "off";
+  const wear = area === "app" && wants ? festiveOn(seasonOf(catalog.site), jakartaDay()) : null;
   const festive = wear && { look: wear.look, title: wear.title[locale] };
   const shared = { area, user: account, caseSlugs };
   return (
@@ -41,7 +43,7 @@ export async function AppShell({ locale, area = "app", focus, children }: { loca
       <Sidebar
         {...shared} festive={festive} focus={focus} narrow={jar.get("eh_menu")?.value === "narrow"}
         stats={s && level && (
-          <Link href={`/${locale}/progress`} className="block rounded-md bg-navbar-hover p-3 hover:outline-2 hover:outline-navbar-muted">
+          <Link href={`/${locale}/progress`} data-ledge="" className="block rounded-md bg-navbar-hover p-3 hover:outline-2 hover:outline-navbar-muted">
             <span className="flex items-center justify-between font-bold tabular-nums"><span>{t.dash.level} {level.level}</span><span className="flex items-center gap-1.5 text-[#ffc65c]"><Trophy aria-hidden="true" className="size-4.5" />{s.points}<span className="sr-only">{t.points}</span></span><span className="flex items-center gap-1.5 text-[#ffc65c]"><Flame aria-hidden="true" className="size-4.5" />{s.streak.current}<span className="sr-only">{t.dash.streak}</span></span></span>
             <Bar value={level.ratio} label={t.dash.level} className="mt-2.5 bg-navbar [&>div]:bg-accent" />
           </Link>
@@ -61,6 +63,7 @@ export async function AppShell({ locale, area = "app", focus, children }: { loca
         {!focus && <TabBar {...shared} />}
       </div>
       <GridMenu {...shared} />
+      {festive && account && user?.festive === null && !focus && <MoodOffer look={festive.look} ninja={account.look} />}
     </div>
     </ViewerProvider>
   );

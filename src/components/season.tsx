@@ -1,7 +1,4 @@
 import type { Look } from "@/content/seasons";
-import type { NinjaLook } from "@/content/ninja";
-import { cn } from "@/lib/cn";
-import { Ninja } from "./ninja";
 
 /** Drawn around a hook at 16,7. Colours come from --s1 to --s4 under [data-season] in globals.css. */
 const [a, b, c, d] = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)"];
@@ -34,26 +31,6 @@ export function Garland({ look, count = 32 }: { look: Look; count?: number }) {
       {Array.from({ length: count }, (_, i) => (
         <svg key={i} viewBox="0 0 32 32" className="h-8 w-8 shrink-0"><path d="M0 3q16 8 32 0" stroke="var(--navbar-muted)" strokeWidth="1.300" fill="none" /><g className="season-sway" style={{ animationDelay: `${(i % 5) * -0.7}s` }}>{set[i % set.length]}</g></svg>
       ))}
-    </div>
-  );
-}
-
-/** A few quiet pieces behind the menu. Without motion they simply stay in place. */
-const spots = [[8, 12], [78, 24], [30, 38], [90, 52], [14, 66], [62, 78], [40, 90]];
-const drift: Look[] = ["christmas", "spring", "newyear", "independence"];
-export function Flurry({ look }: { look: Look }) {
-  return (
-    <div aria-hidden="true" data-falls={drift.includes(look) || undefined} className="season-flurry pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      {spots.map(([x, y], i) => <i key={i} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * -2.3}s` }} />)}
-    </div>
-  );
-}
-
-export function Greeting({ look, title, ninja, className }: { look: Look; title: string; ninja: NinjaLook; className?: string }) {
-  return (
-    <div className={cn("items-center gap-3 px-3 pb-3", className)}>
-      <Ninja look={ninja} hat={look} alive bare className="size-14 rounded-none" />
-      <p className="min-w-0 text-[1.0625rem] leading-tight font-bold text-balance break-words">{title}</p>
     </div>
   );
 }

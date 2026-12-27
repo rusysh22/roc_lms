@@ -27,7 +27,7 @@ export default async function Page({ params }: Props) {
   return (
     <div className="wrap">
       <PageHead title={messages[locale].settings.title} />
-      <ProfileForm look={ninjaOf(user)} level={level} user={{ id: user.id, name: user.name, email: user.email, board: user.showOnLeaderboard, admin: user.role === "ADMIN", premium: hasAccess(user), until: hasAccess(user) && end ? formatDay(end, locale) : undefined }} />
+      <ProfileForm look={ninjaOf(user)} level={level} user={{ id: user.id, name: user.name, email: user.email, board: user.showOnLeaderboard, festive: user.festive !== false, admin: user.role === "ADMIN", premium: hasAccess(user), until: hasAccess(user) && end ? formatDay(end, locale) : undefined }} />
       {(license || billing.provider === "berlanggan") && <LicenseCard manage={billing.slug ? productPage(billing.slug) : undefined} license={license && { end: license.key.slice(-4), status: license.status, until: license.expiresAt && formatDay(license.expiresAt, locale) }} />}
     </div>
   );

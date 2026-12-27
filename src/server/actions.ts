@@ -1,5 +1,5 @@
 "use server";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { z } from "zod";
@@ -127,7 +127,7 @@ export async function chooseStart(locale: string, courseSlug: string) {
   redirect(`/${l}/learn/${courseSlug}`);
 }
 
-const profileShape = z.object({ name: z.string().trim().min(2).max(60), board: z.boolean(), avatar: z.string().max(80) });
+const profileShape = z.object({ name: z.string().trim().min(2).max(60), board: z.boolean(), festive: z.boolean(), avatar: z.string().max(80) });
 export async function saveProfile(input: unknown) {
   const user = await getUser();
   const form = profileShape.safeParse(input);
@@ -135,9 +135,18 @@ export async function saveProfile(input: unknown) {
   if (!user || !form.success || !look) return { ok: false };
   // Gear is a reward, so the level is checked here as well.
   if (user.role !== "ADMIN" && gearLevel[look.gear] > levelFor((await snapshot(user.id)).points).level) return { ok: false };
-  await db().user.update({ where: { id: user.id }, data: { name: form.data.name, showOnLeaderboard: form.data.board, avatar: packNinja(look) } });
+  await db().user.update({ where: { id: user.id }, data: { name: form.data.name, showOnLeaderboard: form.data.board, festive: form.data.festive, avatar: packNinja(look) } });
   refresh();
   return { ok: true };
+}
+
+/** The seasonal menu, on or off. Visitors keep their choice in a cookie. */
+export async function setFestive(on: boolean) {
+  const festive = z.boolean().parse(on);
+  const user = await getUser();
+  if (user) await db().user.update({ where: { id: user.id }, data: { festive } });
+  else (await cookies()).set("eh_season", festive ? "on" : "off", { path: "/", maxAge: 31536000, sameSite: "lax" });
+  refresh();
 }
 
 /** What anyone may see about a learner who appears on the leaderboard. */

@@ -9,7 +9,8 @@ import { cn } from "@/lib/cn";
 import { formatDay } from "@/lib/day";
 import { Combo, Segmented, Switch } from "../controls";
 import { Flow, shift } from "../flow";
-import { Garland, Greeting } from "../season";
+import { Ninja } from "../ninja";
+import { Garland } from "../season";
 import { Badge, Button, Logo } from "../ui";
 import { drop, Move, put, TextL, useCms } from "./fields";
 
@@ -21,7 +22,7 @@ function Preview({ look, title, className }: { look?: Look; title: string; class
       <div className="px-4 pt-4 pb-2"><Logo /></div>
       {look && <Garland look={look} count={8} />}
       <div aria-hidden="true" className="mx-3 my-2.5 h-3 rounded-sm bg-accent" />
-      {look && <Greeting look={look} title={title} ninja={mascot} className="flex" />}
+      {look && <div className="flex items-center gap-3 px-3 pb-3"><Ninja look={mascot} hat={look} alive bare className="size-14 rounded-none" /><p className="min-w-0 text-[1.0625rem] leading-tight font-bold">{title}</p></div>}
     </div>
   );
 }
