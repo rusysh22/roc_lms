@@ -6,6 +6,7 @@ import { useMemo, useState, useTransition } from "react";
 import type { Exercise, L } from "@/content/types";
 import { fill } from "@/i18n/messages";
 import { cn } from "@/lib/cn";
+import { useDraft } from "@/lib/draft";
 import { formatValue, type Cells } from "@/lib/sheet/engine";
 import { checkAnswer, openHint, openSolution } from "@/server/actions";
 import { useLocale } from "./locale";
@@ -13,6 +14,7 @@ import { toast, useNudge } from "./feedback";
 import { Party } from "./party";
 import { RewardLines } from "./reward";
 import { Sheet } from "./sheet";
+import { Tour } from "./tour";
 import { Badge, Button, Rich } from "./ui";
 
 /** Exercise without its solution, safe to send to the browser. */
@@ -38,6 +40,17 @@ export function Practice({ exercise: ex, saved, signedIn, points, next, top }: {
   const [hints, setHints] = useState<L[]>(saved?.hints ?? []);
   const [tab, setTab] = useState<"task" | "sheet">("task");
   const [pending, startCheck] = useTransition();
+
+  // Changing the language reloads the page. Typed answers, opened hints, and the tab come back.
+  const draft = useMemo(() => ({ cells, hints, tab }), [cells, hints, tab]);
+  useDraft(`exercise:${ex.id}`, draft, (kept) => {
+    const all = { ...kept.cells, ...ex.cells };
+    setInitial(all);
+    setCells(all);
+    setSheetKey((k) => k + 1);
+    setTab(kept.tab);
+    setHints((now) => (kept.hints.length > now.length ? kept.hints : now));
+  });
 
   const answers = () => Object.fromEntries(Object.entries(cells).filter(([k]) => !(k in ex.cells)));
   const check = () =>
@@ -95,15 +108,15 @@ export function Practice({ exercise: ex, saved, signedIn, points, next, top }: {
         <h1 className="text-2xl leading-tight">{ex.title[locale]}</h1>
         <p className="mt-1.5 text-sm text-muted-foreground">{t.levels[ex.level]}, <span className="font-semibold text-points">{points} {t.points}</span>{solved && <Badge tone="ok" icon={Check} className="ml-3">{t.done}</Badge>}</p>
         <Rich className="mt-5" text={ex.story[locale]} />
-        <h2 className="mt-6 text-[1.0625rem]">{p.task}</h2>
-        <Rich className="mt-1.5 leading-7" text={ex.task[locale]} />
+        <div data-tour="task" className="mt-6"><h2 className="text-[1.0625rem]">{p.task}</h2>
+        <Rich className="mt-1.5 leading-7" text={ex.task[locale]} /></div>
         {ex.requires.length > 0 && <Rich className="mt-4 text-sm text-muted-foreground" text={`${p.mustUse}: ${ex.requires.map((r) => `\`${r}\``).join(", ")}`} />}
         <Button className="mt-6 w-full lg:hidden" onClick={() => setTab("sheet")}>{p.openSheet}<ArrowRight aria-hidden="true" /></Button>
 
         <div className="mt-6 space-y-3 border-t pt-5">
           {hints.map((h, i) => <div key={i} className="anim-rise flex gap-3 rounded-md bg-points-soft p-3"><Lightbulb aria-hidden="true" className="mt-0.5 size-4.5 shrink-0 text-points" /><Rich text={h[locale]} /></div>)}
           {hints.length < ex.hintCount && (
-            <button type="button" onClick={hint} className="flex min-h-11 w-full items-center gap-2.5 text-left font-semibold hover:text-primary-text">
+            <button type="button" data-tour="hint" onClick={hint} className="flex min-h-11 w-full items-center gap-2.5 text-left font-semibold hover:text-primary-text">
               <Lightbulb aria-hidden="true" className="size-4.5" />{p.hint}{signedIn && !solved && <span className="font-normal text-muted-foreground">({p.hintCost})</span>}
             </button>
           )}
@@ -146,10 +159,11 @@ export function Practice({ exercise: ex, saved, signedIn, points, next, top }: {
           {result?.result.ok ? (
             !party && <Button asChild size="lg" className="anim-beat max-sm:w-full"><Link ref={nextButton} href={go.href}>{go.label}<ArrowRight aria-hidden="true" /></Link></Button>
           ) : (
-            <Button size="lg" onClick={check} busy={pending} className="max-sm:w-full"><Check aria-hidden="true" />{pending ? p.checking : p.check}</Button>
+            <Button size="lg" data-tour="check" onClick={check} busy={pending} className="max-sm:w-full"><Check aria-hidden="true" />{pending ? p.checking : p.check}</Button>
           )}
         </div>
       </section>
+      <Tour name="practice" />
       {party && result && (
         <Party next={go} onClose={() => setParty(false)}>
           {result.reward ? (result.reward.points > 0 ? <RewardLines reward={result.reward} /> : <p>{p.again}</p>) : <p>{p.rightGuest}</p>}

@@ -15,7 +15,8 @@ import { ask } from "./feedback";
 import { useLocale } from "./locale";
 import { Ninja } from "./ninja";
 import { NinjaCardButton } from "./ninja-card";
-import { Preferences } from "./preferences";
+import { TourButton } from "./tour";
+import { Languages, Preferences } from "./preferences";
 import { Logo, Mark } from "./ui";
 
 export type NavUser = { id: string; name: string; look: NinjaLook; admin: boolean; premium: boolean } | null;
@@ -95,7 +96,7 @@ function SignOut({ className }: { className: string }) {
   return (
     <button type="button" className={className} disabled={pending} onClick={async () => {
       if (await ask({ title: t.ui.signOutAsk, body: t.ui.signOutBody, yes: t.user.signOut })) start(() => signOut(locale));
-    }}><LogOut aria-hidden="true" />{t.user.signOut}</button>
+    }}><span className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-[#c4301a] text-white [&_svg]:size-4"><LogOut aria-hidden="true" /></span>{t.user.signOut}</button>
   );
 }
 function Account({ user, rail, panel }: { user: NonNullable<NavUser>; rail?: boolean; panel: string }) {
@@ -127,7 +128,7 @@ export function Tile({ href, label, icon: Icon, color, note, active }: Item & { 
 export function TileGrid({ area, user, notes = {}, skip }: { area: Area; user: NavUser; notes?: Record<string, string>; skip?: string }) {
   const { main, extra } = useMenu(area, user);
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
       {[...main, ...extra].filter((i) => !skip || !i.href.endsWith(`/${skip}`)).map((i) => <Tile key={i.href} {...i} note={notes[i.href.split("/").slice(2).join("/")]} />)}
     </div>
   );
@@ -143,17 +144,18 @@ export function GridMenu({ area, user, caseSlugs }: { area: Area; user: NavUser;
     if (ref.current?.matches(":popover-open")) ref.current.hidePopover();
   }, [path]);
   return (
-    <div ref={ref} id={MENU} popover="auto" role="dialog" aria-label={t.nav.all} className="no-print m-auto max-h-[92dvh] w-[min(46rem,100vw)] overflow-y-auto rounded-lg border border-border-strong bg-surface p-5 text-foreground shadow-2xl max-sm:mb-0 max-sm:rounded-b-none sm:p-6">
+    <div ref={ref} id={MENU} popover="auto" role="dialog" aria-label={t.nav.all} className="grid-menu no-print m-auto max-h-[92dvh] w-[min(46rem,100vw)] overflow-y-auto rounded-lg border border-border-strong bg-surface p-5 text-foreground shadow-2xl max-sm:mb-0 max-sm:rounded-b-none sm:p-6">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-2xl">{t.nav.all}</h2>
         <button type="button" popoverTarget={MENU} popoverTargetAction="hide" aria-label={t.nav.close} className="flex size-11 items-center justify-center rounded-md hover:bg-muted"><X aria-hidden="true" className="size-5" /></button>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[...main, ...extra].map((i) => <Tile key={i.href} {...i} active={active(i.href)} />)}
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
         <Preferences />
-        {user && <SignOut className="flex min-h-11 items-center gap-2 rounded-md border border-border-strong px-4 font-semibold hover:border-danger hover:text-danger [&_svg]:size-4.5" />}
+        <TourButton onClick={() => ref.current?.hidePopover()} className="flex min-h-11 items-center gap-2 rounded-md border border-border-strong px-3 font-semibold hover:border-foreground sm:ml-auto [&_svg]:size-5" />
+        {user && <SignOut className="flex min-h-11 items-center gap-2 rounded-md border border-border-strong px-3 font-semibold hover:border-danger hover:text-danger" />}
       </div>
     </div>
   );
@@ -184,18 +186,19 @@ export function Sidebar({ area, user, caseSlugs, narrow, focus, stats }: { area:
     );
   };
   return (
-    <aside className={cn("no-print sticky top-0 z-40 hidden h-dvh shrink-0 flex-col bg-navbar text-navbar-foreground lg:flex", rail ? "w-18" : "w-64")}>
+    <aside className={cn("no-print sticky top-0 z-40 hidden h-dvh shrink-0 flex-col bg-navbar text-navbar-foreground transition-[width] duration-200 lg:flex", rail ? "w-18" : "w-64")}>
       <div className={cn("flex h-18 shrink-0 items-center justify-between px-4", rail && "justify-center px-0")}>
         <Link href={`/${locale}${area === "cms" ? "/admin" : user ? "/dashboard" : ""}`} aria-label="ExcelHack Academy">{rail ? <Mark className="h-7 w-auto" /> : <Logo sub={area === "cms" ? "studio" : undefined} />}</Link>
         {!rail && <button type="button" onClick={toggle} aria-label={t.nav.collapse} title={t.nav.collapse} className={tool}><PanelLeftClose aria-hidden="true" className="size-5" /></button>}
       </div>
-      <MenuButton title={t.nav.all} aria-label={t.nav.all} className={cn("mx-3 mb-3 flex min-h-11 items-center gap-3 rounded-md bg-accent px-3.5 font-bold text-accent-foreground hover:bg-accent-hover", rail && "justify-center px-0")}><LayoutGrid aria-hidden="true" className="size-5" />{!rail && t.nav.all}</MenuButton>
-      <nav aria-label={t.nav.main} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-width:thin]">
+      <MenuButton data-tour="all-menus" title={t.nav.all} aria-label={t.nav.all} className={cn("mx-3 mb-3 flex min-h-11 items-center gap-3 rounded-md bg-accent px-3.5 font-bold text-accent-foreground hover:bg-accent-hover", rail && "justify-center px-0")}><LayoutGrid aria-hidden="true" className="size-5" />{!rail && t.nav.all}</MenuButton>
+      <nav data-tour="menu" aria-label={t.nav.main} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-width:thin]">
         <ul className={cn("border-t border-navbar-hover pr-1", rail && "space-y-1 border-t-0 pt-1 pr-0")}>{[...main, ...(area === "cms" || user?.admin ? extra.slice(-1) : [])].map((i, n) => row(i, n + 1))}</ul>
       </nav>
       <div className={cn("shrink-0 space-y-2 border-t border-navbar-hover p-3", rail && "flex flex-col items-center px-0")}>
         {!rail && stats}
-        {focus ? null : rail ? <button type="button" onClick={toggle} aria-label={t.nav.expand} title={t.nav.expand} className={tool}><PanelLeftOpen aria-hidden="true" className="size-5" /></button> : <Preferences />}
+        {!focus && rail && <button type="button" onClick={toggle} aria-label={t.nav.expand} title={t.nav.expand} className={tool}><PanelLeftOpen aria-hidden="true" className="size-5" /></button>}
+        {rail ? <Languages stacked /> : <Preferences />}
         {user ? <Account user={user} rail={rail} panel={rail ? "bottom-0 left-full ml-2" : "bottom-full left-0 mb-2"} /> : !rail && (
           <div className="grid gap-2">
             <Link href={`/${locale}/sign-up`} className="flex min-h-11 items-center justify-center rounded-md bg-white font-bold text-[#082a18] hover:bg-[#d3efdd]">{t.user.start}</Link>
@@ -213,7 +216,7 @@ export function TabBar({ area, user, caseSlugs }: { area: Area; user: NavUser; c
   const active = useActive(caseSlugs);
   const cell = "flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-center text-xs leading-tight font-semibold text-muted-foreground aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary-text";
   return (
-    <nav aria-label={t.nav.main} className="no-print sticky bottom-0 z-30 grid grid-cols-5 border-t border-border-strong bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav data-tour="menu" aria-label={t.nav.main} className="no-print sticky bottom-0 z-30 grid grid-cols-5 border-t border-border-strong bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
       {main.slice(0, 4).map(({ href, label, icon: Icon }) => {
         const on = active(href);
         return <Link key={href} href={href} aria-current={on} className={cn(cell, on && "cell-active")} style={{ "--cell": "var(--primary)", "--cell-gap": "var(--surface)" } as React.CSSProperties}><Icon aria-hidden="true" className="size-5.5" />{label}</Link>;

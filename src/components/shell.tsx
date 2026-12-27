@@ -1,7 +1,8 @@
 import { Flame, LayoutGrid, Trophy } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import type { Locale } from "@/content/types";
+import { notFound } from "next/navigation";
+import { isLocale, type Locale } from "@/content/types";
 import { ninjaOf } from "@/content/ninja";
 import { messages } from "@/i18n/messages";
 import { levelFor } from "@/lib/progress";
@@ -9,6 +10,7 @@ import { getCatalog } from "@/server/catalog";
 import { snapshot } from "@/server/progress";
 import { getUser } from "@/server/user";
 import { GridMenu, MenuButton, Sidebar, TabBar, WebNav, type Area, type NavUser } from "./nav";
+import { Languages } from "./preferences";
 import { Bar, Logo } from "./ui";
 import { ViewerProvider } from "./viewer";
 
@@ -20,6 +22,7 @@ export async function navUser(): Promise<NavUser> {
 
 /** Learning area and CMS. `focus` shrinks the menu so lessons and exercises get the space. */
 export async function AppShell({ locale, area = "app", focus, children }: { locale: Locale; area?: Area; focus?: boolean; children: React.ReactNode }) {
+  if (!isLocale(locale)) notFound();
   const t = messages[locale];
   const [user, account, catalog, jar] = [await getUser(), await navUser(), await getCatalog(), await cookies()];
   const s = user && area === "app" ? await snapshot(user.id) : null;
@@ -27,7 +30,7 @@ export async function AppShell({ locale, area = "app", focus, children }: { loca
   const caseSlugs = catalog.cases.map((c) => c.slug);
   const shared = { area, user: account, caseSlugs };
   return (
-    <ViewerProvider look={account?.look ?? null}>
+    <ViewerProvider viewer={account && { id: account.id, look: account.look }}>
     <div data-area={area} className={`flex min-h-dvh ${focus ? "lg:h-dvh" : ""}`}>
       <Skip label={t.skip} />
       <Sidebar
@@ -40,11 +43,12 @@ export async function AppShell({ locale, area = "app", focus, children }: { loca
         )}
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between bg-navbar px-4 text-navbar-foreground lg:hidden">
+        <header data-bar="" className="no-print sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between bg-navbar px-4 text-navbar-foreground lg:hidden">
           <Link href={`/${locale}${area === "cms" ? "/admin" : user ? "/dashboard" : ""}`} aria-label="ExcelHack Academy"><Logo sub={area === "cms" ? "studio" : undefined} /></Link>
           <div className="flex items-center gap-2">
-            {s && <Link href={`/${locale}/progress`} className="flex min-h-11 items-center gap-3 px-1 font-bold text-[#ffc65c] tabular-nums"><span className="flex items-center gap-1"><Flame aria-hidden="true" className="size-4.5" />{s.streak.current}<span className="sr-only">{t.dash.streak}</span></span><span className="flex items-center gap-1"><Trophy aria-hidden="true" className="size-4.5" />{s.points}<span className="sr-only">{t.points}</span></span></Link>}
-            <MenuButton aria-label={t.nav.all} className="flex size-11 items-center justify-center rounded-md bg-navbar-hover"><LayoutGrid aria-hidden="true" className="size-5" /></MenuButton>
+            {focus && <Languages />}
+            {s && <Link href={`/${locale}/progress`} className={`${focus ? "max-sm:hidden " : ""}flex min-h-11 items-center gap-3 px-1 font-bold text-[#ffc65c] tabular-nums`}><span className="flex items-center gap-1"><Flame aria-hidden="true" className="size-4.5" />{s.streak.current}<span className="sr-only">{t.dash.streak}</span></span><span className="flex items-center gap-1"><Trophy aria-hidden="true" className="size-4.5" />{s.points}<span className="sr-only">{t.points}</span></span></Link>}
+            <MenuButton data-tour="all-menus" aria-label={t.nav.all} className="flex size-11 items-center justify-center rounded-md bg-navbar-hover"><LayoutGrid aria-hidden="true" className="size-5" /></MenuButton>
           </div>
         </header>
         <main id="content" tabIndex={-1} className={`flex min-h-0 flex-1 flex-col outline-none ${focus ? "" : "pb-16"}`}>{children}</main>
@@ -58,12 +62,14 @@ export async function AppShell({ locale, area = "app", focus, children }: { loca
 
 /** Landing, pricing, legal pages, and certificates: top bar and footer. */
 export async function WebShell({ locale, children }: { locale: Locale; children: React.ReactNode }) {
+  // Unknown addresses such as /favicon.png land here before the root layout can answer.
+  if (!isLocale(locale)) notFound();
   const t = messages[locale];
   const links = [["courses", t.nav.courses], ["cases", t.nav.cases], ["functions", t.nav.functions], ["pricing", t.nav.pricing], ["privacy", t.nav.privacy], ["terms", t.nav.terms]];
   return (
     <div className="flex min-h-dvh flex-col">
       <Skip label={t.skip} />
-      <header className="no-print sticky top-0 z-40 bg-navbar text-navbar-foreground">
+      <header data-bar="" className="no-print sticky top-0 z-40 bg-navbar text-navbar-foreground">
         <div className="wrap flex h-16 items-center justify-between gap-3"><Link href={`/${locale}`} aria-label="ExcelHack Academy"><Logo /></Link><WebNav user={await navUser()} /></div>
       </header>
       <main id="content" tabIndex={-1} className="flex flex-1 flex-col outline-none">{children}</main>
