@@ -13,7 +13,7 @@ export async function GET() {
     db().pointEntry.findMany({ ...own, omit: { userId: true } }),
     db().activityDay.findMany({ ...own, omit: { userId: true } }),
     db().userBadge.findMany({ ...own, omit: { userId: true } }),
-    db().certificate.findMany({ ...own, omit: { userId: true } }),
+    db().certificate.findMany({ ...own, omit: { userId: true, data: true } }),
     db().order.findMany({ ...own, omit: { userId: true, decidedById: true } }),
   ]);
   const { name, email, createdAt, premiumAt, premiumUntil, startCourse, showOnLeaderboard, festive, avatar } = user;

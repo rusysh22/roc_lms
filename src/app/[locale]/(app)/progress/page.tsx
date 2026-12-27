@@ -1,6 +1,7 @@
 import { Award, Lock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Certification } from "@/components/certification";
 import { Heatmap } from "@/components/heatmap";
 import { ScrollBox } from "@/components/pager";
 import { Bar, formatDay, PageHead } from "@/components/ui";
@@ -27,10 +28,9 @@ export default async function Page({ params }: Props) {
   const p = t.progress;
   const catalog = await getCatalog();
   const exercises = catalog.exercises;
-  const [s, earned, certificates] = await Promise.all([
+  const [s, earned] = await Promise.all([
     snapshot(user.id),
     db().userBadge.findMany({ where: { userId: user.id } }),
-    db().certificate.findMany({ where: { userId: user.id }, orderBy: { issuedAt: "desc" } }),
   ]);
   const got = new Map(earned.map((b) => [b.badgeId, b.earnedAt]));
   const facts = [[p.total, s.points], [t.dash.level, levelFor(s.points).level], [p.solved, `${exercises.filter((e) => s.solved.has(e.id)).length} / ${exercises.length}`], [p.longest, `${s.streak.longest} ${p.days}`]];
@@ -40,6 +40,7 @@ export default async function Page({ params }: Props) {
       <dl className="panel grid grid-cols-2 sm:grid-cols-4">
         {facts.map(([label, value], i) => <div key={label} className={`p-5 ${i % 2 ? "border-l" : ""} ${i > 1 ? "max-sm:border-t" : ""} ${i === 2 ? "sm:border-l" : ""}`}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-1 text-2xl font-bold tabular-nums">{value}</dd></div>)}
       </dl>
+      <div className="mt-5"><Certification user={user} s={s} catalog={catalog} locale={locale} /></div>
       <section className="panel mt-5 p-5 sm:p-6"><h2 className="mb-4 text-lg">{p.activity}</h2><Heatmap days={s.days} today={jakartaDay()} locale={locale} /></section>
       <section className="mt-12">
         <h2 className="text-2xl">{p.crests}</h2>
@@ -52,7 +53,6 @@ export default async function Page({ params }: Props) {
         </ul></ScrollBox>
       </section>
       <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-14">
-        <div className="space-y-12">
           <section>
             <h2 className="text-2xl">{p.topics}</h2>
             <ul className="mt-4 space-y-4">
@@ -63,13 +63,6 @@ export default async function Page({ params }: Props) {
               })}
             </ul>
           </section>
-          <section>
-            <h2 className="text-2xl">{p.certificates}</h2>
-            {certificates.length ? (
-              <ul className="panel mt-4 divide-y">{certificates.map((c) => <li key={c.code} className="flex items-center justify-between gap-3 p-4"><div><p className="font-semibold">{catalog.anyCourse(c.courseSlug)?.title[locale] ?? c.courseSlug}</p><p className="text-sm text-muted-foreground">{formatDay(c.issuedAt, locale)}</p></div><Link href={`/${locale}/certificate/${c.code}`} className="link">{p.verify}</Link></li>)}</ul>
-            ) : <p className="mt-2 text-muted-foreground">{p.noCertificates} <Link className="link" href={`/${locale}/courses`}>{p.goCourses}</Link></p>}
-          </section>
-        </div>
         <section>
           <h2 className="text-2xl">{p.badges}</h2>
           <ScrollBox className="panel mt-4"><ul className="grid sm:grid-cols-2">

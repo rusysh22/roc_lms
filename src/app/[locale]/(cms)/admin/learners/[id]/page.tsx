@@ -23,6 +23,7 @@ import { cn } from "@/lib/cn";
 import { invoiceNo } from "@/lib/invoice";
 import { rupiah } from "@/lib/pricing";
 import { jakartaDay } from "@/lib/progress";
+import { certData } from "@/server/certificate";
 import { getCatalog } from "@/server/catalog";
 import { learnerDetail, stages } from "@/server/insight";
 import { requireAdmin } from "@/server/user";
@@ -101,7 +102,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             <Card title={i.hard}>{d.hard.length ? <ul className="divide-y">{d.hard.map((p) => <li key={p.exerciseId} className="flex flex-wrap items-center justify-between gap-2 py-2.5"><span className="min-w-0"><span className="block font-semibold">{catalog.anyExercise(p.exerciseId)?.title[locale] ?? p.exerciseId}</span><span className="text-sm text-muted-foreground">{fill(i.hardNote, { tries: p.attempts, hints: p.hintsOpened })}{p.solutionSeen && `, ${i.seen.toLowerCase()}`}</span></span><Badge tone={p.solvedAt ? "ok" : "wait"} icon={p.solvedAt ? Check : Clock}>{p.solvedAt ? i.solved : i.unsolved}</Badge></li>)}</ul> : <p className="text-muted-foreground">{i.noHard}</p>}</Card>
           </div>
           <Card title={i.badges}>{won.length ? <ul className="flex flex-wrap gap-3">{won.map((b) => b.course ? <li key={b.badgeId} title={formatDay(b.earnedAt, locale)} className="w-24 text-center text-sm font-semibold"><Medal crest={crestOf(b.course)} className="mx-auto w-18" />{crestOf(b.course).name[locale]}</li> : b.plain && <li key={b.badgeId} title={formatDay(b.earnedAt, locale)} className="flex h-fit min-h-11 items-center gap-2 rounded-md bg-points-soft px-3 font-semibold"><Award aria-hidden="true" className="size-5 text-points" />{b.plain.title[locale]}</li>)}</ul> : <p className="text-muted-foreground">{i.none}</p>}</Card>
-          <Card title={i.certificates}>{user.certificates.length ? <ul className="divide-y">{user.certificates.map((x) => <li key={x.code} className="flex justify-between gap-3 py-2.5"><Link href={`/${locale}/certificate/${x.code}`} className="link">{catalog.anyCourse(x.courseSlug)?.title[locale] ?? x.courseSlug}</Link><span className="text-muted-foreground">{formatDay(x.issuedAt, locale)}</span></li>)}</ul> : <p className="text-muted-foreground">{i.none}</p>}</Card>
+          <Card title={i.certificates}>{user.certificates.length ? <ul className="divide-y">{user.certificates.map((x) => <li key={x.code} className="flex justify-between gap-3 py-2.5"><Link href={`/${locale}/certificate/${x.code}`} className={x.revokedAt ? "link line-through" : "link"}>{certData(x, catalog).title[locale]}</Link><span className="text-muted-foreground">{formatDay(x.issuedAt, locale)}</span></li>)}</ul> : <p className="text-muted-foreground">{i.none}</p>}</Card>
         </div>
       </div>
     </div>

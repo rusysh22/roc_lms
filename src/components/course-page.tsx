@@ -48,7 +48,7 @@ export async function CoursePage({ params }: Props) {
             <p className="mt-3 text-lg leading-7 font-medium">{course.summary[locale]}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             {list.length > 0 && <Button asChild size="lg" variant="light"><Link href={`/${locale}/learn/${slug}`}>{left === 0 ? t.courses.review : count ? t.courses.resume : t.courses.start}<ArrowRight aria-hidden="true" /></Link></Button>}
-            {certificate && <Button asChild size="lg" className="bg-[#07100b] text-white hover:bg-[#26332b]"><Link href={`/${locale}/certificate/${certificate.code}`}><ScrollText aria-hidden="true" />{t.courses.certificate}</Link></Button>}
+            {certificate && !certificate.revokedAt && <Button asChild size="lg" className="bg-[#07100b] text-white hover:bg-[#26332b]"><Link href={`/${locale}/certificate/${certificate.code}`}><ScrollText aria-hidden="true" />{t.courses.certificate}</Link></Button>}
           </div>
           </div>
           <div data-tier={crest.tier} className="medal-stand flex items-center gap-5 rounded-lg p-4 pr-6 text-white max-sm:w-full sm:flex-col sm:gap-2 sm:px-7 sm:py-5 sm:text-center">

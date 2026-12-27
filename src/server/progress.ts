@@ -5,7 +5,12 @@ import { crestId, crestOf, type Crest } from "@/content/crests";
 import { cache } from "react";
 import { lessonKey, lessonsOf } from "@/content/types";
 import { jakartaDay, levelFor, streaks } from "@/lib/progress";
+import type { CertData } from "@/lib/certificate";
+import type { Prisma } from "@/generated/prisma/client";
+import { programKey } from "@/content/certificates";
+import { reached, stepsOf } from "@/lib/certificate";
 import { getCatalog, type Catalog } from "./catalog";
+import { dataOfCourse, dataOfProgram } from "./cert-data";
 import { db, type Tx } from "./db";
 
 type Reader = Pick<Tx, "lessonProgress" | "practiceProgress" | "pointEntry" | "activityDay">;
@@ -55,9 +60,31 @@ export type Reward = {
   certificates: string[];
 };
 
+const json = (v: unknown) => v as Prisma.InputJsonValue;
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export const newCode = (length: number) =>
   Array.from({ length }, () => ALPHABET[randomInt(ALPHABET.length)]).join("");
+
+/** Every certificate this learner has reached and does not hold yet. Returns the new codes. */
+export async function issueCertificates(tx: Tx, catalog: Catalog, user: { id: string; name: string }, s: Snapshot) {
+  const due = new Map<string, CertData>();
+  for (const slug of s.finished) {
+    const course = catalog.course(slug);
+    if (course?.kind === "course") due.set(slug, dataOfCourse(course, catalog.signer));
+  }
+  for (const p of catalog.programs) if (p.on && reached(stepsOf(p, s, catalog.all))) due.set(programKey(p.id), dataOfProgram(p, catalog, s));
+  if (!due.size) return [];
+  // Asked first, because a refused insert would still use up a number.
+  const held = await tx.certificate.findMany({ where: { userId: user.id, courseSlug: { in: [...due.keys()] } }, select: { courseSlug: true } });
+  for (const x of held) due.delete(x.courseSlug);
+  const codes: string[] = [];
+  for (const [courseSlug, data] of due) {
+    const code = newCode(10);
+    const made = await tx.certificate.createMany({ data: [{ code, userId: user.id, courseSlug, name: user.name, data: json(data) }], skipDuplicates: true });
+    if (made.count) codes.push(code);
+  }
+  return codes;
+}
 
 /**
  * Records one finished activity. Call inside a transaction, after saving the
@@ -80,18 +107,11 @@ export async function reward(tx: Tx, catalog: Catalog, user: { id: string; name:
     gained += await give(`daily:${today}`, 5);
   }
   const before = await snapshotOf(userId, catalog, tx);
-  const certificates: string[] = [];
   for (const courseSlug of before.finished) {
     gained += await give(`course:${courseSlug}`, 100);
-    if (catalog.course(courseSlug)?.kind !== "course") continue;
-    const code = newCode(10);
-    const made = await tx.certificate.createMany({
-      data: [{ code, userId, courseSlug, name: user.name }],
-      skipDuplicates: true,
-    });
-    if (made.count) certificates.push(code);
   }
   const now = before.finished.length ? await snapshotOf(userId, catalog, tx) : before;
+  const certificates = await issueCertificates(tx, catalog, user, now);
   const earned = badges.filter((b) => now.metrics[b.metric] >= b.goal);
   const fresher = await tx.userBadge.createManyAndReturn({
     data: [...earned.map((b) => b.id), ...now.finished.map(crestId)].map((badgeId) => ({ userId, badgeId })),
