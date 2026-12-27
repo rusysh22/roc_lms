@@ -4,6 +4,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   // The dev badge would cover the account button.
   devIndicators: { position: "bottom-right" },
+  serverExternalPackages: ["exceljs"],
   turbopack: { root: import.meta.dirname },
   // Lets tests build and run next to a running dev server.
   distDir: process.env.NEXT_DIST_DIR || ".next",
