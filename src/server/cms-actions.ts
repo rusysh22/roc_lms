@@ -211,6 +211,12 @@ export async function testBerlanggan(input: string) {
   return plans && plans.map(({ name, price, period }) => ({ name, price, period }));
 }
 
+/** The owner's private note about a learner. */
+export async function saveNote(userId: string, note: string) {
+  await requireAdmin();
+  await db().user.update({ where: { id: z.string().max(80).parse(userId) }, data: { ownerNote: z.string().trim().max(2000).parse(note) } });
+  refresh();
+}
 export async function setAccess(userId: string, on: boolean) {
   await requireAdmin();
   await changeAccess({ ids: [z.string().max(80).parse(userId)] }, z.boolean().parse(on));

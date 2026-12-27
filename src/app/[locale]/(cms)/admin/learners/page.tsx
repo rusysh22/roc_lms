@@ -1,5 +1,7 @@
+import { ChartPie } from "lucide-react";
+import Link from "next/link";
 import { Learners } from "@/components/cms/learners";
-import { formatDay, PageHead } from "@/components/ui";
+import { Button, formatDay, PageHead } from "@/components/ui";
 import { ninjaOf } from "@/content/ninja";
 import type { Locale } from "@/content/types";
 import { cms } from "@/i18n/cms";
@@ -13,7 +15,7 @@ type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record
 export default async function Page({ params, searchParams }: Props) {
   const locale = (await params).locale as Locale;
   await requireAdmin();
-  const { learners: c, nav } = cms[locale];
+  const { learners: c, nav, insight } = cms[locale];
   const asked = readFilters(await searchParams);
   const { rows, counts, total, page, pages } = await listLearners(asked);
   const today = Date.parse(jakartaDay());
@@ -27,7 +29,7 @@ export default async function Page({ params, searchParams }: Props) {
   };
   return (
     <div className="wrap">
-      <PageHead title={nav.learners} />
+      <PageHead title={nav.learners}><Button asChild variant="outline"><Link href={`/${locale}/admin/learners/market`}><ChartPie aria-hidden="true" />{insight.market}</Link></Button></PageHead>
       <Learners counts={counts} total={total} pages={pages} filters={{ ...asked, page }} rows={rows.map((u) => ({
         id: u.id, name: u.name, email: u.email, owner: u.role === "ADMIN", paid: hasAccess(u), until: hasAccess(u) && u.premiumUntil ? formatDay(u.premiumUntil, locale) : undefined, waiting: u.waiting, look: ninjaOf(u),
         points: u.points, level: levelFor(u.points).level, last: since(u.last), joined: formatDay(u.createdAt, locale),

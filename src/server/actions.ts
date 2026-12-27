@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { lessonKey, lessonsOf, levelPoints, locales } from "@/content/types";
+import { aboutOf, aboutShape, joinAbout } from "@/content/about";
 import { gearLevel, ninjaOf, packNinja, parseNinja } from "@/content/ninja";
 import { billingOf, cleanKey, hasAccess } from "@/lib/billing";
 import { levelFor, practicePoints } from "@/lib/progress";
@@ -137,6 +138,15 @@ export async function saveProfile(input: unknown) {
   if (user.role !== "ADMIN" && gearLevel[look.gear] > levelFor((await snapshot(user.id)).points).level) return { ok: false };
   await db().user.update({ where: { id: user.id }, data: { name: form.data.name, showOnLeaderboard: form.data.board, festive: form.data.festive, avatar: packNinja(look) } });
   refresh();
+  return { ok: true };
+}
+
+/** Optional answers about the learner. Only what was sent changes. */
+export async function saveAbout(input: unknown) {
+  const user = await getUser();
+  const form = aboutShape.safeParse(input);
+  if (!user || !form.success) return { ok: false };
+  await db().user.update({ where: { id: user.id }, data: { about: joinAbout(aboutOf(user.about), form.data) } });
   return { ok: true };
 }
 

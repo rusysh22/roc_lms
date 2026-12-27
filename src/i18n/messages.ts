@@ -20,6 +20,7 @@ const id = {
     lines: { idle: "Belum latihan hari ini. Satu soal saja sudah cukup.", active: "Latihan hari ini sudah tercatat. Hebat!", level: "Tinggal {n} poin lagi ke level {level}.", badge: "Lencana {name} sudah dekat. {now} dari {goal}.", tips: ["Tekan F4 saat menulis rumus untuk mengunci alamat sel.", "Tekan Alt dan = untuk menjumlah angka di atas sel.", "Ctrl dan D menyalin rumus ke bawah."] },
   },
   timer: { left: "Sisa waktu baca", up: "Waktunya lanjut", skip: "Lewati dan lanjut" },
+  about: { title: "Tentang kamu", why: "Boleh dilewati. Jawabanmu membantu kami menyiapkan materi yang pas.", skip: "Lewati saja", thanks: "Terima kasih! Jawabanmu bisa diubah di Pengaturan.", empty: "Belum diisi", city: "Kota", egCity: "Contoh: Bandung", contact: "Boleh dihubungi lewat WhatsApp", phone: "Nomor WhatsApp", egPhone: "Contoh: 081234567890", badPhone: "Nomor WhatsApp belum benar." },
   mood: { title: "Suasana musiman", ask: "Menu memakai suasana {name}. Suka?", hint: "Kamu bisa mengubahnya di Pengaturan.", keep: "Pakai terus", turnOff: "Matikan hiasan", kept: "Hiasan musiman tetap menyala", off: "Hiasan dimatikan. Nyalakan lagi di Pengaturan.", setting: "Hiasan musiman di menu" },
   ninja: {
     title: "Ninja kamu", card: "Kartu ninja", random: "Acak", edit: "Ubah ninja", saved: "Ninja baru siap beraksi", owner: "Pemilik", locked: "Terbuka di level {n}", nextGear: "Perlengkapan baru di level {n}", allGear: "Semua perlengkapan terbuka",
@@ -177,6 +178,7 @@ const en: Messages = {
     lines: { idle: "No practice yet today. One exercise is enough.", active: "Today's practice is recorded. Well done!", level: "Only {n} points to level {level}.", badge: "The {name} badge is close. {now} of {goal}.", tips: ["Press F4 while writing a formula to lock a cell address.", "Press Alt and = to add up the numbers above a cell.", "Ctrl and D copies a formula down."] },
   },
   timer: { left: "Reading time left", up: "Time to move on", skip: "Skip and continue" },
+  about: { title: "About you", why: "You can skip this. Your answers help us prepare fitting lessons.", skip: "Skip this", thanks: "Thank you! You can change your answers in Settings.", empty: "Not answered", city: "City", egCity: "Example: Bandung", contact: "You may contact me on WhatsApp", phone: "WhatsApp number", egPhone: "Example: 081234567890", badPhone: "This WhatsApp number does not look right." },
   mood: { title: "Seasonal look", ask: "The menu is dressed for {name}. Like it?", hint: "You can change this in Settings.", keep: "Keep it", turnOff: "Turn it off", kept: "The seasonal look stays on", off: "The seasonal look is off. Turn it on again in Settings.", setting: "Seasonal look in the menu" },
   ninja: {
     title: "Your ninja", card: "Ninja card", random: "Shuffle", edit: "Edit ninja", saved: "Your new ninja is ready", owner: "Owner", locked: "Unlocks at level {n}", nextGear: "New gear at level {n}", allGear: "All gear unlocked",

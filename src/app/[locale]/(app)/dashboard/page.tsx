@@ -1,6 +1,7 @@
 import { ArrowRight, Check, Flame, Trophy } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AboutAsk } from "@/components/about-form";
 import { CourseGrid } from "@/components/course-grid";
 import { Coach, Offers, type Offer } from "@/components/home";
 import { Tour } from "@/components/tour";
@@ -9,6 +10,7 @@ import { NinjaCardButton } from "@/components/ninja-card";
 import { TileGrid } from "@/components/nav";
 import { navUser } from "@/components/shell";
 import { Bar, Button } from "@/components/ui";
+import { aboutOf } from "@/content/about";
 import { ninjaOf, rankAt } from "@/content/ninja";
 import { badges } from "@/content/badges";
 import { lessonKey, lessonsOf, levelPoints, type Locale } from "@/content/types";
@@ -141,6 +143,8 @@ export default async function Page({ params }: Props) {
           </div>
         </section>
       </div>
+
+      {user.role !== "ADMIN" && <AboutAsk about={aboutOf(user.about)} look={ninjaOf(user)} />}
 
       {stops.length > 0 && <section data-tour="trail" className="panel mt-5 p-5 sm:p-6"><h2 className="mb-2 text-xl">{h.trail}</h2><Trail stops={stops} look={ninjaOf(user)} /></section>}
 

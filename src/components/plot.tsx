@@ -7,8 +7,10 @@ import { useLocale } from "./locale";
 const LIMIT = 5;
 const paint = (i: number) => `var(--chart-${i % LIMIT})`;
 /** Rounded steps for the value axis. */
-function ticks(max: number) {
+function ticks(max: number, whole = false) {
   if (max <= 0) return [0, 1];
+  // People and exercises are never counted in halves.
+  if (whole && max < 4) return Array.from({ length: max + 1 }, (_, i) => i);
   const raw = max / 4;
   const unit = 10 ** Math.floor(Math.log10(raw));
   const step = [1, 2, 2.5, 5, 10].find((n) => n * unit >= raw)! * unit;
@@ -22,7 +24,7 @@ function fold({ labels, series }: Series, other: string): Series {
 }
 
 /** A small chart drawn in code. Values also appear in the table next to it, and on hover. */
-export function Plot({ type, data, title, percent, className }: { type: PlotType; data: Series; title: string; percent?: boolean; className?: string }) {
+export function Plot({ type, data, title, percent, plain, className }: { /** Hides the title when a heading already says it. */ plain?: boolean;  type: PlotType; data: Series; title: string; percent?: boolean; className?: string }) {
   const { locale, t } = useLocale();
   const [tip, setTip] = useState<{ x: number; y: number; label: string; name: string; value: number; key: string } | null>(null);
   const { labels, series } = fold(data, t.lab.other);
@@ -31,7 +33,7 @@ export function Plot({ type, data, title, percent, className }: { type: PlotType
   const [W, H] = [520, type === "bar" ? Math.max(200, labels.length * (series.length * 16 + 14) + 30) : 280];
   const pad = { l: type === "bar" ? 96 : 52, r: 14, t: 14, b: 30 };
   const [w, h] = [W - pad.l - pad.r, H - pad.t - pad.b];
-  const steps = ticks(Math.max(0, ...series.flatMap((s) => s.values.map((v) => v ?? 0))));
+  const steps = ticks(Math.max(0, ...series.flatMap((s) => s.values.map((v) => v ?? 0))), series.every((s) => s.values.every((v) => Number.isInteger(v ?? 0))));
   const max = steps.at(-1)!;
   const hot = (key: string, label: string, name: string, value: number, x: number, y: number) => ({
     onPointerEnter: () => setTip({ key, label, name, value, x: (x / W) * 100, y: (y / H) * 100 }), onPointerLeave: () => setTip(null),
@@ -104,7 +106,7 @@ export function Plot({ type, data, title, percent, className }: { type: PlotType
   }
   return (
     <figure className={cn("relative", className)}>
-      <figcaption className="mb-1 font-bold">{title}</figcaption>
+      <figcaption className={plain ? "sr-only" : "mb-1 font-bold"}>{title}</figcaption>
       {legend.length > 0 && <ul className="mb-1 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">{legend.map((l, i) => <li key={l} className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-xs" style={{ background: paint(i) }} />{l}</li>)}</ul>}
       <div className="relative">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title} className="block h-auto w-full max-w-160">{marks}</svg>

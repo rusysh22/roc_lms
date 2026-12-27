@@ -102,6 +102,7 @@ export function Learners({ rows, counts, total, pages, filters: f }: { rows: Lea
                 <td aria-hidden="true" className="font-bold text-muted-foreground lg:hidden">{l.pickPage}</td>
                 {head("name", "max-lg:hidden")}{head("points", "w-28 max-lg:hidden")}{head("active", "w-40 max-lg:hidden")}{head("joined", "w-44 max-xl:hidden")}
                 <th scope="col" className="w-40 px-3 font-bold text-muted-foreground max-lg:hidden">{t.settings.fullAccess}</th>
+                <th scope="col" className="w-16 max-lg:hidden"><span className="sr-only">{c.insight.open}</span></th>
               </tr>
             </thead>
             <Flow as="tbody" className="divide-y max-lg:block">
@@ -114,7 +115,7 @@ export function Learners({ rows, counts, total, pages, filters: f }: { rows: Lea
                       <div className="flex min-w-0 items-center gap-3">
                         <NinjaCardButton id={r.id} label={`${t.ninja.card}: ${r.name}`} className="shrink-0"><Ninja look={r.look} className="size-11" /></NinjaCardButton>
                         <div className="min-w-0">
-                          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-bold break-words">{r.name}{r.owner && <Badge tone="info" icon={ShieldCheck}>{t.ninja.owner}</Badge>}{r.waiting && <Link href={`/${locale}/admin/orders`}><Badge tone="wait" icon={Clock} className="hover:underline">{l.statuses.waiting}</Badge></Link>}</p>
+                          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-bold break-words"><Link href={`/${locale}/admin/learners/${r.id}`} aria-label={`${c.insight.open}: ${r.name}`} className="hover:text-primary-text hover:underline">{r.name}</Link>{r.owner && <Badge tone="info" icon={ShieldCheck}>{t.ninja.owner}</Badge>}{r.waiting && <Link href={`/${locale}/admin/orders`}><Badge tone="wait" icon={Clock} className="hover:underline">{l.statuses.waiting}</Badge></Link>}</p>
                           <p className="text-sm break-all text-muted-foreground">{r.email}</p>
                           <p className="mt-0.5 flex flex-wrap gap-x-4 text-sm font-semibold lg:hidden"><span className="flex items-center gap-1"><Trophy aria-hidden="true" className="size-4 text-points" />{num(r.points)}<span className="sr-only">{t.points}</span></span><span className="flex items-center gap-1"><Clock aria-hidden="true" className="size-4 text-muted-foreground" /><span className="sr-only">{l.columns.active}</span>{r.last}</span></p>
                         </div>
@@ -124,6 +125,7 @@ export function Learners({ rows, counts, total, pages, filters: f }: { rows: Lea
                     <td className="px-3 font-medium max-lg:hidden">{r.last}</td>
                     <td className="px-3 font-medium max-xl:hidden">{r.joined}</td>
                     <td className="px-3">{!r.owner && <AccessSwitch id={r.id} name={r.name} on={r.paid} />}{r.until && <span className="block pb-2 text-sm font-medium text-muted-foreground">{fill(t.pricing.until, { date: r.until })}</span>}</td>
+                    <td className="pr-3 max-lg:hidden"><Link href={`/${locale}/admin/learners/${r.id}`} aria-label={`${c.insight.open}: ${r.name}`} title={c.insight.open} className="flex size-11 items-center justify-center rounded-md hover:bg-muted"><ChevronRight aria-hidden="true" className="size-5" /></Link></td>
                   </tr>
                 );
               })}

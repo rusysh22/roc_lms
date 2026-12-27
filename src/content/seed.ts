@@ -22,10 +22,14 @@ export const seedSite: SiteData = {
     id: `# Data yang kami simpan
 Nama, email, dan kata sandi yang sudah diacak. Bila kamu masuk dengan Google, kami menerima nama, email, dan foto profil.
 Kemajuan belajar, jawaban latihan, poin, lencana, sertifikat, dan pesanan.
+Jawaban tentang dirimu bila kamu mengisinya, seperti kesibukan, bidang, usia, kota, dan tujuan belajar. Semuanya boleh dikosongkan.
+Nomor WhatsApp hanya disimpan bila kamu mengizinkan kami menghubungimu.
+Catatan pengelola tentang bantuan yang pernah kamu minta.
 Alamat IP dan jenis browser untuk menjaga keamanan sesi masuk.
 
 # Untuk apa data dipakai
 Menyimpan kemajuanmu, membuka akses yang sudah dibeli, dan menerbitkan sertifikat.
+Memahami siapa yang belajar di sini, supaya materi dan penawaran kami sesuai.
 Kami tidak menjual data dan tidak memasang iklan.
 
 # Yang bisa dilihat orang lain
@@ -40,10 +44,14 @@ Hubungi pengelola dari email yang terdaftar untuk meminta salinan atau penghapus
     en: `# What we store
 Your name, email, and a hashed password. If you sign in with Google, we receive your name, email, and profile photo.
 Learning progress, exercise answers, points, badges, certificates, and orders.
+Answers about yourself if you give them, such as occupation, field, age, city, and learning goal. You can leave all of them empty.
+Your WhatsApp number, only if you allow us to contact you.
+Notes by the owner about help you asked for.
 IP address and browser type to keep your session secure.
 
 # How we use it
 To save your progress, open the access you bought, and issue certificates.
+To understand who learns here, so our lessons and offers fit.
 We do not sell data and we do not show ads.
 
 # What others can see
