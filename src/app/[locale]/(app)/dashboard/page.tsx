@@ -152,7 +152,7 @@ export default async function Page({ params }: Props) {
       </div>
 
       {talk && (
-        <Link href={`/${locale}/webinars/${talk.slug}`} className="panel group mt-5 flex items-center gap-4 p-4 hover:border-primary sm:px-6">
+        <Link href={`/${locale}/content/${talk.slug}`} className="panel group mt-5 flex items-center gap-4 p-4 hover:border-primary sm:px-6">
           <Leaf start={talk.start} locale={locale} className="w-16 border shadow-none [&>:nth-child(2)]:text-2xl" />
           <span className="min-w-0 flex-1"><span className="block text-lg leading-snug font-bold group-hover:text-primary-text">{talk.title}</span><span className="block font-medium text-muted-foreground">{when(talk.start, locale)}, {clock(talk.start, locale)} {t.talks.zone}</span></span>
           {talk.phase === "live" ? <LiveBadge /> : <ArrowRight aria-hidden="true" className="size-5 shrink-0 transition-transform group-hover:translate-x-1" />}

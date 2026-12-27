@@ -41,7 +41,7 @@ export default async function Page({ params }: Props) {
       ) : (
         <section className="panel flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
           <p className="text-lg font-semibold">{k.noNext}</p>
-          {user?.role === "ADMIN" && <Button asChild><Link href={`/${locale}/admin/webinars`}>{t.nav.webinars}<ArrowRight aria-hidden="true" /></Link></Button>}
+          {user?.role === "ADMIN" && <Button asChild><Link href={`/${locale}/admin/content`}>{t.nav.content}<ArrowRight aria-hidden="true" /></Link></Button>}
         </section>
       )}
       {later.length > 0 && (
@@ -49,7 +49,7 @@ export default async function Page({ params }: Props) {
           <h2 className="mb-3 text-2xl">{k.later}</h2>
           <ul className="stagger grid gap-3 lg:grid-cols-2">
             {later.slice(0, 6).map((x) => (
-              <li key={x.slug}><Link href={`/${locale}/webinars/${x.slug}`} className="panel group flex h-full items-center gap-4 p-4 hover:border-primary">
+              <li key={x.slug}><Link href={`/${locale}/content/${x.slug}`} className="panel group flex h-full items-center gap-4 p-4 hover:border-primary">
                 <Leaf start={x.start} locale={locale} className="w-16 border shadow-none [&>:nth-child(2)]:text-2xl" />
                 <span className="min-w-0 flex-1"><span className="block text-lg leading-snug font-bold group-hover:text-primary-text">{x.title}</span><span className="block font-medium text-muted-foreground">{clock(x.start, locale)} {k.zone}, {fill(k.length, { n: x.minutes })}</span></span>
                 <ArrowRight aria-hidden="true" className="size-5 shrink-0" />

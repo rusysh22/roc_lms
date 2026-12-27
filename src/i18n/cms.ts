@@ -2,7 +2,7 @@ import type { Locale } from "@/content/types";
 
 /** Texts for the owner's CMS. */
 const id = {
-  nav: { home: "Ringkasan", orders: "Pesanan", courses: "Kursus", cases: "Studi kasus", exercises: "Bank soal", webinars: "Webinar", community: "Komunitas", certificates: "Sertifikat", learners: "Peserta", data: "Ekspor dan impor", settings: "Pengaturan", back: "Kembali ke aplikasi" },
+  nav: { home: "Ringkasan", orders: "Pesanan", courses: "Kursus", cases: "Studi kasus", exercises: "Bank soal", content: "Konten", community: "Komunitas", certificates: "Sertifikat", learners: "Peserta", data: "Ekspor dan impor", settings: "Pengaturan", back: "Kembali ke aplikasi" },
   status: { DRAFT: "Draf", PUBLISHED: "Tayang", DELETED: "Dihapus" } as Record<string, string>,
   home: {
     learners: "Peserta", paid: "Akses penuh", active: "Aktif 7 hari", income: "Pemasukan", waiting: "{n} pesanan menunggu", none: "Tidak ada pesanan menunggu", open: "Buka pesanan",
@@ -88,7 +88,7 @@ const id = {
   who: { label: "Siapa yang bisa membuka", all: "Semua orang", member: "Yang sudah masuk", full: "Akses penuh" },
   talks: {
     badVideo: "Tautan ini belum dikenali sebagai video YouTube.",
-    new: "Judul webinar atau video", hint: "Satu entri untuk satu sesi. Setelah selesai, tempel tautan rekamannya dan entri ini pindah sendiri ke daftar video.", empty: "Belum ada webinar atau video. Buat yang pertama.",
+    new: "Judul konten", hint: "Satu entri untuk satu sesi. Setelah selesai, tempel tautan rekamannya dan entri ini pindah sendiri ke daftar video.", empty: "Belum ada konten. Buat yang pertama.",
     kind: "Jenis", schedule: "Jadwal", start: "Tanggal dan jam (WIB)", startHint: "Kosongkan bila ini video tanpa jadwal.", clear: "Hapus jadwal", minutes: "Lama (menit)", room: "Tautan sesi langsung", roomHint: "Zoom, Google Meet, atau lainnya. Hanya dikirim ke orang yang boleh ikut.", video: "Tautan rekaman atau video YouTube", videoHint: "Atur videonya ke Tidak Publik di YouTube supaya tidak muncul di pencarian.",
     info: "Informasi", people: "Pembicara", speaker: "Nama pembicara", role: "Jabatan atau keahlian", about: "Penjelasan lengkap", access: "Akses", phases: { soon: "Terjadwal", live: "Sedang berlangsung", video: "Video siap", wait: "Menunggu rekaman" },
   },
@@ -108,7 +108,7 @@ const id = {
 export type Cms = typeof id;
 
 const en: Cms = {
-  nav: { home: "Overview", orders: "Orders", courses: "Courses", cases: "Case studies", exercises: "Exercises", webinars: "Webinars", community: "Community", certificates: "Certificates", learners: "Learners", data: "Export and import", settings: "Settings", back: "Back to the app" },
+  nav: { home: "Overview", orders: "Orders", courses: "Courses", cases: "Case studies", exercises: "Exercises", content: "Content", community: "Community", certificates: "Certificates", learners: "Learners", data: "Export and import", settings: "Settings", back: "Back to the app" },
   status: { DRAFT: "Draft", PUBLISHED: "Live", DELETED: "Deleted" },
   home: {
     learners: "Learners", paid: "Full access", active: "Active in 7 days", income: "Income", waiting: "{n} orders waiting", none: "No orders waiting", open: "Open orders",
@@ -194,7 +194,7 @@ const en: Cms = {
   who: { label: "Who can open it", all: "Everyone", member: "Signed in", full: "Full access" },
   talks: {
     badVideo: "This does not look like a YouTube link yet.",
-    new: "Title of a webinar or video", hint: "One entry per session. When it is over, paste the link of the recording and the entry moves to the videos by itself.", empty: "No webinars or videos yet. Create the first one.",
+    new: "Title of the content", hint: "One entry per session. When it is over, paste the link of the recording and the entry moves to the videos by itself.", empty: "No content yet. Create the first one.",
     kind: "Type", schedule: "Schedule", start: "Date and time (Jakarta)", startHint: "Leave empty for a video without a schedule.", clear: "Remove schedule", minutes: "Length (minutes)", room: "Link of the live session", roomHint: "Zoom, Google Meet, or any other. Only sent to people who may join.", video: "YouTube link of the recording or video", videoHint: "Set the video to Unlisted on YouTube so it stays out of search results.",
     info: "Information", people: "Speaker", speaker: "Name of the speaker", role: "Position or expertise", about: "Full description", access: "Access", phases: { soon: "Scheduled", live: "Live now", video: "Video ready", wait: "Waiting for the recording" },
   },

@@ -5,10 +5,11 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import type { Cover } from "@/content/types";
 import { cms } from "@/i18n/cms";
 import { cn } from "@/lib/cn";
+import { liveIn, type Runs } from "@/lib/talks";
 import { signOut } from "@/server/actions";
 import type { NinjaLook } from "@/content/ninja";
 import type { Look } from "@/content/seasons";
@@ -36,7 +37,7 @@ export function useMenu(area: Area, user: NavUser) {
     return {
       main: at([
         ["admin", c.nav.home, House, "ink"], ["admin/orders", c.nav.orders, ReceiptText, "ink"], ["admin/courses", c.nav.courses, BookOpen, "ink"],
-        ["admin/cases", c.nav.cases, BriefcaseBusiness, "ink"], ["admin/exercises", c.nav.exercises, ClipboardList, "ink"], ["admin/webinars", c.nav.webinars, MonitorPlay, "ink"], ["admin/community", c.nav.community, MessagesSquare, "ink"], ["admin/learners", c.nav.learners, UsersRound, "ink"], ["admin/certificates", c.nav.certificates, Award, "ink"], ["admin/data", c.nav.data, FileSpreadsheet, "ink"], ["admin/settings", c.nav.settings, SlidersHorizontal, "ink"],
+        ["admin/cases", c.nav.cases, BriefcaseBusiness, "ink"], ["admin/exercises", c.nav.exercises, ClipboardList, "ink"], ["admin/content", c.nav.content, MonitorPlay, "ink"], ["admin/community", c.nav.community, MessagesSquare, "ink"], ["admin/learners", c.nav.learners, UsersRound, "ink"], ["admin/certificates", c.nav.certificates, Award, "ink"], ["admin/data", c.nav.data, FileSpreadsheet, "ink"], ["admin/settings", c.nav.settings, SlidersHorizontal, "ink"],
       ]),
       extra: at([["dashboard", c.nav.back, ArrowLeft, "green"]]),
     };
@@ -44,7 +45,7 @@ export function useMenu(area: Area, user: NavUser) {
     main: at([
       ...(user ? [["dashboard", t.nav.home, House, "forest"] as [string, string, typeof House, Cover]] : []),
       ["courses", t.nav.courses, BookOpen, "green"], ["cases", t.nav.cases, BriefcaseBusiness, "blue"], ["practice", t.nav.practice, Table2, "red"],
-      ["webinars", t.nav.webinars, MonitorPlay, "amber"], ["functions", t.nav.functions, Sigma, "teal"], ["shortcuts", t.nav.shortcuts, Keyboard, "blue"], ["community", t.nav.community, MessagesSquare, "forest"], ["leaderboard", t.nav.leaderboard, Trophy, "amber"],
+      ["content", t.nav.content, MonitorPlay, "amber"], ["functions", t.nav.functions, Sigma, "teal"], ["shortcuts", t.nav.shortcuts, Keyboard, "blue"], ["community", t.nav.community, MessagesSquare, "forest"], ["leaderboard", t.nav.leaderboard, Trophy, "amber"],
       ...(user ? [["progress", t.user.progress, TrendingUp, "green"] as [string, string, typeof House, Cover]] : []),
     ]),
     extra: at([
@@ -54,6 +55,17 @@ export function useMenu(area: Area, user: NavUser) {
     ]),
   };
 }
+
+const everyFew = (tick: () => void) => { const timer = setInterval(tick, 15_000); return () => clearInterval(timer); };
+/** True while a session is on. The menu stays open for hours, so it keeps looking at the clock. */
+const useLive = (runs: Runs) => useSyncExternalStore(everyFew, () => liveIn(runs, Date.now()), () => false);
+function LiveSign({ dot }: { dot?: boolean }) {
+  const { t } = useLocale();
+  // White on red or red on white stays readable on every seasonal menu.
+  return dot ? <span className="absolute -top-1 -right-1.5 size-3 rounded-full border-2 border-white bg-[#c4301a]"><span className="sr-only">{t.talks.live}</span></span>
+    : <span title={t.talks.live} className="ml-auto inline-flex min-h-6 items-center gap-1.5 rounded-sm bg-white px-1.5 text-sm font-bold text-[#b3200e]"><span aria-hidden="true" className="live-dot" />{t.talks.now}</span>;
+}
+const isContent = (href: string) => /^\/\w+\/content$/.test(href);
 
 /** Lessons live under /learn, but belong to courses or case studies. */
 function useActive(caseSlugs: string[]) {
@@ -121,10 +133,10 @@ const MENU = "all-menus";
 /** Opens the grid menu. The browser handles focus, Escape, and outside clicks. */
 export const MenuButton = (props: React.ComponentProps<"button">) => <button type="button" popoverTarget={MENU} {...props} />;
 
-export function Tile({ href, label, icon: Icon, color, note, active }: Item & { note?: string; active?: "page" }) {
+export function Tile({ href, label, icon: Icon, color, note, active, live }: Item & { live?: boolean; note?: string; active?: "page" }) {
   return (
     <Link href={href} aria-current={active} data-color={color} className="cover group flex min-h-28 flex-col justify-between rounded-lg p-4 transition-transform hover:-translate-y-1 aria-[current=page]:ring-3 aria-[current=page]:ring-foreground aria-[current=page]:ring-offset-2 aria-[current=page]:ring-offset-surface">
-      <span className="flex items-start justify-between"><Icon aria-hidden="true" className="size-7" />{note && <span className="text-sm font-bold tabular-nums">{note}</span>}</span>
+      <span className="flex items-start justify-between"><Icon aria-hidden="true" className="size-7" />{live ? <LiveSign /> : note && <span className="text-sm font-bold tabular-nums">{note}</span>}</span>
       <span className="text-[1.0625rem] leading-tight font-bold">{label}</span>
     </Link>
   );
@@ -138,10 +150,11 @@ export function TileGrid({ area, user, notes = {}, skip }: { area: Area; user: N
   );
 }
 
-export function GridMenu({ area, user, caseSlugs }: { area: Area; user: NavUser; caseSlugs: string[] }) {
+export function GridMenu({ area, user, caseSlugs, runs }: { runs: Runs; area: Area; user: NavUser; caseSlugs: string[] }) {
   const { t } = useLocale();
   const { main, extra } = useMenu(area, user);
   const active = useActive(caseSlugs);
+  const live = useLive(runs);
   const path = usePathname();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -154,7 +167,7 @@ export function GridMenu({ area, user, caseSlugs }: { area: Area; user: NavUser;
         <button type="button" popoverTarget={MENU} popoverTargetAction="hide" aria-label={t.nav.close} className="flex size-11 items-center justify-center rounded-md hover:bg-muted"><X aria-hidden="true" className="size-5" /></button>
       </div>
       <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[...main, ...extra].map((i) => <Tile key={i.href} {...i} active={active(i.href)} />)}
+        {[...main, ...extra].map((i) => <Tile key={i.href} {...i} active={active(i.href)} live={live && isContent(i.href)} />)}
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
         <Preferences />
@@ -208,10 +221,11 @@ function Brand({ home, sub, rail, fixed, onToggle }: { home: string; sub?: strin
 }
 
 /** Looks like a worksheet column: numbered rows, and the current page is the selected cell. */
-export function Sidebar({ area, user, caseSlugs, narrow, focus, stats, festive }: { festive?: { look: Look; title: string } | null;  area: Area; user: NavUser; caseSlugs: string[]; narrow: boolean; focus?: boolean; stats?: React.ReactNode }) {
+export function Sidebar({ area, user, caseSlugs, narrow, focus, stats, festive, runs }: { runs: Runs; festive?: { look: Look; title: string } | null;  area: Area; user: NavUser; caseSlugs: string[]; narrow: boolean; focus?: boolean; stats?: React.ReactNode }) {
   const { locale, t } = useLocale();
   const { main, extra } = useMenu(area, user);
   const active = useActive(caseSlugs);
+  const live = useLive(runs);
   const [small, setSmall] = useState(narrow);
   const rail = small || Boolean(focus);
   const toggle = () => {
@@ -225,7 +239,7 @@ export function Sidebar({ area, user, caseSlugs, narrow, focus, stats, festive }
         {!rail && <span aria-hidden="true" className="mono flex w-9 shrink-0 items-center justify-center border-r border-navbar-hover text-xs text-navbar-muted">{n}</span>}
         <Link href={i.href} aria-current={active(i.href)} title={rail ? i.label : undefined} aria-label={rail ? i.label : undefined}
           className={cn("flex min-h-12 flex-1 items-center gap-3 px-3.5 text-[0.9375rem] font-semibold text-navbar-muted hover:bg-navbar-hover hover:text-navbar-foreground", rail && "mx-2 justify-center px-0", active(i.href) && "cell-active bg-navbar-hover text-navbar-foreground")}>
-          <Icon aria-hidden="true" className="size-5 shrink-0" />{!rail && i.label}
+          <span className="relative shrink-0"><Icon aria-hidden="true" className="size-5" />{rail && live && isContent(i.href) && <LiveSign dot />}</span>{!rail && i.label}{!rail && live && isContent(i.href) && <LiveSign />}
         </Link>
       </li>
     );
@@ -254,18 +268,20 @@ export function Sidebar({ area, user, caseSlugs, narrow, focus, stats, festive }
   );
 }
 
-export function TabBar({ area, user, caseSlugs }: { area: Area; user: NavUser; caseSlugs: string[] }) {
+export function TabBar({ area, user, caseSlugs, runs }: { runs: Runs; area: Area; user: NavUser; caseSlugs: string[] }) {
   const { t } = useLocale();
   const { main } = useMenu(area, user);
   const active = useActive(caseSlugs);
+  const live = useLive(runs);
+  const first = main.slice(0, 4);
   const cell = "flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-center text-xs leading-tight font-semibold text-muted-foreground aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary-text";
   return (
     <nav data-dock="" data-tour="menu" aria-label={t.nav.main} className="no-print sticky bottom-0 z-30 grid grid-cols-5 border-t border-border-strong bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
-      {main.slice(0, 4).map(({ href, label, icon: Icon }) => {
+      {first.map(({ href, label, icon: Icon }) => {
         const on = active(href);
-        return <Link key={href} href={href} aria-current={on} className={cn(cell, on && "cell-active")} style={{ "--cell": "var(--primary)", "--cell-gap": "var(--surface)" } as React.CSSProperties}><Icon aria-hidden="true" className="size-5.5" />{label}</Link>;
+        return <Link key={href} href={href} aria-current={on} className={cn(cell, on && "cell-active")} style={{ "--cell": "var(--primary)", "--cell-gap": "var(--surface)" } as React.CSSProperties}><span className="relative"><Icon aria-hidden="true" className="size-5.5" />{live && isContent(href) && <LiveSign dot />}</span>{label}</Link>;
       })}
-      <MenuButton className={cell}><LayoutGrid aria-hidden="true" className="size-5.5" />{t.nav.menu}</MenuButton>
+      <MenuButton className={cell}><span className="relative"><LayoutGrid aria-hidden="true" className="size-5.5" />{live && area === "app" && !first.some((i) => isContent(i.href)) && <LiveSign dot />}</span>{t.nav.menu}</MenuButton>
     </nav>
   );
 }

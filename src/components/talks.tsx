@@ -65,11 +65,11 @@ export function TalkActions({ talk, detail, variant = "light" }: { talk: TalkVie
   const full = "max-sm:w-full";
   return (
     <div className="flex flex-wrap items-center gap-3">
-      {talk.gate !== "open" ? <GateLink gate={talk.gate} next={`webinars/${talk.slug}`} variant={variant} className={full} />
+      {talk.gate !== "open" ? <GateLink gate={talk.gate} next={`content/${talk.slug}`} variant={variant} className={full} />
         : talk.join ? <Button asChild size="lg" variant={variant} className={cn(full, talk.phase === "live" && "anim-beat")}><a href={talk.join} target="_blank" rel="noopener noreferrer"><Camera aria-hidden="true" />{k.join}</a></Button>
           : <p className="font-semibold">{k.noRoom}</p>}
       {talk.phase === "soon" && <Button asChild size="lg" variant={variant === "light" ? "ghost" : "outline"} className={cn(full, variant === "light" && "border border-white/60 hover:bg-white/15")}><a href={`/api/talks/${talk.slug}?locale=${locale}`} download><CalendarPlus aria-hidden="true" />{k.calendar}</a></Button>}
-      {detail && <Link href={`/${locale}/webinars/${talk.slug}`} className="inline-flex min-h-11 items-center gap-1.5 px-1 font-semibold hover:underline">{k.detail}<ArrowRight aria-hidden="true" className="size-4" /></Link>}
+      {detail && <Link href={`/${locale}/content/${talk.slug}`} className="inline-flex min-h-11 items-center gap-1.5 px-1 font-semibold hover:underline">{k.detail}<ArrowRight aria-hidden="true" className="size-4" /></Link>}
     </div>
   );
 }
@@ -82,7 +82,7 @@ export function TalkCard({ talk, as: Head = "h3" }: { talk: TalkView; as?: "h2" 
   const k = t.talks;
   const look = { ...mascot, band: bands[talk.color] ?? "green", gear: gears[talk.kind] } as NinjaLook;
   return (
-    <Link href={`/${locale}/webinars/${talk.slug}`} className="group flex h-full flex-col overflow-hidden rounded-lg border border-border-strong bg-surface transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-xl">
+    <Link href={`/${locale}/content/${talk.slug}`} className="group flex h-full flex-col overflow-hidden rounded-lg border border-border-strong bg-surface transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-xl">
       <span data-color={talk.color} className="cover relative flex aspect-video overflow-hidden p-4 sm:p-5">
         <Head className="relative z-1 max-w-[78%] text-xl leading-tight font-bold text-balance">{talk.title}</Head>
         <Ninja look={look} bare className="absolute -right-2 -bottom-3 size-30 rounded-none transition-transform duration-300 group-hover:-translate-y-2" />

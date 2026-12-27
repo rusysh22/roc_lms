@@ -11,6 +11,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   if (!talk?.start) return new Response(null, { status: 404 });
   const l = locales.find((x) => x === new URL(request.url).searchParams.get("locale")) ?? "id";
   const v = talkView(talk, await getUser(), l);
-  const url = new URL(`/${l}/webinars/${slug}`, process.env.BETTER_AUTH_URL ?? request.url).href;
+  const url = new URL(`/${l}/content/${slug}`, process.env.BETTER_AUTH_URL ?? request.url).href;
   return new Response(calendar({ slug, title: v.title, text: v.summary, start: v.start, minutes: v.minutes, url, place: v.join || url }), { headers: { "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": `attachment; filename="${slug}.ics"`, "Cache-Control": "no-store" } });
 }

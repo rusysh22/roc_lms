@@ -87,9 +87,9 @@ export default async function Page({ params }: Props) {
           ) : <p className="mt-3 font-medium text-muted-foreground">{k.topNone}</p>}
         </section>
         <section className="panel p-5 sm:p-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4"><h2 className="text-xl">{t.talks.next}</h2><Link href={`/${locale}/webinars`} className="link inline-flex min-h-11 items-center">{t.nav.webinars}</Link></div>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4"><h2 className="text-xl">{t.talks.next}</h2><Link href={`/${locale}/content`} className="link inline-flex min-h-11 items-center">{t.nav.content}</Link></div>
           {soon ? (
-            <Link href={`/${locale}/webinars/${soon.slug}`} className="group mt-3 flex gap-4">
+            <Link href={`/${locale}/content/${soon.slug}`} className="group mt-3 flex gap-4">
               <Leaf start={soon.start} locale={locale} className="self-start border shadow-none" />
               <span className="min-w-0"><span className="block text-xl leading-tight font-bold group-hover:text-primary-text">{soon.title}</span><span className="mt-1 block font-medium text-muted-foreground">{when(soon.start, locale)}, {clock(soon.start, locale)} {t.talks.zone}</span>{soon.phase === "live" && <span className="mt-2 block"><LiveBadge /></span>}</span>
             </Link>

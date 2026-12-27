@@ -183,7 +183,7 @@ export async function createTalk(l: string, form: FormData) {
     await tx.talk.create({ data: { slug: made, data: json(data) } });
     return made;
   });
-  redirect(`/${locale(l)}/admin/webinars/${slug}`);
+  redirect(`/${locale(l)}/admin/content/${slug}`);
 }
 export async function saveTalk(slug: string, input: unknown, status: string): Promise<SaveResult<Talk>> {
   await requireAdmin();

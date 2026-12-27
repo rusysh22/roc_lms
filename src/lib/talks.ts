@@ -22,6 +22,12 @@ export function sortTalks<T extends Pick<Talk, "start" | "minutes" | "youtubeId"
   return { next, videos };
 }
 
+/** Start and end of the sessions ahead, for the sign in the menu. */
+export const runsOf = (list: Pick<Talk, "start" | "minutes">[], now: number) =>
+  list.filter((t) => t.start).map((t) => [Date.parse(t.start), Date.parse(t.start) + t.minutes * MIN] as const).filter(([, end]) => end > now).sort((a, b) => a[0] - b[0]).slice(0, 5);
+export type Runs = ReturnType<typeof runsOf>;
+export const liveIn = (runs: Runs, now: number) => runs.some(([from, to]) => from <= now && now < to);
+
 /** Days, hours, and minutes until a moment. Never negative. */
 export function until(start: string, now: number) {
   const left = Math.max(0, Math.ceil((Date.parse(start) - now) / MIN));

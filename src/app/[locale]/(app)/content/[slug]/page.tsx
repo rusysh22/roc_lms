@@ -29,12 +29,12 @@ export default async function Page({ params }: Props) {
   const facts = [talk.start && `${when(talk.start, locale)}, ${clock(talk.start, locale)} ${k.zone}`, k.kinds[talk.kind], fill(k.length, { n: talk.minutes })].filter(Boolean) as string[];
   return (
     <div className="wrap max-w-5xl pt-6 pb-10 sm:pt-8">
-      <Crumb href={`/${locale}/webinars`} label={k.back} />
+      <Crumb href={`/${locale}/content`} label={k.back} />
       {talk.video ? <Video id={talk.video} title={talk.title} color={talk.color} />
         : talk.phase === "soon" ? <div data-color={talk.color} className="cover flex flex-wrap items-center justify-between gap-8 rounded-lg p-6 sm:p-10"><Leaf start={talk.start} locale={locale} className="w-28 [&>:nth-child(2)]:text-5xl" /><Countdown start={talk.start} now={new Date().getTime()} /></div>
           : (
             <div data-color={talk.color} className="cover flex min-h-64 flex-col items-center justify-center gap-4 rounded-lg p-6 text-center sm:min-h-96">
-              {talk.phase === "live" ? <LiveBadge /> : talk.gate !== "open" ? <GateLink gate={talk.gate} next={`webinars/${slug}`} /> : <><Hourglass aria-hidden="true" className="size-10" /><p className="text-2xl font-bold">{k.waiting}</p><p className="font-medium">{k.waitingText}</p></>}
+              {talk.phase === "live" ? <LiveBadge /> : talk.gate !== "open" ? <GateLink gate={talk.gate} next={`content/${slug}`} /> : <><Hourglass aria-hidden="true" className="size-10" /><p className="text-2xl font-bold">{k.waiting}</p><p className="font-medium">{k.waitingText}</p></>}
             </div>
           )}
       <h1 className="mt-6 text-3xl leading-tight text-balance sm:text-4xl">{talk.title}</h1>

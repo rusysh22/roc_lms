@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calendar, channelKind, fromField, gateOf, phaseOf, sortTalks, toField, until, youtubeId } from "@/lib/talks";
+import { calendar, channelKind, fromField, gateOf, liveIn, phaseOf, runsOf, sortTalks, toField, until, youtubeId } from "@/lib/talks";
 
 const now = new Date("2026-12-27T12:00:00Z");
 const talk = (start: string, youtubeId = "", minutes = 60) => ({ start, youtubeId, minutes });
@@ -15,6 +15,11 @@ describe("webinars", () => {
   it("are listed nearest first, recordings newest first, waiting ones not at all", () => {
     const [far, near, old, fresh, plain, wait] = [talk("2027-01-05T00:00:00Z"), talk("2026-12-28T00:00:00Z"), talk("2026-10-01T00:00:00Z", "x"), talk("2026-12-01T00:00:00Z", "x"), talk("", "x"), talk("2026-12-26T00:00:00Z")];
     expect(sortTalks([far, wait, near, old, plain, fresh], now)).toEqual({ next: [near, far], videos: [fresh, old, plain] });
+  });
+  it("light up the menu only while they run", () => {
+    const runs = runsOf([talk("2026-12-27T13:00:00Z"), talk("", "x"), talk("2026-12-01T00:00:00Z")], now.getTime());
+    expect(runs).toHaveLength(1);
+    expect([-1, 0, 59, 60].map((m) => liveIn(runs, Date.parse("2026-12-27T13:00:00Z") + m * 60_000))).toEqual([false, true, true, false]);
   });
   it("open only for the right people", () => {
     expect([gateOf("all", null), gateOf("member", null), gateOf("full", null)]).toEqual(["open", "sign-in", "sign-in"]);

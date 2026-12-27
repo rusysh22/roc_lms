@@ -8,6 +8,7 @@ import { messages } from "@/i18n/messages";
 import { festiveOn, seasonOf } from "@/content/seasons";
 import { hasAccess } from "@/lib/billing";
 import { jakartaDay, levelFor } from "@/lib/progress";
+import { runsOf } from "@/lib/talks";
 import { getCatalog } from "@/server/catalog";
 import { snapshot } from "@/server/progress";
 import { getUser } from "@/server/user";
@@ -35,7 +36,7 @@ export async function AppShell({ locale, area = "app", focus, children }: { loca
   const wants = user ? user.festive !== false : jar.get("eh_season")?.value !== "off";
   const wear = area === "app" && wants ? festiveOn(seasonOf(catalog.site), jakartaDay()) : null;
   const festive = wear && { look: wear.look, title: wear.title[locale] };
-  const shared = { area, user: account, caseSlugs };
+  const shared = { area, user: account, caseSlugs, runs: runsOf(catalog.talks, new Date().getTime()) };
   return (
     <ViewerProvider viewer={account && { id: account.id, look: account.look }}>
     <div data-area={area} className={`flex min-h-dvh ${focus ? "lg:h-dvh" : ""}`}>
@@ -74,7 +75,7 @@ export async function WebShell({ locale, children }: { locale: Locale; children:
   // Unknown addresses such as /favicon.png land here before the root layout can answer.
   if (!isLocale(locale)) notFound();
   const t = messages[locale];
-  const links = [["courses", t.nav.courses], ["cases", t.nav.cases], ["webinars", t.nav.webinars], ["community", t.nav.community], ["functions", t.nav.functions], ["pricing", t.nav.pricing], ["privacy", t.nav.privacy], ["terms", t.nav.terms]];
+  const links = [["courses", t.nav.courses], ["cases", t.nav.cases], ["content", t.nav.content], ["community", t.nav.community], ["functions", t.nav.functions], ["pricing", t.nav.pricing], ["certificate", t.check.title], ["privacy", t.nav.privacy], ["terms", t.nav.terms]];
   return (
     <div className="flex min-h-dvh flex-col">
       <Skip label={t.skip} />

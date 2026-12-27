@@ -77,10 +77,10 @@ test("the owner signs, and warns when a goal is out of reach", async ({ page }) 
 test("a webinar goes from draft to schedule to recording, and keeps its room private", async ({ page, browser }) => {
   await asOwner(page);
   const name = `Bedah laporan ${Date.now()}`;
-  await page.goto("/id/admin/webinars");
-  await page.getByLabel("Judul webinar atau video").fill(name);
+  await page.goto("/id/admin/content");
+  await page.getByLabel("Judul konten").fill(name);
   await page.getByRole("button", { name: "Buat" }).click();
-  await expect(page).toHaveURL(/admin\/webinars\/bedah/);
+  await expect(page).toHaveURL(/admin\/content\/bedah/);
   const slug = page.url().split("/").pop()!;
   await page.getByRole("switch", { name: "Tayang" }).click();
   await expect(page.locator("[data-toast=error]")).toContainText("Isi jadwal atau tautan video");
@@ -90,25 +90,25 @@ test("a webinar goes from draft to schedule to recording, and keeps its room pri
   await saved(page);
 
   const guest = await (await browser.newContext()).newPage();
-  for (const at of [`webinars/${slug}`, "webinars"]) {
+  for (const at of [`content/${slug}`, "content"]) {
     const res = await guest.goto(`/id/${at}`);
     expect(await res!.text()).not.toContain("rahasia-ruang");
     await expect(guest.getByText(name).first()).toBeVisible();
   }
   expect(await (await guest.request.get(`/api/talks/${slug}`)).text()).not.toContain("rahasia-ruang");
-  await page.goto(`/id/webinars/${slug}`);
+  await page.goto(`/id/content/${slug}`);
   await expect(page.getByText("Sabtu, 4 Mei, 19.30 WIB")).toBeVisible();
   await expect(page.getByRole("link", { name: "Gabung sesi" })).toHaveAttribute("href", "https://zoom.us/j/rahasia-ruang");
   expect(await (await page.request.get(`/api/talks/${slug}`)).text()).toContain("DTSTART:20300504T123000Z");
 
-  await page.goto(`/id/admin/webinars/${slug}`);
+  await page.goto(`/id/admin/content/${slug}`);
   await page.getByLabel("Tanggal dan jam (WIB)").fill("2026-01-04T19:30");
   await page.getByLabel(/^Tautan rekaman/).fill("https://youtu.be/aqz-KE-bpKQ");
   await page.getByRole("button", { name: "Simpan", exact: true }).click();
   await saved(page);
-  expect(await (await guest.goto(`/id/webinars/${slug}`))!.text()).not.toContain("aqz-KE-bpKQ");
+  expect(await (await guest.goto(`/id/content/${slug}`))!.text()).not.toContain("aqz-KE-bpKQ");
   await expect(guest.getByRole("link", { name: "Masuk untuk membuka" })).toHaveAttribute("href", new RegExp(`next=.*${slug}`));
-  await page.goto(`/id/webinars/${slug}`);
+  await page.goto(`/id/content/${slug}`);
   await page.getByRole("button", { name: new RegExp(name) }).click();
   await expect(page.locator("iframe")).toHaveAttribute("src", /youtube-nocookie\.com\/embed\/aqz-KE-bpKQ/);
 });
@@ -130,4 +130,47 @@ test("community links are recognised, saved, and closed to guests", async ({ pag
   const guest = await (await browser.newContext()).newPage();
   expect(await (await guest.goto("/id/community"))!.text()).not.toContain("undangan-rahasia");
   await expect(guest.getByRole("link", { name: /Grup Uji Belajar.*Masuk dulu/ })).toHaveAttribute("href", /sign-in\?next=/);
+});
+
+test("anyone checks a certificate by code, or by number together with the name", async ({ page, browser }) => {
+  const email = await signUp(page, "Tono Pemegang");
+  const code = `UJI${Date.now().toString(36).toUpperCase()}`;
+  const [{ number, no }] = await sql(`INSERT INTO "Certificate" (code, "userId", "courseSlug", name) SELECT $1, id, 'excel-dari-nol', name FROM "User" WHERE email = $2 RETURNING number, to_char("issuedAt" + interval '7 hours', '"EHA/"YYYY/MM/') || lpad(number::text, 5, '0') no`, [code, email]);
+  expect(number).toBeGreaterThan(0);
+  const guest = await (await browser.newContext()).newPage();
+  await guest.goto("/certificate");
+  await expect(guest).toHaveURL(/\/id\/certificate$/);
+  const field = guest.getByLabel(/^Kode atau nomor/);
+  const check = guest.getByRole("button", { name: "Periksa" });
+  await field.fill("TIDAKADA99");
+  await check.click();
+  await expect(guest.getByText("Tidak ditemukan")).toBeVisible();
+  await field.fill(no);
+  await guest.getByLabel(/^Nama pemegang/).fill("Orang Lain");
+  await check.click();
+  await expect(guest.getByText("Tidak ditemukan")).toBeVisible();
+  await guest.getByLabel(/^Nama pemegang/).fill(" tono  pemegang ");
+  await check.click();
+  await expect(guest.getByText("Sertifikat ini asli")).toBeVisible();
+  await guest.getByRole("link", { name: "Cek sertifikat lain" }).click();
+  await field.fill(code.toLowerCase());
+  await check.click();
+  await expect(guest).toHaveURL(new RegExp(code));
+});
+
+test("the menu says when a session is live, and old addresses still work", async ({ page }) => {
+  const slug = `live-${Date.now()}`;
+  const data = { slug, kind: "sharing", title: { id: "Sesi langsung uji", en: "Live test" }, summary: { id: "", en: "" }, about: { id: "", en: "" }, speaker: "", role: { id: "", en: "" }, color: "red", start: new Date(Date.now() - 60_000).toISOString(), minutes: 30, who: "all", join: "https://example.com/ruang", youtubeId: "" };
+  await sql(`INSERT INTO "Talk" (slug, status, data, "updatedAt") VALUES ($1, 'PUBLISHED', $2, now())`, [slug, data]);
+  await sql(`UPDATE "Site" SET version = version + 1 WHERE id = 1`);
+  try {
+    await page.goto("/id/functions");
+    await expect(page.getByRole("navigation", { name: "Navigasi utama" }).getByRole("link", { name: /Konten.*Live/ })).toBeVisible();
+    await page.goto(`/id/webinars/${slug}`);
+    await expect(page).toHaveURL(new RegExp(`/id/content/${slug}`));
+    await expect(page.getByRole("link", { name: "Gabung sesi" })).toBeVisible();
+  } finally {
+    await sql(`DELETE FROM "Talk" WHERE slug = $1`, [slug]);
+    await sql(`UPDATE "Site" SET version = version + 1 WHERE id = 1`);
+  }
 });

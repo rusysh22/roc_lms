@@ -33,7 +33,7 @@ export function TalkRows({ items }: { items: (Talk & { status: Status; phase: Ph
         <ul className="divide-y">
           {found.slice(pages.from, pages.to).map((i) => (
             <li key={i.slug} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 hover:bg-surface-2">
-              <Link href={`/${locale}/admin/webinars/${i.slug}`} className="group flex min-w-0 flex-1 basis-64 items-center gap-4">
+              <Link href={`/${locale}/admin/content/${i.slug}`} className="group flex min-w-0 flex-1 basis-64 items-center gap-4">
                 <span data-color={i.color} aria-hidden="true" className="cover h-12 w-3 shrink-0 rounded-xs" />
                 <span className="min-w-0"><span className="block text-lg leading-snug font-bold group-hover:text-primary-text">{i.title[locale]}</span><span className="block text-sm font-medium text-muted-foreground">{[t.talks.kinds[i.kind], i.speaker, i.start && formatTime(new Date(i.start), locale)].filter(Boolean).join(", ")}</span></span>
               </Link>
@@ -60,7 +60,7 @@ export function TalkEditor({ talk: first, status }: { talk: Talk; status: Status
   const hint = "mt-1 block text-sm text-muted-foreground";
   return (
     <>
-      <EditorBar title={talk.title.id || c.editor.title} back={`/${locale}/admin/webinars`} preview={`/${locale}/webinars/${first.slug}`} status={status} value={talk} save={(v, s) => saveTalk(first.slug, v, s)} remove={() => deleteTalk(first.slug)} />
+      <EditorBar title={talk.title.id || c.editor.title} back={`/${locale}/admin/content`} preview={`/${locale}/content/${first.slug}`} status={status} value={talk} save={(v, s) => saveTalk(first.slug, v, s)} remove={() => deleteTalk(first.slug)} />
       <div className="wrap space-y-6 pt-6 pb-10">
         <div className="flex flex-wrap items-center justify-between gap-3"><LangSwitch lang={lang} onChange={setLang} />{(talk.start || talk.youtubeId) && <PhaseBadge phase={phaseOf(talk)} />}</div>
         <div className="grid items-start gap-5 lg:grid-cols-[1.4fr_1fr]">

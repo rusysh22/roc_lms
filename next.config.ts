@@ -9,7 +9,10 @@ const config: NextConfig = {
   // Lets tests build and run next to a running dev server.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   async redirects() {
-    return [{ source: "/", destination: "/id", permanent: false }];
+    return [
+      { source: "/", destination: "/id", permanent: false }, { source: "/certificate/:path*", destination: "/id/certificate/:path*", permanent: false },
+      // The menu had another name for a short while.
+      { source: "/:l(id|en)/webinars/:path*", destination: "/:l/content/:path*", permanent: true }];
   },
   async headers() {
     return [

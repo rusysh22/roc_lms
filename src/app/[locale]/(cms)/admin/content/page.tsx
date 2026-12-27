@@ -17,5 +17,5 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   // Upcoming sessions first, the nearest on top. The rest follows with the newest first.
   const items = rows.map((r) => { const t = r.data as unknown as Talk; return { ...t, status: r.status as "DRAFT" | "PUBLISHED", phase: phaseOf(t, now), at: t.start ? Date.parse(t.start) : r.createdAt.getTime() }; })
     .sort((a, b) => Number(b.at > now.getTime()) - Number(a.at > now.getTime()) || (a.at > now.getTime() ? a.at - b.at : b.at - a.at));
-  return <div className="wrap pb-10"><PageHead title={c.nav.webinars} lead={c.talks.hint}><NewItem label={c.talks.new} eg="talk" action={createTalk.bind(null, locale)} /></PageHead><TalkRows items={items} /></div>;
+  return <div className="wrap pb-10"><PageHead title={c.nav.content} lead={c.talks.hint}><NewItem label={c.talks.new} eg="talk" action={createTalk.bind(null, locale)} /></PageHead><TalkRows items={items} /></div>;
 }
