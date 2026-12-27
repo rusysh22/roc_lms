@@ -328,6 +328,23 @@
 .flip-in > span + span { transform: rotateY(180deg); }
 .flip:is(:hover, :focus-visible, [data-on]) .flip-in { transform: rotateY(180deg); }
 
+/* Course badges: metal (m) and enamel (e) per rank. */
+[data-tier="genin"] { --m1: #ffe2c4; --m2: #d78a4d; --m3: #7d4119; --e1: #1b7a4a; --e2: #06291a; }
+[data-tier="chunin"] { --m1: #ffffff; --m2: #b4c2cf; --m3: #55677a; --e1: #2f62d9; --e2: #0a1c4d; }
+[data-tier="jonin"] { --m1: #fff4c2; --m2: #f2b42c; --m3: #8f5a00; --e1: #b3261a; --e2: #3d0703; }
+[data-tier="sensei"] { --m1: #ffe9ad; --m2: #e0a526; --m3: #6f3f8f; --e1: #4b2a78; --e2: #120a22; }
+.medal-stand { background: radial-gradient(circle at 50% 30%, var(--e1), var(--e2) 85%); box-shadow: inset 0 0 0 2px var(--m2), 0 18px 40px -18px rgb(0 0 0 / 0.6); }
+.medal { perspective: 600px; }
+.medal > svg { transform: var(--tilt, none); transition: transform 240ms ease-out; }
+.medal[data-dim] > svg { filter: grayscale(1) contrast(0.8); opacity: 0.5; }
+.medal-line { stroke: var(--m2); }
+.medal-dark { fill: var(--e2); }
+.medal-art { filter: drop-shadow(0 1.5px 0 rgb(0 0 0 / 0.45)); }
+.medal-shine { transform: skewX(-18deg); animation: shine 5.5s ease-in-out infinite; }
+@keyframes shine { 0%, 62% { transform: skewX(-18deg) translateX(0); } 100% { transform: skewX(-18deg) translateX(260px); } }
+.medal-won > svg { animation: struck 1100ms cubic-bezier(0.2, 0.8, 0.3, 1.15) backwards 250ms; }
+@keyframes struck { from { opacity: 0; transform: rotateY(-900deg) scale(0.2); } 70% { opacity: 1; } }
+
 /* Home: a night scene for the ninja. */
 .night { min-height: 13rem; }
 .moon { position: absolute; top: 1.25rem; right: 2rem; width: 5.5rem; height: 5.5rem; border-radius: 50%; background: #f7e3a1; opacity: 0.9; }

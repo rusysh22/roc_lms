@@ -1,10 +1,12 @@
 import { BookOpen, Check, Clock } from "lucide-react";
 import Link from "next/link";
+import { crestOf } from "@/content/crests";
 import { courseMinutes, lessonKey, lessonsOf, type Course, type Locale } from "@/content/types";
 import { messages } from "@/i18n/messages";
 import { cn } from "@/lib/cn";
 import { coursePath } from "./course-path";
 import { Cover } from "./cover";
+import { Medal } from "./medal";
 import { Paged } from "./pager";
 import { Bar } from "./ui";
 
@@ -20,8 +22,9 @@ export function CourseGrid({ locale, courses, done, className }: { locale: Local
           <li key={c.slug} className="flex">
             <Link href={coursePath(locale, c)} className="panel group flex w-full flex-col overflow-hidden transition-[transform,border-color] hover:-translate-y-1 hover:border-foreground">
               <Cover color={c.color} text={c.cover} />
-              <div className="flex flex-1 flex-col gap-3 p-5">
-                <h3 className="text-xl leading-snug">{c.title[locale]}</h3>
+              <div className="relative flex flex-1 flex-col gap-3 p-5">
+                <Medal crest={crestOf(c)} still label={`${t.reward.course}: ${crestOf(c).name[locale]}`} className="absolute -top-13 right-4 w-20 transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-110 group-hover:-rotate-6" />
+                <h3 className="pr-20 text-xl leading-snug">{c.title[locale]}</h3>
                 <div className="mt-auto">
                   {c.kind === "case" ? (
                     <span className="flex items-center justify-between gap-3">

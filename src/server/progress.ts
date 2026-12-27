@@ -1,6 +1,7 @@
 import "server-only";
 import { randomInt } from "node:crypto";
 import { badges, type Metric } from "@/content/badges";
+import { crestId, crestOf, type Crest } from "@/content/crests";
 import { cache } from "react";
 import { lessonKey, lessonsOf } from "@/content/types";
 import { jakartaDay, levelFor, streaks } from "@/lib/progress";
@@ -49,6 +50,8 @@ export type Reward = {
   total: number;
   levelUp: number | null;
   badges: string[];
+  /** Course badges won just now. */
+  crests: Crest[];
   certificates: string[];
 };
 
@@ -91,7 +94,7 @@ export async function reward(tx: Tx, catalog: Catalog, user: { id: string; name:
   const now = before.finished.length ? await snapshotOf(userId, catalog, tx) : before;
   const earned = badges.filter((b) => now.metrics[b.metric] >= b.goal);
   const fresher = await tx.userBadge.createManyAndReturn({
-    data: earned.map((b) => ({ userId, badgeId: b.id })),
+    data: [...earned.map((b) => b.id), ...now.finished.map(crestId)].map((badgeId) => ({ userId, badgeId })),
     skipDuplicates: true,
   });
   const level = levelFor(now.points).level;
@@ -99,7 +102,8 @@ export async function reward(tx: Tx, catalog: Catalog, user: { id: string; name:
     points: gained,
     total: now.points,
     levelUp: level > levelFor(now.points - gained).level ? level : null,
-    badges: fresher.map((b) => b.badgeId),
+    badges: fresher.map((b) => b.badgeId).filter((id) => !id.startsWith("course:")),
+    crests: catalog.all.filter((c) => fresher.some((b) => b.badgeId === crestId(c.slug))).map(crestOf),
     certificates,
   };
 }

@@ -10,6 +10,7 @@ const id = {
   },
   list: { newCourse: "Kursus baru", newCase: "Studi kasus baru", newExercise: "Soal baru", title: "Judul", create: "Buat", drag: "Geser untuk memindahkan", up: "Naikkan", down: "Turunkan", edit: "Ubah", lessons: "{n} pelajaran", stages: "{n} tahap", empty: "Belum ada isi. Buat yang pertama.", search: "Cari judul", used: "Dipakai di {name}" },
   editor: {
+    badge: "Lencana ninja", badgeHint: "Peserta mendapatkannya setelah menamatkan semua pelajaran.", tier: "Tingkatan", charm: "Lambang", badgeName: "Nama lencana", tiers: { genin: "Genin", chunin: "Chunin", jonin: "Jonin", sensei: "Sensei" }, charms: { kunai: "Kunai", shuriken: "Shuriken", scroll: "Gulungan", katana: "Katana", fan: "Kipas", mask: "Topeng", moon: "Bulan", torii: "Torii", kasa: "Topi jerami", sai: "Sai" },
     back: "Kembali", preview: "Lihat hasil", saveDraft: "Simpan draf", publish: "Terbitkan", save: "Simpan", hide: "Sembunyikan", remove: "Hapus", removeAsk: "Hapus {name}?", removeBody: "Peserta tidak bisa membukanya lagi.", removePart: "Bagian ini baru hilang setelah kamu menekan Simpan.", saved: "Tersimpan", saving: "Menyimpan", dirty: "Belum disimpan", leave: "Tinggalkan halaman ini?", leaveBody: "Perubahan yang belum disimpan akan hilang.", removed: "{name} dihapus", live: "{name} sekarang tayang", hidden: "{name} disembunyikan", failed: "Gagal menyimpan. Periksa koneksi lalu coba lagi.",
     language: "Bahasa yang diisi", languageHint: "Bahasa Inggris boleh kosong. Teks Indonesia akan dipakai.", info: "Informasi", title: "Judul", summary: "Ringkasan satu kalimat", color: "Warna sampul", cover: "Rumus di sampul", outcomes: "Yang akan dikuasai", addOutcome: "Tambah poin",
     contents: "Isi", group: "Bagian", addGroup: "Tambah bagian", groupTitle: "Nama bagian", free: "Gratis", lessonTitle: "Judul pelajaran", minutes: "Menit", addLesson: "Tambah ke bagian ini", noLessons: "Bagian ini masih kosong.",
@@ -18,6 +19,7 @@ const id = {
     exercise: "Pilih soal", noExercise: "Belum dipilih", question: "Pertanyaan", option: "Pilihan {n}", right: "Jawaban benar", why: "Penjelasan", addQuestion: "Tambah pertanyaan", addOption: "Tambah pilihan", code: "Apit rumus dengan tanda ` supaya tampil sebagai kode.",
   },
   eg: {
+    badge: "Contoh: Penakluk Laporan",
     title: "Contoh: Excel untuk Admin Toko", exercise: "Contoh: Hitung total belanja", case: "Contoh: Laporan kafe bulan Mei", summary: "Contoh: Rekap penjualan harian dengan SUM dan IF.", outcome: "Contoh: Membuat laporan stok otomatis", group: "Contoh: Rumus dasar", lesson: "Contoh: Mengenal SUM",
     p: "Contoh: Fungsi `SUM` menjumlahkan semua angka dalam rentang.", h: "Contoh: Cara kerja SUM", tip: "Contoh: Tekan `F4` untuk mengunci alamat.", caption: "Contoh: Sel `B6` berisi total penjualan.", video: "Contoh: SUM dalam 5 menit", minutes: "Contoh: 5", cover: "Contoh: =SUM(A1:A9)", youtube: "Contoh: https://youtu.be/kode-video",
     question: "Contoh: Rumus mana yang menjumlahkan B2 sampai B5?", option: "Contoh: =SUM(B2:B5)", why: "Contoh: Titik dua berarti dari sel awal sampai sel akhir.",
@@ -64,6 +66,7 @@ const en: Cms = {
   },
   list: { newCourse: "New course", newCase: "New case study", newExercise: "New exercise", title: "Title", create: "Create", drag: "Drag to move", up: "Move up", down: "Move down", edit: "Edit", lessons: "{n} lessons", stages: "{n} stages", empty: "Nothing here yet. Create the first one.", search: "Search titles", used: "Used in {name}" },
   editor: {
+    badge: "Ninja badge", badgeHint: "Learners receive it after finishing every lesson.", tier: "Rank", charm: "Symbol", badgeName: "Badge name", tiers: { genin: "Genin", chunin: "Chunin", jonin: "Jonin", sensei: "Sensei" }, charms: { kunai: "Kunai", shuriken: "Shuriken", scroll: "Scroll", katana: "Katana", fan: "Fan", mask: "Mask", moon: "Moon", torii: "Torii", kasa: "Straw hat", sai: "Sai" },
     back: "Back", preview: "View result", saveDraft: "Save draft", publish: "Publish", save: "Save", hide: "Hide", remove: "Delete", removeAsk: "Delete {name}?", removeBody: "Learners will no longer be able to open it.", removePart: "This part only disappears after you press Save.", saved: "Saved", saving: "Saving", dirty: "Not saved yet", leave: "Leave this page?", leaveBody: "Changes you have not saved will be lost.", removed: "{name} was deleted", live: "{name} is live now", hidden: "{name} is hidden", failed: "Saving failed. Check your connection and try again.",
     language: "Language to fill in", languageHint: "English may stay empty. The Indonesian text is used instead.", info: "Details", title: "Title", summary: "One sentence summary", color: "Cover colour", cover: "Formula on the cover", outcomes: "What learners will master", addOutcome: "Add a point",
     contents: "Contents", group: "Part", addGroup: "Add a part", groupTitle: "Part name", free: "Free", lessonTitle: "Lesson title", minutes: "Minutes", addLesson: "Add to this part", noLessons: "This part is still empty.",
@@ -72,6 +75,7 @@ const en: Cms = {
     exercise: "Choose an exercise", noExercise: "Not chosen yet", question: "Question", option: "Option {n}", right: "Correct answer", why: "Explanation", addQuestion: "Add a question", addOption: "Add an option", code: "Put ` around formulas to show them as code.",
   },
   eg: {
+    badge: "Example: Report Tamer",
     title: "Example: Excel for Shop Admins", exercise: "Example: Add up the groceries", case: "Example: The cafe report for May", summary: "Example: Summarise daily sales with SUM and IF.", outcome: "Example: Build an automatic stock report", group: "Example: Basic formulas", lesson: "Example: Meet SUM",
     p: "Example: `SUM` adds every number in a range.", h: "Example: How SUM works", tip: "Example: Press `F4` to lock an address.", caption: "Example: Cell `B6` holds the total sales.", video: "Example: SUM in 5 minutes", minutes: "Example: 5", cover: "Example: =SUM(A1:A9)", youtube: "Example: https://youtu.be/video-code",
     question: "Example: Which formula adds B2 to B5?", option: "Example: =SUM(B2:B5)", why: "Example: A colon means from the first cell to the last.",

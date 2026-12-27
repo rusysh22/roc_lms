@@ -2,6 +2,7 @@ import { ArrowRight, BookOpen, Check, CircleHelp, Lock, LockOpen, ScrollText, Ta
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { crestOf } from "@/content/crests";
 import { lessonKey, lessonsOf, type Locale } from "@/content/types";
 import { messages } from "@/i18n/messages";
 import { hasAccess } from "@/lib/billing";
@@ -10,6 +11,7 @@ import { getCatalog } from "@/server/catalog";
 import { db } from "@/server/db";
 import { snapshot } from "@/server/progress";
 import { getUser } from "@/server/user";
+import { Medal } from "./medal";
 import { Badge, Bar, Button } from "./ui";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -35,18 +37,23 @@ export async function CoursePage({ params }: Props) {
   const list = lessonsOf(course);
   const count = list.filter((x) => done.has(lessonKey(slug, x.lesson.slug))).length;
   const left = list.length - count;
+  const crest = crestOf(course);
   const groups = isCase ? [{ title: null, free: true, lessons: list }] : course.modules.map((m) => ({ title: m.title[locale], free: m.free, lessons: m.lessons.map((lesson) => ({ lesson, module: m })) }));
   return (
     <>
       <section data-color={course.color} className="cover">
-        <div className="wrap flex flex-wrap items-end justify-between gap-x-10 gap-y-6 py-10 sm:py-14">
+        <div className="wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-7 py-9 sm:py-10">
           <div className="max-w-2xl">
             <h1 className="text-4xl leading-[1.08] sm:text-5xl">{course.title[locale]}</h1>
             <p className="mt-3 text-lg leading-7 font-medium">{course.summary[locale]}</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3">
             {list.length > 0 && <Button asChild size="lg" variant="light"><Link href={`/${locale}/learn/${slug}`}>{left === 0 ? t.courses.review : count ? t.courses.resume : t.courses.start}<ArrowRight aria-hidden="true" /></Link></Button>}
             {certificate && <Button asChild size="lg" className="bg-[#07100b] text-white hover:bg-[#26332b]"><Link href={`/${locale}/certificate/${certificate.code}`}><ScrollText aria-hidden="true" />{t.courses.certificate}</Link></Button>}
+          </div>
+          </div>
+          <div data-tier={crest.tier} className="medal-stand flex items-center gap-5 rounded-lg p-4 pr-6 text-white max-sm:w-full sm:flex-col sm:gap-2 sm:px-7 sm:py-5 sm:text-center">
+            <Medal crest={crest} label={`${isCase ? t.courses.badgeCase : t.courses.badge}: ${crest.name[locale]}`} className="medal-won w-28 sm:w-40" />
+            <div className="max-w-44"><p className="text-lg leading-tight font-bold">{crest.name[locale]}</p><p className="mt-1 text-sm font-medium opacity-90">{list.length > 0 && !left ? t.courses.badgeWon : t.courses.badgeGoal}</p></div>
           </div>
         </div>
       </section>

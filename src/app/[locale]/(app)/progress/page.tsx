@@ -4,7 +4,10 @@ import Link from "next/link";
 import { Heatmap } from "@/components/heatmap";
 import { ScrollBox } from "@/components/pager";
 import { Bar, formatDay, PageHead } from "@/components/ui";
+import { Medal } from "@/components/medal";
 import { badges } from "@/content/badges";
+import { crestOf } from "@/content/crests";
+import { coursePath } from "@/components/course-path";
 import { topicIds, type Locale } from "@/content/types";
 import { messages } from "@/i18n/messages";
 import { jakartaDay, levelFor } from "@/lib/progress";
@@ -38,6 +41,16 @@ export default async function Page({ params }: Props) {
         {facts.map(([label, value], i) => <div key={label} className={`p-5 ${i % 2 ? "border-l" : ""} ${i > 1 ? "max-sm:border-t" : ""} ${i === 2 ? "sm:border-l" : ""}`}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-1 text-2xl font-bold tabular-nums">{value}</dd></div>)}
       </dl>
       <section className="panel mt-5 p-5 sm:p-6"><h2 className="mb-4 text-lg">{p.activity}</h2><Heatmap days={s.days} today={jakartaDay()} locale={locale} /></section>
+      <section className="mt-12">
+        <h2 className="text-2xl">{p.crests}</h2>
+        <ScrollBox className="panel mt-4"><ul className="grid grid-cols-2 gap-x-3 gap-y-6 p-5 sm:grid-cols-4 lg:grid-cols-6">
+          {[...catalog.all].sort((a, b) => Number(s.finished.includes(b.slug)) - Number(s.finished.includes(a.slug))).map((c) => {
+            const won = s.finished.includes(c.slug);
+            const crest = crestOf(c);
+            return <li key={c.slug}><Link href={coursePath(locale, c)} className="group flex flex-col items-center gap-2 rounded-md text-center"><Medal crest={crest} dim={!won} className="w-24" /><span className={`leading-tight ${won ? "font-bold" : "font-medium text-muted-foreground"} group-hover:underline`}>{crest.name[locale]}</span><span className="sr-only">{won ? t.courses.badgeWon : t.courses.badgeGoal}</span></Link></li>;
+          })}
+        </ul></ScrollBox>
+      </section>
       <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-14">
         <div className="space-y-12">
           <section>

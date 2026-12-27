@@ -6,6 +6,7 @@ import { badges } from "@/content/badges";
 import { fill } from "@/i18n/messages";
 import type { Reward } from "@/server/progress";
 import { useLocale } from "./locale";
+import { Medal } from "./medal";
 
 export function CountUp({ to }: { to: number }) {
   const [n, setN] = useState(0);
@@ -27,6 +28,7 @@ export function RewardLines({ reward }: { reward: Reward }) {
   const line = "flex items-center gap-2 [&_svg]:size-4.5 [&_svg]:shrink-0";
   return (
     <div className="space-y-1.5" data-testid="reward">
+      {reward.crests.map((c) => <div key={c.name.id} className="flex flex-col items-center gap-1 pb-3 text-center"><Medal crest={c} className="medal-won w-40" label={`${t.reward.course}: ${c.name[locale]}`} /><p className="text-xl leading-tight font-bold">{c.name[locale]}</p></div>)}
       {reward.points > 0 && <p className={`${line} font-bold text-points`}><Trophy aria-hidden="true" /><span>+<CountUp to={reward.points} /> {t.points}</span></p>}
       {reward.levelUp && <p className={line}><TrendingUp aria-hidden="true" />{fill(t.reward.levelUp, { n: reward.levelUp })}</p>}
       {reward.badges.map((id) => {

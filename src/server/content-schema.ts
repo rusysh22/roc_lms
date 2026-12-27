@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { charms, tiers } from "@/content/crests";
 import { looks } from "@/content/seasons";
 import { covers, topicIds } from "@/content/types";
 import { periods, providers } from "@/lib/billing";
@@ -29,6 +30,7 @@ const lesson = z.discriminatedUnion("type", [
 export const courseShape = z.object({
   title: text(90), summary: text(240), color: z.enum(covers), cover: z.string().trim().max(24),
   outcomes: z.array(text(140)).max(8).transform((list) => list.filter((o) => o.id)),
+  badge: z.object({ tier: z.enum(tiers), charm: z.enum(charms), name: text(40) }).optional(),
   modules: z.array(z.object({ title: text(90), free: z.boolean().optional(), lessons: z.array(lesson).max(60) })).max(20),
 });
 export const exerciseShape = z.object({

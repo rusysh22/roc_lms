@@ -81,7 +81,7 @@ export function ReadBar({ course, lesson, next, done, minutes }: { course: strin
     if (!r) return toast("error", t.practice.failed);
     setReward(r);
     // Plain lessons move on right away. Milestones get their own moment.
-    if (r.levelUp || r.badges.length || r.certificates.length) {
+    if (r.levelUp || r.badges.length || r.crests.length || r.certificates.length) {
       setParty(true);
       return router.refresh();
     }

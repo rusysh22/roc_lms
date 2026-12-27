@@ -2,6 +2,7 @@
 import { BookOpen, ChevronDown, CircleHelp, Heading, Lightbulb, Play, Plus, Table2, Type } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { charms, crestOf, tiers, type Crest } from "@/content/crests";
 import { covers, topicIds, type Block, type Course, type Lesson, type Locale, type Module, type Question, type TopicId } from "@/content/types";
 import { cms } from "@/i18n/cms";
 import { fill } from "@/i18n/messages";
@@ -10,7 +11,8 @@ import { deleteCourse, saveCourse } from "@/server/cms-actions";
 import { Cover } from "../cover";
 import { coursePath } from "../course-path";
 import { Sheet } from "../sheet";
-import { Combo, Switch } from "../controls";
+import { Combo, Segmented, Switch } from "../controls";
+import { Medal } from "../medal";
 import { ask } from "../feedback";
 import { Flow, shift } from "../flow";
 import { Tour } from "../tour";
@@ -134,6 +136,8 @@ export function CourseEditor({ course: first, status, exercises }: { course: Cou
   const set = (v: Partial<Course>) => setCourse((x) => ({ ...x, ...v }));
   const sure = (name: string) => ask({ title: fill(e.removeAsk, { name }), body: e.removePart, yes: e.remove, danger: true });
   const { modules } = course;
+  const crest = course.badge ?? crestOf({ ...course, slug: first.slug, kind: first.kind });
+  const setCrest = (v: Partial<Crest>) => set({ badge: { ...crest, ...v } });
   const setModule = (i: number, m: Module) => set({ modules: put(modules, i, m) });
   const make: [string, typeof Type, () => Lesson][] = [
     [e.types.read, BookOpen, () => ({ slug: "", type: "read", minutes: 4, title: blank(), blocks: [uid<Block>({ k: "p", text: blank() })] })],
@@ -181,6 +185,16 @@ export function CourseEditor({ course: first, status, exercises }: { course: Cou
               <div className="flex flex-wrap gap-2">{covers.map((k) => <label key={k} className="cursor-pointer"><input type="radio" name="color" value={k} checked={course.color === k} onChange={() => set({ color: k })} aria-label={k} className="peer sr-only" /><span data-color={k} className="cover block size-11 rounded-md outline-offset-2 peer-checked:outline-3 peer-checked:outline-foreground peer-focus-visible:outline-3 peer-focus-visible:outline-primary" /></label>)}</div>
             </fieldset>
             <label className="block"><span className="mb-1.5 block font-semibold">{e.cover}</span><input className="field mono" placeholder={c.eg.cover} maxLength={24} value={course.cover} onChange={(ev) => set({ cover: ev.target.value })} /></label>
+          </div>
+        </section>
+
+        <section className="panel grid items-center gap-6 p-5 sm:grid-cols-[13rem_1fr] sm:p-6">
+          <div data-tier={crest.tier} className="medal-stand flex justify-center rounded-lg p-5"><Medal crest={crest} className="w-36" /></div>
+          <div className="min-w-0 space-y-4">
+            <div><h2 className="text-2xl">{e.badge}</h2><p className="mt-1 text-muted-foreground">{e.badgeHint}</p></div>
+            <div><p className="mb-1.5 font-semibold">{e.tier}</p><Segmented label={e.tier} value={crest.tier} onChange={(tier) => setCrest({ tier })} options={tiers.map((k) => ({ value: k, label: e.tiers[k] }))} className="w-fit" /></div>
+            <Combo className="max-w-72" label={e.charm} value={crest.charm} onChange={(charm) => setCrest({ charm: charm as Crest["charm"] })} options={charms.map((k) => ({ value: k, label: e.charms[k] }))} />
+            <TextL eg="badge" label={e.badgeName} lang={lang} max={40} value={crest.name} onChange={(name) => setCrest({ name })} />
           </div>
         </section>
 

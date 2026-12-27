@@ -1,4 +1,5 @@
 import type { Billing } from "@/lib/billing";
+import type { Crest } from "./crests";
 import type { SeasonData } from "./seasons";
 import type { Cells, Formats } from "@/lib/sheet/engine";
 
@@ -74,6 +75,8 @@ export type Course = {
   summary: L;
   outcomes: L[];
   modules: Module[];
+  /** The ninja badge for finishing. Without one, crestOf() picks it. */
+  badge?: Crest;
 };
 
 /** What the owner manages in the CMS besides content. */
