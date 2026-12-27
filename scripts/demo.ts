@@ -15,7 +15,9 @@ import type { Method } from "../src/lib/invoice";
 import { addDays, jakartaDay, levelFor, practicePoints, streaks } from "../src/lib/progress";
 
 const url = process.env.DATABASE_URL ?? "";
-if (process.env.NODE_ENV === "production" || !["127.0.0.1", "localhost"].includes(URL.canParse(url) ? new URL(url).hostname : "")) {
+// On a server the database is often local too, so the address of the site has to be local as well.
+const local = (u = "") => ["127.0.0.1", "localhost"].includes(URL.canParse(u) ? new URL(u).hostname : "");
+if (process.env.NODE_ENV === "production" || !local(url) || !local(process.env.BETTER_AUTH_URL)) {
   console.error("Data dummy hanya untuk database di komputer sendiri.");
   process.exit(1);
 }
