@@ -32,15 +32,20 @@ export function toast(kind: Kind, text: string) {
 export const ask = (q: Omit<Ask, "done">) => new Promise<boolean>((done) => { question.get()?.done(false); question.set({ ...q, done }); });
 
 const looks: Record<Kind, [typeof Info, string, number]> = {
-  success: [CircleCheckBig, "bg-primary-soft text-primary-text", 4000],
-  info: [Info, "bg-info-soft text-info", 5000],
-  warning: [TriangleAlert, "bg-points-soft text-points", 6000],
-  error: [CircleAlert, "bg-danger-soft text-danger", 7000],
+  success: [CircleCheckBig, "bg-on-soft text-on-text border-on", 4000],
+  info: [Info, "bg-info-soft text-info border-info", 5000],
+  warning: [TriangleAlert, "bg-points-soft text-points border-points", 6000],
+  error: [CircleAlert, "bg-danger-soft text-danger border-danger", 7000],
 };
 function ToastCard({ toast: x }: { toast: Toast }) {
   const { t } = useLocale();
   const [Icon, tone, time] = looks[x.kind];
-  const close = () => toasts.set(toasts.get().filter((y) => y.id !== x.id));
+  const [leaving, setLeaving] = useState(false);
+  const close = () => {
+    setLeaving(true);
+    setTimeout(() => toasts.set(toasts.get().filter((y) => y.id !== x.id)), 200);
+  };
+  const [soft, text, border] = tone.split(" ");
   const [held, setHeld] = useState(false);
   const left = useRef(time);
   useEffect(() => {
@@ -51,11 +56,11 @@ function ToastCard({ toast: x }: { toast: Toast }) {
   }, [held]);
   return (
     <li role={x.kind === "error" ? "alert" : "status"} data-toast={x.kind} onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)}
-      className="anim-toast pointer-events-auto relative flex items-center gap-3 overflow-hidden rounded-lg border border-border-strong bg-surface p-3 text-foreground shadow-xl">
-      <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-md", tone)}><Icon aria-hidden="true" className="size-5.5" /></span>
+      className={cn("anim-toast pointer-events-auto relative flex items-center gap-3 overflow-hidden rounded-lg border-2 bg-surface p-3 text-foreground shadow-xl", border, leaving && "toast-leave")}>
+      <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-md", soft, text)}><Icon aria-hidden="true" className="anim-throw size-5.5" /></span>
       <p className="min-w-0 flex-1 font-semibold break-words">{x.text}</p>
       <button type="button" onClick={close} aria-label={t.ui.close} className="flex size-9 shrink-0 items-center justify-center rounded-md hover:bg-muted"><X aria-hidden="true" className="size-4.5" /></button>
-      <span aria-hidden="true" className={cn("absolute inset-x-0 bottom-0 h-1 origin-left bg-current", tone.split(" ")[1])} style={{ animation: `drain ${time}ms linear forwards`, animationPlayState: held ? "paused" : "running" }} />
+      <span aria-hidden="true" className={cn("absolute inset-x-0 bottom-0 h-1 origin-left bg-current", text)} style={{ animation: `drain ${time}ms linear forwards`, animationPlayState: held ? "paused" : "running" }} />
     </li>
   );
 }
@@ -96,7 +101,11 @@ export function Feedback() {
     const el = host.current;
     if (!el) return;
     if (el.matches(":popover-open")) el.hidePopover();
-    if (list.length) el.showPopover();
+    if (!list.length) return;
+    // Always below the bar at the top, so its buttons stay free.
+    const edge = Math.max(8, ...[...document.querySelectorAll("[data-bar]")].map((b) => b.getBoundingClientRect()).filter((r) => r.height && r.top < 160).map((r) => r.bottom));
+    el.style.top = `${edge + 12}px`;
+    el.showPopover();
   }, [list]);
   const answer = (ok: boolean) => { q?.done(ok); question.set(null); };
   return (
