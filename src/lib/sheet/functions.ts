@@ -200,6 +200,23 @@ function find(args: Arg[], fold: boolean) {
   return at < 0 ? raise(VALUE) : at + 1;
 }
 
+/** The same day some months later, or the last day when that month is shorter. */
+function addMonths(serial: number, by: number) {
+  const d = fromSerial(serial);
+  const [y, m] = [d.getUTCFullYear(), d.getUTCMonth() + Math.trunc(by)];
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return { same: toSerial(y, m + 1, Math.min(d.getUTCDate(), last)), end: toSerial(y, m + 1, last) };
+}
+function dateDif(a: Arg[]): Val {
+  need(a, 3);
+  const [from, to] = [Math.floor(num(a[0])), Math.floor(num(a[1]))];
+  if (from > to) return NUM;
+  const [x, y] = [fromSerial(from), fromSerial(to)];
+  const months = (y.getUTCFullYear() - x.getUTCFullYear()) * 12 + y.getUTCMonth() - x.getUTCMonth() - (y.getUTCDate() < x.getUTCDate() ? 1 : 0);
+  const unit = text(a[2]).toUpperCase();
+  return unit === "D" ? to - from : unit === "M" ? months : unit === "Y" ? Math.floor(months / 12) : unit === "YM" ? months % 12 : NUM;
+}
+
 export const FUNCTIONS: Record<string, (args: Arg[]) => Val> = {
   SUM: (a) => total(numbers(a)),
   PRODUCT: (a) => numbers(a).reduce((x, y) => x * y, 1),
@@ -265,6 +282,26 @@ export const FUNCTIONS: Record<string, (args: Arg[]) => Val> = {
     return mean(onlyNumbers(matching(a[2] ?? a[0], [a[0], a[1]])));
   },
   AVERAGEIFS: (a) => mean(onlyNumbers(matching(a[0], a.slice(1)))),
+  MAXIFS: (a) => Math.max(...[onlyNumbers(matching(a[0], a.slice(1)))].map((l) => (l.length ? Math.max(...l) : 0))),
+  MINIFS: (a) => Math.min(...[onlyNumbers(matching(a[0], a.slice(1)))].map((l) => (l.length ? Math.min(...l) : 0))),
+  /** Rows never hide in this sheet, so the 1 and 101 codes agree. */
+  SUBTOTAL: (a) => {
+    need(a, 2, 40);
+    const name = ["AVERAGE", "COUNT", "COUNTA", "MAX", "MIN", "PRODUCT", "", "", "SUM"][(num(a[0]) % 100) - 1];
+    return name ? FUNCTIONS[name](a.slice(1)) : VALUE;
+  },
+  CHOOSE: (a) => {
+    need(a, 2, 40);
+    const n = Math.trunc(num(a[0]));
+    return n < 1 || n >= a.length ? VALUE : scalar(a[n]);
+  },
+  SWITCH: (a) => {
+    need(a, 3, 60);
+    const key = scalar(a[0]);
+    let i = 1;
+    for (; i + 1 < a.length; i += 2) if (compare(key, scalar(a[i])) === 0) return scalar(a[i + 1]);
+    return i < a.length ? scalar(a[i]) : NA;
+  },
   AND: (a) => a.flatMap(flat).filter((v) => v !== null).every((v) => bool(v)),
   OR: (a) => a.flatMap(flat).filter((v) => v !== null).some((v) => bool(v)),
   NOT: (a) => (need(a, 1), !bool(a[0])),
@@ -336,6 +373,23 @@ export const FUNCTIONS: Record<string, (args: Arg[]) => Val> = {
   YEAR: (a) => (need(a, 1), fromSerial(num(a[0])).getUTCFullYear()),
   MONTH: (a) => (need(a, 1), fromSerial(num(a[0])).getUTCMonth() + 1),
   DAY: (a) => (need(a, 1), fromSerial(num(a[0])).getUTCDate()),
+  WEEKDAY: (a) => {
+    need(a, 1, 2);
+    const day = fromSerial(num(a[0])).getUTCDay();
+    const type = a.length > 1 ? num(a[1]) : 1;
+    return type === 1 ? day + 1 : type === 2 ? ((day + 6) % 7) + 1 : type === 3 ? (day + 6) % 7 : NUM;
+  },
+  EDATE: (a) => (need(a, 2), addMonths(num(a[0]), num(a[1])).same),
+  EOMONTH: (a) => (need(a, 2), addMonths(num(a[0]), num(a[1])).end),
+  DATEDIF: dateDif,
+  PMT: (a) => {
+    need(a, 3, 5);
+    const [rate, n, pv, fv, type] = [0, 1, 2, 3, 4].map((i) => num(a[i]));
+    if (!n) return NUM;
+    if (!rate) return -(pv + fv) / n;
+    const grow = (1 + rate) ** n;
+    return (-rate * (pv * grow + fv)) / ((1 + rate * (type ? 1 : 0)) * (grow - 1));
+  },
 };
 /** Evaluated lazily in the engine because they must not touch unused branches. */
 export const LAZY_FUNCTIONS = ["IF", "IFS", "IFERROR", "IFNA"];

@@ -1,6 +1,6 @@
 "use client";
 import {
-  ArrowLeft, BookOpen, BriefcaseBusiness, ChevronsUpDown, ClipboardList, House, IdCard, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen,
+  ArrowLeft, BookOpen, BriefcaseBusiness, ChevronsUpDown, ClipboardList, House, IdCard, Keyboard, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen,
   ReceiptText, Settings, SlidersHorizontal, Sigma, Table2, Tag, TrendingUp, Trophy, UsersRound, UserRound, X,
 } from "lucide-react";
 import Link from "next/link";
@@ -44,7 +44,7 @@ export function useMenu(area: Area, user: NavUser) {
     main: at([
       ...(user ? [["dashboard", t.nav.home, House, "forest"] as [string, string, typeof House, Cover]] : []),
       ["courses", t.nav.courses, BookOpen, "green"], ["cases", t.nav.cases, BriefcaseBusiness, "blue"], ["practice", t.nav.practice, Table2, "red"],
-      ["functions", t.nav.functions, Sigma, "teal"], ["leaderboard", t.nav.leaderboard, Trophy, "amber"],
+      ["functions", t.nav.functions, Sigma, "teal"], ["shortcuts", t.nav.shortcuts, Keyboard, "blue"], ["leaderboard", t.nav.leaderboard, Trophy, "amber"],
       ...(user ? [["progress", t.user.progress, TrendingUp, "green"] as [string, string, typeof House, Cover]] : []),
     ]),
     extra: at([

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { badges } from "@/content/badges";
 import { demos } from "@/content/demos";
 import { seedCourses as courses, seedExercises as exercises, seedSite } from "@/content/seed";
+import { groupNames, shortcuts } from "@/content/shortcuts";
 import { functionDocs } from "@/content/functions";
 import { cms } from "@/i18n/cms";
 import { messages } from "@/i18n/messages";
@@ -22,7 +23,7 @@ const files = (dir: string): string[] =>
   );
 
 describe("copy", () => {
-  it.each([["messages", messages], ["cms", cms], ["courses", courses], ["exercises", exercises], ["functions", functionDocs], ["badges", badges], ["demos", demos.map((d) => [d.title, d.task])], ["site", seedSite], ["seasons", seasons]] as const)(
+  it.each([["messages", messages], ["cms", cms], ["courses", courses], ["exercises", exercises], ["functions", functionDocs], ["badges", badges], ["demos", demos.map((d) => [d.title, d.task])], ["site", seedSite], ["seasons", seasons], ["shortcuts", [groupNames, ...Object.values(shortcuts).flat().map((s) => s.what)]]] as const)(
     "%s has no banned punctuation", (_, source) => {
       expect([...strings(source)].filter(([, s]) => banned.test(s))).toEqual([]);
     });

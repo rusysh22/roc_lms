@@ -1,17 +1,20 @@
 "use client";
-import { BookOpen, ChevronDown, CircleHelp, Heading, Lightbulb, Play, Plus, Table2, Type } from "lucide-react";
+import { BookOpen, ChevronDown, CircleHelp, Heading, Keyboard, LayoutDashboard, Lightbulb, Play, Plus, Table2, Type } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { charms, crestOf, tiers, type Crest } from "@/content/crests";
 import { covers, topicIds, type Block, type Course, type Lesson, type Locale, type Module, type Question, type TopicId } from "@/content/types";
+import { groupNames, shortcutGroups } from "@/content/shortcuts";
 import { cms } from "@/i18n/cms";
 import { fill } from "@/i18n/messages";
 import { cn } from "@/lib/cn";
+import { labKinds, labReady, type LabKind } from "@/lib/lab";
 import { deleteCourse, saveCourse } from "@/server/cms-actions";
 import { Cover } from "../cover";
 import { coursePath } from "../course-path";
 import { Sheet } from "../sheet";
 import { Combo, Segmented, Switch } from "../controls";
+import { LabTool } from "../lab";
 import { Medal } from "../medal";
 import { ask } from "../feedback";
 import { Flow, shift } from "../flow";
@@ -47,12 +50,30 @@ function VideoField({ block, onChange, lang }: { block: Extract<Block, { k: "vid
   );
 }
 
+const sample = "Kota|Produk|Omzet\nSolo|Teh|120\nSolo|Kopi|340\nKudus|Teh|210\nKudus|Kopi|90";
+/** The owner solves the board once, and that becomes the answer. */
+function LabField({ block: b, onChange, lang }: { block: Extract<Block, { k: "lab" }>; onChange: (b: Block) => void; lang: Locale }) {
+  const { c } = useCms();
+  const e = c.editor;
+  const ready = labReady(b);
+  return (
+    <div className="space-y-4">
+      <Combo className="max-w-80" label={e.labKind} value={b.lab} onChange={(lab) => onChange({ ...b, lab: lab as LabKind, goal: {} })} options={labKinds.map((k) => ({ value: k, label: e.labKinds[k] }))} />
+      <TextL eg="labTask" label={e.labTask} lang={lang} max={400} rows={2} value={b.task} onChange={(task) => onChange({ ...b, task })} />
+      <label className="block"><span className="mb-1.5 block font-semibold">{e.labData}</span><textarea rows={6} className="field mono py-2.5 text-sm leading-6" placeholder={sample} value={b.data} onChange={(ev) => onChange({ ...b, data: ev.target.value })} /></label>
+      <div className="rounded-md border border-border-strong bg-surface p-4"><p className="mb-3 font-semibold">{e.labGoal}</p><LabTool key={b.lab} lab={b.lab} data={b.data} state={b.goal} onChange={(goal) => onChange({ ...b, goal })} /></div>
+      <p className={cn("font-semibold", ready ? "text-on-text" : "text-danger")}>{ready ? e.labGood : e.labBad}</p>
+    </div>
+  );
+}
+
 function BlocksEditor({ blocks, onChange, lang }: { blocks: Block[]; onChange: (b: Block[]) => void; lang: Locale }) {
   const { c } = useCms();
   const names = c.editor.blocks;
   const kinds: [Block["k"], typeof Type, () => Block][] = [
     ["p", Type, () => ({ k: "p", text: blank() })], ["h", Heading, () => ({ k: "h", text: blank() })], ["tip", Lightbulb, () => ({ k: "tip", text: blank() })],
     ["sheet", Table2, () => ({ k: "sheet", cells: {}, caption: blank() })], ["video", Play, () => ({ k: "video", youtubeId: "", title: blank() })],
+    ["lab", LayoutDashboard, () => ({ k: "lab", lab: "pivot", data: sample, task: blank(), goal: {} })], ["keys", Keyboard, () => ({ k: "keys", group: "formula" })],
   ];
   return (
     <div className="space-y-4">
@@ -66,7 +87,9 @@ function BlocksEditor({ blocks, onChange, lang }: { blocks: Block[]; onChange: (
                 <Sheet cells={b.cells} formats={b.formats} minCols={8} minRows={10} onChange={(cells) => onChange(put(blocks, i, { ...b, cells }))} />
                 <TextL eg="caption" label={c.editor.caption} lang={lang} max={400} value={b.caption} onChange={(caption) => onChange(put(blocks, i, { ...b, caption }))} />
               </div>
-            ) : <TextL eg={b.k} label={names[b.k]} lang={lang} rows={b.k === "h" ? undefined : 3} max={3000} value={b.text} onChange={(text) => onChange(put(blocks, i, { ...b, text }))} />}
+            ) : b.k === "lab" ? <LabField block={b} lang={lang} onChange={(v) => onChange(put(blocks, i, v))} />
+            : b.k === "keys" ? <Combo className="max-w-80" label={c.editor.keysGroup} value={b.group} onChange={(group) => onChange(put(blocks, i, { ...b, group }))} options={shortcutGroups.map((g) => ({ value: g, label: groupNames[g].title[lang] }))} />
+            : <TextL eg={b.k} label={names[b.k]} lang={lang} rows={b.k === "h" ? undefined : 3} max={3000} value={b.text} onChange={(text) => onChange(put(blocks, i, { ...b, text }))} />}
         </div>
       ))}</Flow>
       <div className="flex flex-wrap gap-2">{kinds.map(([k, Icon, make]) => <button key={k} type="button" className={add} onClick={() => onChange([...blocks, uid(make())])}><Icon aria-hidden="true" />{names[k]}</button>)}</div>

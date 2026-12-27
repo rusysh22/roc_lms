@@ -71,5 +71,15 @@ export const functionDocs: FunctionDoc[] = [
   d("YEAR", "numdate", "Mengambil tahun dari sebuah tanggal.", "Returns the year of a date.", { A1: "2026-08-17" }, "=YEAR(A1)", "A3"),
   d("MONTH", "numdate", "Mengambil nomor bulan dari sebuah tanggal.", "Returns the month number of a date.", { A1: "2026-08-17" }, "=MONTH(A1)", "A3"),
   d("DAY", "numdate", "Mengambil tanggal dalam bulan.", "Returns the day of the month.", { A1: "2026-08-17" }, "=DAY(A1)", "A3"),
+  d("MAXIFS", "conditional", "Mengambil angka terbesar dari baris yang memenuhi syarat.", "Returns the largest number among matching rows.", sales, '=MAXIFS(C2:C5,B2:B5,"Kopi")'),
+  d("MINIFS", "conditional", "Mengambil angka terkecil dari baris yang memenuhi syarat.", "Returns the smallest number among matching rows.", sales, '=MINIFS(C2:C5,A2:A5,"Bogor")'),
+  d("SUBTOTAL", "stats", "Menghitung baris yang tampil saja saat data difilter. Kode 9 menjumlah, 1 merata-rata.", "Works on visible rows only when data is filtered. Code 9 adds, 1 averages.", sales, "=SUBTOTAL(9,C2:C5)"),
+  d("CHOOSE", "logic", "Mengambil pilihan menurut nomor urutnya.", "Picks an item by its position.", { A2: "2" }, '=CHOOSE(A2,"Kecil","Sedang","Besar")', "C2"),
+  d("SWITCH", "logic", "Mencocokkan satu nilai dengan beberapa pasangan jawaban.", "Matches one value against several pairs of answers.", { A2: "B" }, '=SWITCH(A2,"A","Lunas","B","Cicil","Cek")', "C2"),
+  d("WEEKDAY", "numdate", "Mengambil nomor hari. Kode 2 berarti Senin adalah 1.", "Returns the number of the weekday. Code 2 makes Monday 1.", { A2: "2026-06-01" }, "=WEEKDAY(A2,2)", "C2"),
+  d("EDATE", "numdate", "Maju atau mundur beberapa bulan di tanggal yang sama.", "Moves a date by some months, on the same day.", { A2: "2026-01-31" }, "=DAY(EDATE(A2,1))", "C2"),
+  d("EOMONTH", "numdate", "Mengambil tanggal terakhir di bulan itu atau bulan lain.", "Returns the last day of this or another month.", { A2: "2026-02-10" }, "=DAY(EOMONTH(A2,0))", "C2"),
+  d("DATEDIF", "numdate", "Menghitung selisih dua tanggal dalam tahun, bulan, atau hari.", "Counts the years, months, or days between two dates.", { A2: "2021-03-15", B2: "2026-01-10" }, '=DATEDIF(A2,B2,"Y")', "D2"),
+  d("PMT", "numdate", "Menghitung cicilan tetap dari pinjaman. Hasilnya negatif karena uang keluar.", "Works out the fixed payment of a loan. It is negative because money leaves.", table("Pinjaman|12000000\nBunga setahun|12%\nBulan|12"), "=PMT(B2/12,B3,B1)", "D2"),
 ];
 export const functionByName = new Map(functionDocs.map((f) => [f.name, f]));

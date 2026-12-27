@@ -3,14 +3,16 @@ import { baseCourses } from "./courses";
 import { baseExercises } from "./exercises";
 import { moreCourses } from "./more-courses";
 import { moreExercises } from "./more-exercises";
+import { skillCourses } from "./skill-courses";
+import { skillExercises } from "./skill-exercises";
 import type { Course, Exercise, SiteData } from "./types";
 
 /**
  * Starting content. `npm run db:seed` copies it into the database once.
  * After that the database is the source and the owner edits it in the CMS.
  */
-export const seedCourses: Course[] = [...baseCourses, ...moreCourses, ...cases];
-export const seedExercises: Exercise[] = [...baseExercises, ...moreExercises, ...caseExercises];
+export const seedCourses: Course[] = [...baseCourses, ...moreCourses, ...skillCourses, ...cases];
+export const seedExercises: Exercise[] = [...baseExercises, ...moreExercises, ...skillExercises, ...caseExercises];
 export const seedSite: SiteData = {
   price: 99_000,
   priceBefore: 299_000,

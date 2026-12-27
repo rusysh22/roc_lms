@@ -1,5 +1,6 @@
 import type { Billing } from "@/lib/billing";
 import type { Crest } from "./crests";
+import type { LabKind, LabState } from "@/lib/lab";
 import type { SeasonData } from "./seasons";
 import type { Cells, Formats } from "@/lib/sheet/engine";
 
@@ -51,7 +52,11 @@ export type Block =
   | { k: "h"; text: L }
   | { k: "tip"; text: L }
   | { k: "video"; youtubeId: string; title: L }
-  | { k: "sheet"; cells: Cells; formats?: Formats; caption: L; select?: string };
+  | { k: "sheet"; cells: Cells; formats?: Formats; caption: L; select?: string }
+  /** A practice board. The goal holds the settings of a right answer. It gives no points, so the browser may know it. */
+  | { k: "lab"; lab: LabKind; data: string; task: L; goal: LabState }
+  /** A shortcut trainer for one group of src/content/shortcuts.ts. */
+  | { k: "keys"; group: string };
 
 export type Question = { q: L; options: L[]; answer: number; why: L };
 

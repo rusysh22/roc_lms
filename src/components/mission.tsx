@@ -52,7 +52,7 @@ export function Mission({ exercise: ex, cells, marks, points, solved, hints, att
               return (
                 <li key={c}><button type="button" onClick={() => onCell(c)} title={p.states[s]} aria-label={`${c}, ${p.states[s]}`}
                   className={cn("mono relative flex h-9 min-w-12 items-center justify-center gap-1 rounded-sm border-2 px-2 text-sm font-bold transition-transform hover:-translate-y-0.5 [&_svg]:size-4",
-                    { wait: "border-dashed border-points bg-task", full: "border-primary bg-surface text-primary-text", ok: "border-on bg-on text-white", bad: "anim-shake border-danger bg-danger-soft text-danger" }[s])}>{s === "ok" ? <Check aria-hidden="true" strokeWidth={3} /> : s === "bad" ? <X aria-hidden="true" strokeWidth={3} /> : null}{c}</button></li>
+                    { wait: "border-dashed border-points bg-task", full: "border-primary bg-surface text-primary-text", ok: "border-on bg-on text-primary-foreground", bad: "anim-shake border-danger bg-danger-soft text-danger" }[s])}>{s === "ok" ? <Check aria-hidden="true" strokeWidth={3} /> : s === "bad" ? <X aria-hidden="true" strokeWidth={3} /> : null}{c}</button></li>
               );
             })}
           </ul>

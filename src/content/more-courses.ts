@@ -1,12 +1,7 @@
-import { ask, drill, p, quiz, read, sheet, tip, tr, type T } from "./make";
-import { span, table, type Course, type Cover, type Lesson } from "./types";
+import { ask, course, drill, p, quiz, read, sheet, tip } from "./make";
+import { span, table, type Course } from "./types";
 
 /** Sample courses for specific jobs. Three stages each. */
-const course = (slug: string, color: Cover, cover: string, title: T, summary: T, outcomes: T[], stages: [T, Lesson[]][]): Course => ({
-  slug, kind: "course", color, cover, title: tr(title), summary: tr(summary), outcomes: outcomes.map(tr),
-  modules: stages.map(([name, lessons], i) => ({ title: tr(name), ...(i ? {} : { free: true }), lessons })),
-});
-
 export const moreCourses: Course[] = [
   course("rekap-dan-laporan", "teal", "=SUMIF(A:A,1,D:D)", ["Rekap dan Laporan", "Summaries and Reports"],
     ["Ubah ribuan baris menjadi satu tabel yang siap dirapatkan.", "Turn thousands of rows into one table for the meeting."],

@@ -7,6 +7,9 @@ import type { Block, Locale } from "@/content/types";
 import { useDraft } from "@/lib/draft";
 import { completeReading } from "@/server/actions";
 import type { Reward } from "@/server/progress";
+import { isGroup } from "@/content/shortcuts";
+import { KeyTrainer } from "./key-trainer";
+import { Lab } from "./lab";
 import { useLocale } from "./locale";
 import { toast, useNudge } from "./feedback";
 import { Party } from "./party";
@@ -37,6 +40,8 @@ export function Reading({ blocks, locale }: { blocks: Block[]; locale: Locale })
         if (b.k === "p") return <Rich key={i} className="mt-4" text={b.text[locale]} />;
         if (b.k === "video") return <Video key={i} id={b.youtubeId} title={b.title[locale]} />;
         if (b.k === "tip") return <div key={i} className="mt-6 flex gap-3 rounded-md bg-points-soft p-4"><Lightbulb aria-hidden="true" className="mt-1.5 size-5 shrink-0 text-points" /><Rich text={b.text[locale]} /></div>;
+        if (b.k === "lab") return <Lab key={i} block={b} />;
+        if (b.k === "keys") return isGroup(b.group) ? <div key={i} className="mt-7"><KeyTrainer group={b.group} /></div> : null;
         return (
           <figure key={i} className="mt-6">
             <Sheet cells={b.cells} formats={b.formats} select={b.select} minCols={5} minRows={6} />

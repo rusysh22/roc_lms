@@ -1,5 +1,7 @@
 import type { Cells, Formats } from "@/lib/sheet/engine";
-import type { Block, Exercise, L, Lesson, Level, Question, TopicId } from "./types";
+import type { LabKind, LabState } from "@/lib/lab";
+import type { ShortcutGroup } from "./shortcuts";
+import type { Block, Course, Cover, Exercise, L, Lesson, Level, Question, TopicId } from "./types";
 
 /** Short writers for sample content. Every text is [Indonesian, English]. */
 export type T = [id: string, en: string];
@@ -22,3 +24,11 @@ export const ask = (q: T, options: T[], answer: number, why: T): Question => ({ 
 export const p = (...text: T): Block => ({ k: "p", text: tr(text) });
 export const tip = (...text: T): Block => ({ k: "tip", text: tr(text) });
 export const sheet = (cells: Cells, select: string, caption: T, formats?: Formats): Block => ({ k: "sheet", cells, select, caption: tr(caption), formats });
+export const h = (...text: T): Block => ({ k: "h", text: tr(text) });
+export const lab = (kind: LabKind, data: string, task: T, goal: LabState): Block => ({ k: "lab", lab: kind, data, task: tr(task), goal });
+export const keys = (group: ShortcutGroup): Block => ({ k: "keys", group });
+/** A course told in stages. The first stage is free. */
+export const course = (slug: string, color: Cover, cover: string, title: T, summary: T, outcomes: T[], stages: [T, Lesson[]][]): Course => ({
+  slug, kind: "course", color, cover, title: tr(title), summary: tr(summary), outcomes: outcomes.map(tr),
+  modules: stages.map(([name, lessons], i) => ({ title: tr(name), ...(i ? {} : { free: true }), lessons })),
+});

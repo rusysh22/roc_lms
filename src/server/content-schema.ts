@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { charms, tiers } from "@/content/crests";
 import { looks } from "@/content/seasons";
+import { shortcutGroups } from "@/content/shortcuts";
 import { covers, topicIds } from "@/content/types";
+import { cleanState, labKinds } from "@/lib/lab";
 import { periods, providers } from "@/lib/billing";
 import { ALL_FUNCTIONS } from "@/lib/sheet/functions";
 import { MAX_ROWS } from "@/lib/sheet/parser";
@@ -19,6 +21,8 @@ const block = z.discriminatedUnion("k", [
   z.object({ k: z.enum(["p", "h", "tip"]), text: text(3000) }),
   z.object({ k: z.literal("video"), youtubeId: z.string().regex(/^([\w-]{11})?$/), title: text(160) }),
   z.object({ k: z.literal("sheet"), cells: filled, formats, caption: text(400), select: address.optional() }),
+  z.object({ k: z.literal("lab"), lab: z.enum(labKinds), data: z.string().trim().max(6000).refine((d) => d.split("\n").length <= 60), task: text(400), goal: z.record(z.string().max(12), z.string().max(80)) }).transform((b) => ({ ...b, goal: cleanState(b.lab, b.goal) })),
+  z.object({ k: z.literal("keys"), group: z.enum(shortcutGroups) }),
 ]);
 const question = z.object({ q: text(400), options: z.array(text(200)).max(6), answer: z.number().int().min(0).max(5), why: text(400) });
 const base = { slug: z.union([slugShape, z.literal("")]), title: text(120), minutes: z.number().int().min(1).max(240) };

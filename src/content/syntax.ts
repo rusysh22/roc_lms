@@ -20,4 +20,9 @@ export const syntax: Record<string, string> = {
   ROUND: "number, num_digits", ROUNDUP: "number, num_digits", ROUNDDOWN: "number, num_digits",
   INT: "number", ABS: "number", MOD: "number, divisor",
   DATE: "year, month, day", YEAR: "serial_number", MONTH: "serial_number", DAY: "serial_number",
+  MAXIFS: "max_range, criteria_range1, criteria1, ...", MINIFS: "min_range, criteria_range1, criteria1, ...",
+  SUBTOTAL: "function_num, ref1, ...", CHOOSE: "index_num, value1, [value2], ...",
+  SWITCH: "expression, value1, result1, ..., [default]",
+  WEEKDAY: "serial_number, [return_type]", EDATE: "start_date, months", EOMONTH: "start_date, months",
+  DATEDIF: "start_date, end_date, unit", PMT: "rate, nper, pv, [fv], [type]",
 };

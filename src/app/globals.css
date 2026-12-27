@@ -58,6 +58,12 @@
   --skin-deep: #7a4a2b;
   --grid-line: #cdd8cf;
   --grid-head: #e3ebe4;
+  /* Chart series in fixed order, checked for colour blindness on both surfaces. */
+  --chart-0: #107c41;
+  --chart-1: #2a78d6;
+  --chart-2: #cf7a20;
+  --chart-3: #7a3fc0;
+  --chart-4: #c23b3b;
   --ref-0: #1f5fd0;
   --ref-1: #c23b3b;
   --ref-2: #7a3fc0;
@@ -97,6 +103,11 @@
   --on-soft: #10402a;
   --on-text: #7ae6b1;
   --task: #3b2c08;
+  --chart-0: #2fae72;
+  --chart-1: #3987e5;
+  --chart-2: #d08a2e;
+  --chart-3: #9d74dd;
+  --chart-4: #e0605f;
   --info: #9dbdff;
   --info-soft: #14264d;
 }
@@ -328,6 +339,12 @@
 .flip-in > span + span { transform: rotateY(180deg); }
 .flip:is(:hover, :focus-visible, [data-on]) .flip-in { transform: rotateY(180deg); }
 
+/* Conditional formatting, in the colours Excel uses. */
+.lab-paint[data-paint="green"] { background: #c6efce; color: #006100; }
+.lab-paint[data-paint="amber"] { background: #ffeb9c; color: #7a4f00; }
+.lab-paint[data-paint="red"] { background: #ffc7ce; color: #9c0006; }
+.plot-up { transform-box: fill-box; transform-origin: bottom; animation: grow-up 700ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes grow-up { from { transform: scaleY(0); } }
 /* Someone is typing. */
 .chat-dots { display: inline-flex; gap: 5px; padding-top: 10px; }
 .chat-dots i { width: 9px; height: 9px; background: var(--primary); animation: dot 900ms ease-in-out infinite alternate; }

@@ -3,6 +3,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { lessonsOf, locales, type Course, type Exercise, type SiteData } from "@/content/types";
+import { labReady } from "@/lib/lab";
 import { readFilters, type LearnerFilters } from "@/lib/learner-filters";
 import { unfair } from "@/lib/sheet/fair";
 import { functionsIn } from "@/lib/sheet/parser";
@@ -34,7 +35,7 @@ const incomplete = (l: ReturnType<typeof lessonsOf>[number]["lesson"]) => {
   if (!l.title.id) return true;
   if (l.type === "practice") return !l.exercise;
   if (l.type === "quiz") return !l.questions.length || l.questions.some((q) => !q.q.id || q.options.length < 2 || q.options.some((o) => !o.id) || !q.options[q.answer]);
-  return !l.blocks.length || l.blocks.some((b) => (b.k === "video" ? !b.youtubeId : b.k === "sheet" ? !Object.keys(b.cells).length : !b.text.id));
+  return !l.blocks.length || l.blocks.some((b) => (b.k === "video" ? !b.youtubeId : b.k === "sheet" ? !Object.keys(b.cells).length : b.k === "lab" ? !b.task.id || !labReady(b) : b.k === "keys" ? !b.group : !b.text.id));
 };
 
 export async function createCourse(l: string, kind: "course" | "case", form: FormData) {
