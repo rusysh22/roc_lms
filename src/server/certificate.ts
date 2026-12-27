@@ -47,7 +47,7 @@ export async function certSheet(cert: Shown, l: Locale) {
     tier: d.tier, heading: d.kind === "program" ? t.titleProgram : t.title, no: `${t.number} ${certNo(cert)}`, given: t.given, name: cert.name, reason: d.kind === "program" ? t.forProgram : t.for, title: d.title[l],
     about: d.about?.[l] ?? listed(skills), facts, date: fill(t.issued, { date: formatDay(cert.issuedAt, l) }),
     signer: { name: d.signer?.name || "ExcelHack Academy", role: d.signer?.name ? d.signer.role[l] : t.issuer, sign: d.signer?.sign ?? "" },
-    code: cert.code, site: new URL(url).host, qr: encode(url, { ecc: "M", border: 0 }).data,
+    code: cert.code, site: `${new URL(url).host}/certificate`, qr: encode(url, { ecc: "M", border: 0 }).data,
   }, measure);
   return { data: d, no: certNo(cert), title: d.title[l], facts, url, shapes, label: `${d.kind === "program" ? t.titleProgram : t.title}: ${d.title[l]}, ${cert.name}` };
 }

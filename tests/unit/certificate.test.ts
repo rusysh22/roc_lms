@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { basePrograms, certTiers, type Program } from "@/content/certificates";
 import { seedCourses, seedExercises } from "@/content/seed";
-import { certFile, certNo, certNumberIn, drawCertificate, reached, share, stepsOf, wrapText, type Measure, type Sheet } from "@/lib/certificate";
+import { certFile, certNo, certNumberIn, isCertNo, drawCertificate, reached, share, stepsOf, wrapText, type Measure, type Sheet } from "@/lib/certificate";
 
 const measure: Measure = (s, _f, size) => s.length * size * 0.5;
 const done = { metrics: { courses: 3, studies: 0, solved: 20, lessons: 30 }, finished: ["a"] };
@@ -17,6 +17,7 @@ describe("certificate numbers", () => {
   it("are found again in any spelling", () => {
     for (const q of ["EHA/2027/01/00042", "eha-2027-01-00042", "00042", " 42 "]) expect(certNumberIn(q), q).toBe(42);
     for (const q of ["Rina", "EHA/2027", "42a"]) expect(certNumberIn(q), q).toBeNull();
+    expect(["EHA/2027/01/00042", "eha-2027-01-00042", "42", "ABCDE23456"].map(isCertNo)).toEqual([true, true, false, false]);
   });
 });
 

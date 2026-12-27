@@ -7,6 +7,7 @@ import { lessonKey, lessonsOf, levelPoints, locales } from "@/content/types";
 import { aboutOf, aboutShape, joinAbout } from "@/content/about";
 import { gearLevel, ninjaOf, packNinja, parseNinja } from "@/content/ninja";
 import { billingOf, cleanKey, hasAccess } from "@/lib/billing";
+import { certNo, certNumberIn, isCertNo } from "@/lib/certificate";
 import { levelFor, practicePoints } from "@/lib/progress";
 import { formatDay } from "@/lib/day";
 import { grade } from "@/lib/sheet/grade";
@@ -128,6 +129,19 @@ export async function claimCertificates() {
   const codes = await db().$transaction(async (tx) => issueCertificates(tx, catalog, user, await snapshotOf(user.id, catalog, tx)));
   refresh();
   return codes;
+}
+
+/** For people who hold a paper certificate. A number alone is easy to guess, so it only works together with the name. */
+export async function findCertificate(text: string, name: string) {
+  const [q, who] = [z.string().max(300).parse(text).trim(), z.string().max(120).parse(name)];
+  const same = (s: string) => s.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+  const number = isCertNo(q) ? certNumberIn(q) : null;
+  if (number !== null) {
+    const cert = await db().certificate.findUnique({ where: { number } });
+    return cert && certNo(cert) === q.toUpperCase().replaceAll("-", "/") && same(cert.name) === same(who) ? cert.code : null;
+  }
+  const code = (/\/certificate\/([\w-]+)/.exec(q)?.[1] ?? q).toUpperCase();
+  return (await db().certificate.findUnique({ where: { code }, select: { code: true } }))?.code ?? null;
 }
 
 export async function chooseStart(locale: string, courseSlug: string) {

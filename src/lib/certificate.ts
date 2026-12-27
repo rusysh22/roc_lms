@@ -5,6 +5,8 @@ import { jakartaDay } from "./progress";
 /** EHA/2026/12/00042. The month follows Jakarta, the last part never repeats. */
 export const certNo = (c: { number: number; issuedAt: Date }) => `EHA/${jakartaDay(c.issuedAt).slice(0, 7).replace("-", "/")}/${String(c.number).padStart(5, "0")}`;
 export const certFile = (c: { number: number; issuedAt: Date }) => `${certNo(c).replaceAll("/", "-")}.pdf`;
+/** A complete number, as printed. */
+export const isCertNo = (q: string) => /^eha[/-]\d{4}[/-]\d{2}[/-]\d{5,9}$/i.test(q.trim());
 export function certNumberIn(q: string) {
   const m = /^(?:eha[/-]\d{4}[/-]\d{2}[/-])?0*(\d{1,9})$/i.exec(q.trim());
   return m ? Number(m[1]) : null;

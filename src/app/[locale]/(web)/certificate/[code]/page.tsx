@@ -1,5 +1,6 @@
-import { BadgeCheck, CircleX, FileDown, ShieldCheck, SquareArrowOutUpRight } from "lucide-react";
+import { ArrowRight, BadgeCheck, CircleX, FileDown, ShieldCheck, SquareArrowOutUpRight } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CertificateArt, Seal } from "@/components/certificate";
 import { CopyLink } from "@/components/claim";
@@ -51,6 +52,7 @@ export default async function Page({ params }: Props) {
           {v.data.skills.length > 0 && <div><h2 className="text-lg">{t.covers}</h2><ul className="mt-2 max-h-64 space-y-2 overflow-y-auto font-medium">{v.data.skills.map((x) => <li key={x.id} className="flex gap-2.5"><BadgeCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-on-text" />{x[locale]}</li>)}</ul></div>}
         </div>
         <p className="mt-5 text-sm text-muted-foreground">{t.disclaimer}</p>
+        <Link href={`/${locale}/certificate`} className="link mt-2 inline-flex min-h-11 items-center gap-1.5">{messages[locale].check.another}<ArrowRight aria-hidden="true" className="size-4" /></Link>
       </section>
     </div>
   );
