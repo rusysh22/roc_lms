@@ -121,3 +121,59 @@ test("owner changes the price, payment details, and a learner's access", async (
   await page.getByRole("dialog").getByRole("button", { name: "Cabut akses" }).click();
   await expect(access).not.toBeChecked();
 });
+
+test("owner filters, sorts, pages through, and bulk edits many learners", async ({ page }) => {
+  const email = await signUp(page, "Pemilik Daftar");
+  await sql(`UPDATE "User" SET role = 'ADMIN' WHERE email = $1`, [email]);
+  const tag = `massal${Date.now()}`;
+  // 30 learners: 10 with access, points 0 to 29, the first five active today, the next five 40 days ago.
+  await sql(`INSERT INTO "User" (id, name, email, "emailVerified", "updatedAt", "premiumAt") SELECT $1 || n, 'Peserta ' || lpad(n::text, 2, '0'), $1 || n || '@example.test', true, now(), CASE WHEN n <= 10 THEN timestamptz '2026-01-01' END FROM generate_series(1, 30) n`, [tag]);
+  await sql(`INSERT INTO "PointEntry" ("userId", "sourceKey", points) SELECT $1 || n, 'seed', n - 1 FROM generate_series(1, 30) n`, [tag]);
+  await sql(`INSERT INTO "ActivityDay" ("userId", day) SELECT $1 || n, to_char((now() AT TIME ZONE 'Asia/Jakarta') - CASE WHEN n <= 5 THEN interval '0' ELSE interval '40 days' END, 'YYYY-MM-DD') FROM generate_series(1, 10) n`, [tag]);
+  const rows = page.locator("tbody tr");
+  const status = page.getByRole("group", { name: "Status" });
+  try {
+    await page.goto("/id/admin/learners");
+    await page.getByRole("searchbox", { name: "Cari nama atau email" }).fill(tag);
+    await expect(page.getByText("1 sampai 25 dari 30 peserta")).toBeVisible();
+    await expect(status.getByRole("button", { name: "Gratis" })).toContainText("20");
+    await page.getByRole("button", { name: "Halaman berikutnya" }).click();
+    await expect(rows).toHaveCount(5);
+
+    await page.getByRole("button", { name: "Poin", exact: true }).click();
+    await expect(rows.first()).toContainText("Peserta 30");
+    await page.getByRole("button", { name: "Poin", exact: true }).click();
+    await expect(rows.first()).toContainText("Peserta 01");
+    await expect(page.getByRole("columnheader", { name: "Poin" })).toHaveAttribute("aria-sort", "ascending");
+
+    await page.getByRole("button", { name: /^Keaktifan/ }).click();
+    await page.getByRole("option", { name: "Tidak aktif 30 hari" }).click();
+    await expect(rows).toHaveCount(5);
+    await page.reload();
+    await expect(rows).toHaveCount(5);
+    await page.getByRole("button", { name: /^Keaktifan/ }).click();
+    await page.getByRole("option", { name: "Semua keaktifan" }).click();
+
+    // Ticking the page offers everyone who matches, also on the next page.
+    await expect(rows).toHaveCount(25);
+    await page.getByRole("checkbox", { name: "Pilih semua di halaman ini" }).check();
+    await page.getByRole("button", { name: "Pilih semua 30 peserta" }).click();
+    const bulk = page.getByRole("region", { name: "Aksi untuk peserta terpilih" });
+    await bulk.getByRole("button", { name: "Buka akses" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Buka akses" }).click();
+    await expect(page.locator("[data-toast=success]")).toContainText("Akses 20 peserta dibuka");
+    await expect(bulk).toBeHidden();
+    const [kept] = await sql(`SELECT count(*)::int n FROM "User" WHERE id LIKE $1 || '%' AND "premiumAt" = timestamptz '2026-01-01'`, [tag]);
+    expect(kept.n).toBe(10);
+
+    await page.getByRole("checkbox", { name: "Pilih Peserta 01" }).check();
+    await page.getByRole("checkbox", { name: "Pilih Peserta 02" }).check();
+    await bulk.getByRole("button", { name: "Cabut akses" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Cabut akses" }).click();
+    await expect(status.getByRole("button", { name: "Gratis" })).toContainText("2");
+    await status.getByRole("button", { name: "Gratis" }).click();
+    await expect(rows).toHaveCount(2);
+  } finally {
+    await sql(`DELETE FROM "User" WHERE id LIKE $1 || '%'`, [tag]);
+  }
+});

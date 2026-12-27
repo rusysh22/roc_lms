@@ -3,11 +3,13 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { lessonsOf, locales, type Course, type Exercise, type SiteData } from "@/content/types";
+import { readFilters, type LearnerFilters } from "@/lib/learner-filters";
 import { unfair } from "@/lib/sheet/fair";
 import { functionsIn } from "@/lib/sheet/parser";
 import type { Prisma } from "@/generated/prisma/client";
 import { courseShape, exerciseShape, siteShape, slugify, unique } from "./content-schema";
 import { db, type Tx } from "./db";
+import { changeAccess } from "./learners";
 import { requireAdmin } from "./user";
 
 /** `code` picks a message in src/i18n/cms.ts, `where` fills its blank. */
@@ -197,6 +199,13 @@ export async function saveSite(input: unknown): Promise<SaveResult<SiteData>> {
 
 export async function setAccess(userId: string, on: boolean) {
   await requireAdmin();
-  await db().user.updateMany({ where: { id: userId }, data: { premiumAt: on ? new Date() : null } });
+  await changeAccess({ ids: [z.string().max(80).parse(userId)] }, z.boolean().parse(on));
   refresh();
+}
+/** For ticked people, or for everyone who matches the filters. Returns how many really changed. */
+export async function setAccessMany(target: { ids: string[] } | { filters: LearnerFilters }, on: boolean) {
+  await requireAdmin();
+  const count = await changeAccess("ids" in target ? { ids: z.array(z.string().max(80)).min(1).max(5000).parse(target.ids) } : { filters: readFilters(target.filters) }, z.boolean().parse(on));
+  refresh();
+  return count;
 }

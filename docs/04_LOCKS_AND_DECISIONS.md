@@ -50,6 +50,8 @@ Semua kuncian diperiksa di server melalui `src/server/access.ts`. Ikon gembok di
 | D17 | Avatar ninja disimpan sebagai kode bagian, bukan gambar | Tidak ada unggahan yang perlu dimoderasi |
 | D18 | Alat ninja terbuka lewat level dan diperiksa di server | Memberi alasan untuk terus berlatih |
 | D19 | Kartu ninja hanya menampilkan peserta yang mau tampil di peringkat | Privasi mengikuti satu pengaturan |
+| D20 | Daftar peserta disaring, diurutkan, dan dibagi halaman di server. Pilihannya tersimpan di alamat halaman | Tetap ringan saat peserta puluhan ribu |
+| D21 | Aksi massal tidak pernah mengubah pemilik dan tidak mengganti tanggal akses yang sudah ada | Mencegah salah klik merusak riwayat |
 
 ## 3. Batas mesin rumus
 

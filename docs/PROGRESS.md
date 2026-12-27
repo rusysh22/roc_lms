@@ -21,6 +21,7 @@ Diperbarui 27 Desember 2026.
 | Avatar ninja, editor, kartu ninja | Selesai | `ninja.test.ts`, `flow.spec.ts` |
 | Simulasi di halaman masuk, soal bergantian di landing | Selesai | `ninja.test.ts` memeriksa setiap soal |
 | Tema studio untuk CMS | Selesai | Tangkapan layar terang, gelap, ponsel |
+| Daftar peserta: cari, filter, urutkan, halaman, aksi massal | Selesai | `cms.spec.ts`, dicoba dengan 20.000 peserta |
 | CMS pemilik: kursus, studi kasus, soal, pesanan, peserta, pengaturan | Selesai | `tests/e2e/cms.spec.ts` |
 
 ## Sebelum dibuka untuk umum

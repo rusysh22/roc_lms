@@ -72,7 +72,7 @@ export function AccessSwitch({ id, name, on }: { id: string; name: string; on: b
   const { c, t } = useCms();
   const l = c.learners;
   const [pending, start] = useTransition();
-  return <Switch checked={on} disabled={pending} label={t.settings.fullAccess} onChange={async (next) => {
+  return <Switch checked={on} disabled={pending} hideLabel label={`${t.settings.fullAccess}: ${name}`} onChange={async (next) => {
     if (!next && !(await ask({ title: fill(l.revokeAsk, { name }), body: l.revokeBody, yes: l.revoke, danger: true }))) return;
     start(async () => {
       const ok = await setAccess(id, next).then(() => true, () => false);
