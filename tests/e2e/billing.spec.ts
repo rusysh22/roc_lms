@@ -91,7 +91,7 @@ test("owner connects Berlanggan, a learner buys, enters the key, and the webhook
   licenses.set(key, { status: "suspended", expires: days(30) });
   expect((await hook(learner, "license.suspended", key, email)).status()).toBe(200);
   await expectAccess(learner, false);
-  await learner.goto("/id/settings");
+  await learner.goto("/id/settings#access");
   await expect(learner.getByText("Ditangguhkan")).toBeVisible();
   licenses.set(key, { status: "active", expires: days(60) });
   await learner.getByRole("button", { name: "Periksa lagi" }).click();
@@ -109,7 +109,7 @@ test("a purchase opens access by itself, but only for a confirmed email", async 
   await expectAccess(page, false);
   await sql(`UPDATE "User" SET "emailVerified" = true WHERE email = $1`, [email]);
   for (let i = 0; i < 2; i++) expect((await hook(page, "license.issued", key, email.toUpperCase())).status()).toBe(200);
-  await page.goto("/id/settings");
+  await page.goto("/id/settings#access");
   await expect(page.getByText("Berlaku selamanya")).toBeVisible();
   // Losing the license never takes away what the owner gave.
   await sql(`UPDATE "User" SET "byLicense" = false WHERE email = $1`, [email]);
@@ -180,4 +180,26 @@ test("owner dresses the sidebar, and only learners see it", async ({ page }) => 
   await save();
   await page.goto("/id/dashboard");
   await expect(side).not.toHaveAttribute("data-season", /./);
+});
+
+test("one language: the switch disappears and old links move over", async ({ page, browser }) => {
+  await sql(`UPDATE "User" SET role = 'ADMIN' WHERE email = $1`, [await signUp(page, "Pemilik Bahasa")]);
+  const choose = async (name: string) => {
+    await page.goto("/id/admin/settings");
+    const saved = page.waitForEvent("load");
+    await page.locator("#languages").getByRole("button", { name }).click();
+    await page.getByRole("button", { name: "Simpan" }).click();
+    await saved;
+  };
+  const guest = await (await browser.newContext()).newPage();
+  await guest.goto("/en/courses?topic=basic");
+  await expect(guest).toHaveURL(/\/en\/courses/);
+  await expect(guest.getByRole("group", { name: "Language" }).first()).toBeVisible();
+  await choose("Indonesia");
+  await guest.goto("/en/courses?topic=basic");
+  await expect(guest).toHaveURL(/\/id\/courses\?topic=basic$/);
+  await expect(guest.getByRole("group", { name: "Bahasa" })).toHaveCount(0);
+  await choose("Dua bahasa");
+  await guest.goto("/en/courses");
+  await expect(guest).toHaveURL(/\/en\/courses$/);
 });

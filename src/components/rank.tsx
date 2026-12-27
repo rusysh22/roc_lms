@@ -74,7 +74,7 @@ export function Rank({ points, look, className }: { points: number; look: NinjaL
             const levels = last ? [from] : Array.from({ length: rankLevels[r + 1] - from }, (_, i) => from + i);
             const mine = r === rank;
             return (
-              <li key={from} aria-current={mine ? "step" : undefined} className={cn("relative flex items-center gap-3 rounded-md border-2 border-transparent px-2.5 py-2", mine && "border-primary bg-primary-soft")}>
+              <li key={from} aria-current={mine ? "true" : undefined} className={cn("relative flex items-center gap-3 rounded-md border-2 border-transparent px-2.5 py-2", mine && "border-primary bg-primary-soft")}>
                 <RankMark rank={r} className="size-10" />
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1.5 leading-tight font-bold">{n.ranks[r]}{r < rank && <Check aria-label={t.done} className="size-4 text-on-text" strokeWidth={3} />}{r > rank && <Lock aria-hidden="true" className="size-3.5 text-muted-foreground" />}</p>

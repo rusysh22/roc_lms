@@ -52,7 +52,7 @@ test("learner goes from sign-up to points", async ({ page }) => {
 
   await page.goto("/id/dashboard");
   // 5 + 5 readings, 10 practice, 10 quiz, 5 for the first activity today.
-  await expect(page.getByText("35 poin").first()).toBeVisible();
+  await expect(page.getByText("35 poin").filter({ visible: true }).first()).toBeVisible();
   await page.goto("/id/leaderboard");
   await expect(page.getByText("(Kamu)").or(page.getByText("Belum ada"))).toBeVisible();
   // Module two needs full access.
@@ -159,10 +159,18 @@ test("order, admin confirmation, full course, certificate", async ({ page, brows
 test("password reset request, sign out, sign in, open redirect", async ({ page }) => {
   const email = await signUp(page);
   await page.goto("/id/settings");
+  await page.getByRole("tab", { name: "Akun" }).click();
   await page.getByLabel("Nama tampilan").fill("Nama Baru");
-  await page.getByRole("button", { name: "Simpan" }).click();
+  await page.getByRole("button", { name: "Simpan", exact: true }).click();
   await expect(page.getByText("Perubahan disimpan")).toBeVisible();
-  await page.getByLabel("Akun").first().click();
+  await page.getByLabel("Kata sandi sekarang").fill("bukan-yang-ini");
+  await page.getByLabel("Kata sandi baru").fill("sandi-baru-panjang");
+  await page.getByRole("button", { name: "Ganti kata sandi" }).click();
+  await expect(page.getByText("Kata sandi sekarang belum benar.")).toBeVisible();
+  await page.getByLabel("Kata sandi sekarang").fill("rahasia-panjang");
+  await page.getByRole("button", { name: "Ganti kata sandi" }).click();
+  await expect(page.getByText(/^Kata sandi diganti/)).toBeVisible();
+  await page.locator("summary[aria-label=Akun]").filter({ visible: true }).first().click();
   await page.getByRole("button", { name: "Keluar" }).first().click();
   await page.getByRole("dialog", { name: "Keluar dari akun ini?" }).getByRole("button", { name: "Keluar" }).click();
   await expect(page).toHaveURL(/\/id$/);
@@ -171,7 +179,7 @@ test("password reset request, sign out, sign in, open redirect", async ({ page }
   await page.getByLabel(/Kata sandi/).fill("salah-sekali-ini");
   await page.getByRole("button", { name: "Masuk" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "tidak cocok" })).toBeVisible();
-  await page.getByLabel(/Kata sandi/).fill("rahasia-panjang");
+  await page.getByLabel(/Kata sandi/).fill("sandi-baru-panjang");
   await page.getByRole("button", { name: "Masuk" }).click();
   await expect(page).toHaveURL(/localhost.*\/id\/dashboard/);
 });
@@ -268,14 +276,17 @@ test("ninja: change it, locked gear stays locked, card opens from the leaderboar
   await expect(page.getByRole("radio", { name: "Terbuka di level 6" })).toBeDisabled();
   await page.getByRole("button", { name: "Topeng" }).click();
   await page.getByRole("radio", { name: "Topeng: Pilihan 5" }).click();
-  await page.getByRole("switch", { name: "Tampilkan saya di peringkat" }).click();
-  await page.getByRole("button", { name: "Simpan" }).click();
+  await page.getByRole("button", { name: "Simpan ninja" }).click();
   await expect(page.locator("[data-toast=success]")).toContainText("Perubahan disimpan");
-  const [row] = await sql(`SELECT avatar, "showOnLeaderboard" b FROM "User" WHERE email = $1`, [email]);
+  await page.getByRole("tab", { name: "Akun" }).click();
+  await page.getByRole("switch", { name: "Tampilkan saya di peringkat" }).click();
+  await page.getByRole("button", { name: "Simpan", exact: true }).click();
+  await expect.poll(async () => (await sql(`SELECT "showOnLeaderboard" b FROM "User" WHERE email = $1`, [email]))[0].b).toBe(false);
+  const [row] = await sql(`SELECT avatar FROM "User" WHERE email = $1`, [email]);
   expect(row.avatar).toMatch(/^plum\./);
-  expect(row.b).toBe(false);
+  await page.getByRole("tab", { name: "Ninja" }).click();
   await page.getByRole("button", { name: "Kartu ninja" }).first().click();
-  await expect(page.getByRole("dialog").getByText("Ninja Magang")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("Ninja Magang").first()).toBeVisible();
 });
 
 test("reading timer counts down and offers the next lesson when time is up", async ({ page }) => {

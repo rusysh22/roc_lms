@@ -135,7 +135,7 @@ test("home works before a course is chosen, unknown addresses answer 404", async
   await expect(page.locator("[aria-current=step]")).toHaveCount(1);
   await expect(page.getByRole("region", { name: "Penawaran" })).toContainText("Buka semua jurus");
   await page.getByRole("button", { name: "Sapa ninja" }).click();
-  await expect(page.getByText(/poin lagi ke level/).first()).toBeVisible();
+  await expect(page.getByText(/poin lagi ke level/).filter({ visible: true }).first()).toBeVisible();
   expect((await page.request.get("/.well-known/appspecific/com.chrome.devtools.json")).status()).toBe(404);
 });
 
