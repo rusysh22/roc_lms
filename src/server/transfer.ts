@@ -3,6 +3,7 @@ import { exampleCodes, examples } from "@/content/data-guide";
 import { askKeys, aboutOf, answerName } from "@/content/about";
 import { lessonsOf, type Course, type Exercise, type Locale } from "@/content/types";
 import { hasAccess } from "@/lib/billing";
+import { invoiceNo, isMethod } from "@/lib/invoice";
 import { jakartaDay } from "@/lib/progress";
 import { unfair } from "@/lib/sheet/fair";
 import { BadCell, courseRows, exerciseRow, readCourse, readExercise, type DataKind, type Row, type Sheets } from "@/lib/workbook";
@@ -47,10 +48,10 @@ export async function collect(kind: DataKind, l: Locale, empty: boolean): Promis
       };
     }) } };
   }
-  const orders = await db().order.findMany({ orderBy: { createdAt: "desc" }, include: { user: { select: { name: true, email: true } } } });
+  const orders = await db().order.findMany({ orderBy: { createdAt: "desc" } });
   // Waiting orders first, because only those can be filled in.
   orders.sort((a, b) => Number(b.status === "PENDING") - Number(a.status === "PENDING"));
-  return { exercises, sheets: { Pesanan: orders.map((o) => ({ kode: o.id, keputusan: "", status: o.status, email: o.user.email, nama: o.user.name, jumlah: String(o.amount), jenis_harga: o.period, dibuat: jakartaDay(o.createdAt), diputuskan: o.decidedAt ? jakartaDay(o.decidedAt) : "" })) } };
+  return { exercises, sheets: { Pesanan: orders.map((o) => ({ kode: o.id, keputusan: "", cara_bayar: o.method, invoice: invoiceNo(o), status: o.status, email: o.buyerEmail, nama: o.buyerName, jumlah: String(o.amount), jenis_harga: o.period, dibuat: jakartaDay(o.createdAt), diputuskan: o.decidedAt ? jakartaDay(o.decidedAt) : "" })) } };
 }
 
 /** One line of the report. `lost` counts lessons that the file removes, `check` marks drafts that cannot be published yet. */
@@ -193,11 +194,13 @@ async function importOrders(sheets: Sheets, by: string, dry: boolean) {
     const name = o?.user.name ?? code;
     if (!o) { items.push(bad(r, code, name, "gone")); continue; }
     if (!["", "paid", "rejected"].includes(want)) { items.push(bad(r, code, name, "cell", `keputusan "${want}"`)); continue; }
+    const method = (r.cara_bayar ?? "").trim().toLowerCase() || "transfer";
+    if (!isMethod(method)) { items.push(bad(r, code, name, "cell", `cara_bayar "${method}"`)); continue; }
     if (seen.has(code)) { items.push(bad(r, code, name, "twice")); continue; }
     seen.add(code);
     if (!want || o.status === want.toUpperCase()) { items.push({ code, name, state: "same" }); continue; }
     // settleOrder answers false when someone else decided in the meantime.
-    if (o.status !== "PENDING" || (!dry && !(await settleOrder(code, want === "paid", by)))) { items.push(bad(r, code, name, "settled")); continue; }
+    if (o.status !== "PENDING" || (!dry && !(await settleOrder(code, want === "paid", by, { method })))) { items.push(bad(r, code, name, "settled")); continue; }
     items.push({ code, name, state: "update" });
   }
   return items;

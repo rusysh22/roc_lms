@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createHmac } from "node:crypto";
 import { createServer, type Server } from "node:http";
-import { signUp, sql } from "./helpers";
+import { acceptOrder, signUp, sql } from "./helpers";
 
 /** Stands in for berlanggan.web.id. The app under test is started with BERLANGGAN_URL pointing here. */
 const PORT = 3499;
@@ -129,10 +129,7 @@ test("monthly access through another payment link ends, reminds, and renews", as
     await page.getByRole("button", { name: button }).click();
     await expect(page.getByRole("link", { name: "Bayar sekarang" })).toHaveAttribute("href", "https://toko.example/bayar");
     const code = page.url().split("/").at(-1)!;
-    await owner.goto("/id/admin/orders");
-    await owner.getByRole("listitem").filter({ hasText: code }).getByRole("button", { name: "Konfirmasi" }).click();
-    await owner.getByRole("dialog").getByRole("button", { name: "Konfirmasi" }).click();
-    await expect(owner.locator("[data-toast=success]")).toBeVisible();
+    await acceptOrder(owner, code);
   };
   const left = async () => (await sql(`SELECT extract(epoch FROM "premiumUntil" - now()) / 86400 AS n FROM "User" WHERE email = $1`, [email]))[0].n as number;
   await order("Beli akses penuh");

@@ -16,9 +16,10 @@ import { auth } from "./auth";
 import { getCatalog } from "./catalog";
 import { db } from "./db";
 import { connect, recheck } from "./license";
-import { settleOrder } from "./orders";
-import { newCode, reward, snapshot } from "./progress";
-import { getUser, requireAdmin } from "./user";
+import { mailInvoice } from "./invoice";
+import { openOrder } from "./orders";
+import { reward, snapshot } from "./progress";
+import { getUser } from "./user";
 
 const localeSchema = z.enum(locales);
 const answerSchema = z
@@ -187,19 +188,14 @@ export async function createOrder(locale: string) {
   const { site } = await getCatalog();
   const { provider, period } = billingOf(site);
   if (provider === "berlanggan") redirect(`/${l}/pricing`);
-  const id = await db().$transaction(async (tx) => {
+  const { id, fresh } = await db().$transaction(async (tx) => {
     // Lock the buyer so two clicks cannot create two pending orders.
     await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${user.id} FOR UPDATE`;
     const waiting = await tx.order.findFirst({ where: { userId: user.id, status: "PENDING" } });
-    return (waiting ?? (await tx.order.create({ data: { id: `EH${newCode(8)}`, userId: user.id, amount: site.price, period } }))).id;
+    return waiting ? { id: waiting.id, fresh: false } : { id: (await openOrder(tx, user, { amount: site.price, period, locale: l })).id, fresh: true };
   });
+  if (fresh) mailInvoice(id);
   redirect(`/${l}/orders/${id}`);
-}
-
-export async function decideOrder(id: string, approve: boolean) {
-  const admin = await requireAdmin();
-  await settleOrder(z.string().max(40).parse(id), z.boolean().parse(approve), admin.id);
-  refresh();
 }
 
 /** Five keys in ten minutes, so nobody can guess keys or use up our quota at Berlanggan. */

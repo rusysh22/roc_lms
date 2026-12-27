@@ -3,7 +3,7 @@ import { baseCourses as courses } from "../../src/content/courses";
 import { baseExercises } from "../../src/content/exercises";
 import { caseExercises } from "../../src/content/cases";
 import { lessonKey, lessonsOf } from "../../src/content/types";
-import { cell, checkButton, signUp, sql, typeInto } from "./helpers";
+import { acceptOrder, cell, checkButton, signUp, sql, typeInto } from "./helpers";
 
 test("guest solves an exercise and gets precise feedback", async ({ page }) => {
   await page.goto("/id/practice/sum-toko-kelontong");
@@ -125,13 +125,11 @@ test("order, admin confirmation, full course, certificate", async ({ page, brows
   await admin.goto(`/id/orders/${code}`);
   await expect(admin.getByText("Halaman tidak ditemukan")).toBeVisible();
   await sql(`UPDATE "User" SET role = 'ADMIN' WHERE email = $1`, [adminEmail]);
-  await admin.goto("/id/admin/orders");
-  await admin.locator("li", { hasText: code }).getByRole("button", { name: "Konfirmasi" }).click();
-  await admin.getByRole("dialog").getByRole("button", { name: "Konfirmasi" }).click();
-  await expect(admin.locator("li", { hasText: code }).getByText(/Pembayaran diterima/)).toBeVisible();
+  await acceptOrder(admin, code);
+  await expect(admin.getByRole("article").getByText("Lunas", { exact: true })).toBeVisible();
   await other.close();
   await page.reload();
-  await expect(page.getByText("Pembayaran diterima")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pembayaran diterima" })).toBeVisible();
 
   // Fast forward: everything except the last lesson is already finished.
   const course = courses[2];

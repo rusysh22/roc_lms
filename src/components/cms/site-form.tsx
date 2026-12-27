@@ -1,7 +1,7 @@
 "use client";
 import { Plus } from "lucide-react";
 import { useState, useTransition } from "react";
-import { covers, locales, type Locale, type Promo, type SiteData } from "@/content/types";
+import { covers, locales, type Locale, type Promo, type Seller, type SiteData } from "@/content/types";
 import { seasonOf } from "@/content/seasons";
 import { fill } from "@/i18n/messages";
 import { cn } from "@/lib/cn";
@@ -31,6 +31,10 @@ export function SiteForm({ site: first, hookup, today, runs }: { site: SiteData;
   const money = (key: "price" | "priceBefore", label: string, hint: string) => (
     <label className="block"><span className="mb-1.5 block font-semibold">{label}</span><input inputMode="numeric" className="field text-lg font-bold" value={site[key] || ""} placeholder={c.eg[key === "price" ? "price" : "before"]} onChange={(e) => set({ [key]: Number(e.target.value.replace(/\D/g, "").slice(0, 9)) })} /><span className="mt-1 block text-sm text-muted-foreground">{hint}</span></label>
   );
+  const seller: Seller = site.seller ?? { name: "", address: "", email: "", tax: "" };
+  const sellerField = (key: keyof Seller, label: string, eg: string, max: number, type = "text") => (
+    <label className="block"><span className="mb-1.5 block font-semibold">{label}</span><input type={type} maxLength={max} placeholder={eg} className="field" value={seller[key]} onChange={(e) => set({ seller: { ...seller, [key]: e.target.value } })} /></label>
+  );
   return (
     <form className="space-y-6" onSubmit={(e) => {
       e.preventDefault();
@@ -49,6 +53,10 @@ export function SiteForm({ site: first, hookup, today, runs }: { site: SiteData;
         <label className="block"><span className="mb-1.5 block font-semibold">{s.whatsapp}</span><input inputMode="tel" maxLength={24} placeholder={c.eg.whatsapp} className="field" value={site.whatsapp} onChange={(e) => set({ whatsapp: e.target.value })} /><span className="mt-1 block text-sm text-muted-foreground">{s.whatsappHint}</span></label>
         <label className="block"><span className="mb-1.5 block font-semibold">{s.instructions}</span><textarea rows={5} maxLength={2000} placeholder={c.eg.instructions} className="field py-2.5" value={site.instructions} onChange={(e) => set({ instructions: e.target.value })} /><span className="mt-1 block text-sm text-muted-foreground">{s.instructionsHint}</span></label>
         </PayForm>
+      </section>
+      <section id="seller" className="panel scroll-mt-24 space-y-5 p-5 sm:p-6">
+        <div><h2 className="text-2xl">{s.seller}</h2><p className="mt-1 text-muted-foreground">{s.sellerHint}</p></div>
+        <div className="grid gap-5 sm:grid-cols-2">{sellerField("name", s.sellerName, c.eg.sellerName, 80)}{sellerField("email", s.sellerEmail, c.eg.sellerEmail, 120, "email")}{sellerField("address", s.sellerAddress, c.eg.sellerAddress, 300)}{sellerField("tax", s.sellerTax, c.eg.sellerTax, 40)}</div>
       </section>
       <section id="languages" className="panel scroll-mt-24 space-y-4 p-5 sm:p-6">
         <div><h2 className="text-2xl">{s.languages}</h2><p className="mt-1 text-muted-foreground">{s.languagesHint}</p></div>

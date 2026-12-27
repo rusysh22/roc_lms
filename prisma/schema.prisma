@@ -194,6 +194,20 @@ model Certificate {
   @@unique([userId, courseSlug])
 }
 
+/// What happened to an order, oldest first. Never edited.
+model OrderEvent {
+  id      String   @id @default(cuid())
+  orderId String
+  /// One of `eventKinds` in src/lib/invoice.ts.
+  kind    String
+  detail  String   @default("")
+  /// Who did it. Empty for the site itself.
+  by      String   @default("")
+  at      DateTime @default(now()) @db.Timestamptz(3)
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, at])
+}
 model Order {
   id          String      @id
   userId      String
@@ -204,6 +218,20 @@ model Order {
   createdAt   DateTime    @default(now()) @db.Timestamptz(3)
   decidedAt   DateTime?   @db.Timestamptz(3)
   decidedById String?
+  /// Running number of the invoice. The printed form comes from invoiceNo() in src/lib/invoice.ts.
+  number      Int         @unique @default(autoincrement())
+  /// Name and email as they were at purchase, so an old invoice never changes.
+  buyerName   String      @default("")
+  buyerEmail  String      @default("")
+  /// Language of the emails about this order.
+  locale      String      @default("id")
+  /// How it was paid, one of `methods` in src/lib/invoice.ts. Empty until it is known.
+  method      String      @default("")
+  /// Shown to the buyer when the order is refused.
+  reason      String      @default("")
+  /// Private note of the owner.
+  note        String      @default("")
+  events      OrderEvent[]
   user        User        @relation("buyer", fields: [userId], references: [id], onDelete: Cascade)
   decidedBy   User?       @relation("decider", fields: [decidedById], references: [id], onDelete: SetNull)
 

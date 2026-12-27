@@ -29,22 +29,24 @@ function create() {
       maxPasswordLength: 128,
       requireEmailVerification: mailReady(),
       revokeSessionsOnPasswordReset: true,
-      sendResetPassword: ({ user, url }) =>
-        sendMail({
+      sendResetPassword: async ({ user, url }) => {
+        await sendMail({
           to: user.email,
           subject: "Atur ulang kata sandi / Reset your password",
           text: `Buka tautan ini untuk membuat kata sandi baru.\nOpen this link to choose a new password.\n\n${url}`,
-        }),
+        });
+      },
     },
     emailVerification: {
       sendOnSignUp: mailReady(),
       autoSignInAfterVerification: true,
-      sendVerificationEmail: ({ user, url }) =>
-        sendMail({
+      sendVerificationEmail: async ({ user, url }) => {
+        await sendMail({
           to: user.email,
           subject: "Konfirmasi email / Confirm your email",
           text: `Buka tautan ini untuk mengaktifkan akun.\nOpen this link to activate your account.\n\n${url}`,
-        }),
+        });
+      },
     },
     socialProviders: googleReady()
       ? {

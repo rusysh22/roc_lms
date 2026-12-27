@@ -1,13 +1,14 @@
 import { Check, Clock, ExternalLink, MessageCircle, X } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Invoice } from "@/components/invoice";
 import { Button } from "@/components/ui";
 import type { Locale } from "@/content/types";
 import { fill, messages } from "@/i18n/messages";
-import { billingOf, periodOf } from "@/lib/billing";
-import { rupiah } from "@/lib/pricing";
+import { billingOf } from "@/lib/billing";
 import { getCatalog } from "@/server/catalog";
 import { db } from "@/server/db";
+import { invoiceOf } from "@/server/invoice";
 import { requireUser } from "@/server/user";
 
 export default async function Page({ params }: { params: Promise<{ locale: string; id: string }> }) {
@@ -16,6 +17,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const user = await requireUser(locale, `/orders/${id}`);
   const order = await db().order.findFirst({ where: { id, userId: user.id } });
   if (!order) notFound();
+  const mailed = await db().orderEvent.count({ where: { orderId: id, kind: "mailed" } });
   const t = messages[locale].order;
   const Icon = { PENDING: Clock, PAID: Check, REJECTED: X }[order.status];
   const body = { PENDING: t.pendingBody, PAID: t.paidBody, REJECTED: t.rejectedBody }[order.status];
@@ -27,10 +29,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
     <div className="wrap max-w-2xl pt-10">
       <h1 className="flex items-center gap-3 text-3xl"><Icon aria-hidden="true" className="size-7 text-primary-text" />{t.status[order.status]}</h1>
       <p className="mt-2 text-lg text-muted-foreground">{body}</p>
-      <dl className="panel mt-6 grid gap-5 p-6 sm:grid-cols-2">
-        <div><dt className="text-sm text-muted-foreground">{t.amount}</dt><dd className="text-2xl font-bold">{rupiah(order.amount)} <span className="text-base font-semibold">{messages[locale].pricing.per[periodOf(order.period)]}</span></dd></div>
-        <div><dt className="text-sm text-muted-foreground">{t.code}</dt><dd className="mono text-lg font-semibold">{order.id}</dd></div>
-      </dl>
+      {mailed > 0 && <p className="mt-1 font-medium text-muted-foreground">{fill(messages[locale].invoice.sent, { email: order.buyerEmail })}</p>}
       {order.status === "PENDING" && (
         <section className="mt-8">
           <h2 className="text-xl">{t.steps}</h2>
@@ -42,6 +41,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         </section>
       )}
       {order.status !== "PENDING" && <Button asChild className="mt-6"><Link href={`/${locale}/${order.status === "PAID" ? "dashboard" : "pricing"}`}>{order.status === "PAID" ? t.learn : messages[locale].practice.lockedCta}</Link></Button>}
+      <div className="mt-8"><Invoice id={order.id} view={await invoiceOf(order, locale)} locale={locale} /></div>
     </div>
   );
 }

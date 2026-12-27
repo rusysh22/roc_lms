@@ -3,11 +3,16 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { locales, type Course, type Exercise, type SiteData } from "@/content/types";
+import { periods } from "@/lib/billing";
+import { methods } from "@/lib/invoice";
+import { jakartaDay } from "@/lib/progress";
 import { readFilters, type LearnerFilters } from "@/lib/learner-filters";
 import { getPlans } from "./berlanggan";
 import { siteShape, slugify, unique } from "./content-schema";
 import { db } from "./db";
+import { sendInvoice, mailInvoice } from "./invoice";
 import { changeAccess } from "./learners";
+import { openOrder, settleOrder } from "./orders";
 import { blankCourse, blankExercise, change, fail, json, storeCourse, storeExercise, usedIn, type SaveResult } from "./store";
 import { requireAdmin } from "./user";
 
@@ -142,4 +147,61 @@ export async function setAccessMany(target: { ids: string[] } | { filters: Learn
   const count = await changeAccess("ids" in target ? { ids: z.array(z.string().max(80)).min(1).max(5000).parse(target.ids) } : { filters: readFilters(target.filters) }, z.boolean().parse(on));
   refresh();
   return count;
+}
+
+const orderId = z.string().max(40);
+/** A day that was typed, as noon in Jakarta. Payments cannot come from the future. */
+const payDay = z.iso.date().refine((d) => d <= jakartaDay()).transform((d) => (d === jakartaDay() ? new Date() : new Date(`${d}T12:00:00+07:00`)));
+const decision = z.discriminatedUnion("paid", [
+  z.object({ paid: z.literal(true), method: z.enum(methods), day: payDay, mail: z.boolean() }),
+  z.object({ paid: z.literal(false), reason: z.string().trim().max(300), mail: z.boolean() }),
+]);
+/** False when someone else decided first. */
+export async function decideOrder(id: string, input: z.input<typeof decision>) {
+  const admin = await requireAdmin();
+  const d = decision.parse(input);
+  const done = await settleOrder(orderId.parse(id), d.paid, admin.id, d.paid ? { method: d.method, at: d.day, mail: d.mail } : { reason: d.reason, mail: d.mail });
+  refresh();
+  return done;
+}
+
+const newOrder = z.object({ userId: z.string().min(1).max(80), amount: z.number().int().min(0).max(100_000_000), period: z.enum(periods), note: z.string().trim().max(2000), mail: z.boolean(), payment: z.object({ method: z.enum(methods), day: payDay }).nullable() });
+/** An order the owner writes down, for example after a sale by chat. */
+export async function addOrder(l: string, input: z.input<typeof newOrder>): Promise<SaveResult<string>> {
+  const admin = await requireAdmin();
+  const form = newOrder.safeParse(input);
+  if (!form.success) return fail("order", String(form.error.issues[0]?.path[0] ?? ""));
+  const d = form.data;
+  const made = await db().$transaction(async (tx) => {
+    // Locked like in createOrder, so a learner never has two waiting orders.
+    await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${d.userId} FOR UPDATE`;
+    const user = await tx.user.findUnique({ where: { id: d.userId } });
+    if (!user || user.role === "ADMIN") return fail("buyer");
+    const waiting = await tx.order.findFirst({ where: { userId: user.id, status: "PENDING" } });
+    if (waiting) return fail("waiting", waiting.id);
+    return { ok: true as const, data: (await openOrder(tx, user, { amount: d.amount, period: d.period, locale: locale(l), by: admin.name, note: d.note })).id };
+  });
+  if (!made.ok) return made;
+  // One email with the final state, not two in a row.
+  if (d.payment) await settleOrder(made.data, true, admin.id, { method: d.payment.method, at: d.payment.day, mail: d.mail });
+  else if (d.mail) mailInvoice(made.data);
+  return made;
+}
+
+export async function resendInvoice(id: string) {
+  const admin = await requireAdmin();
+  const sent = await sendInvoice(orderId.parse(id), admin.name);
+  refresh();
+  return sent;
+}
+export async function saveOrderNote(id: string, note: string) {
+  await requireAdmin();
+  await db().order.update({ where: { id: orderId.parse(id) }, data: { note: z.string().trim().max(2000).parse(note) } });
+  refresh();
+}
+export type Found = { id: string; name: string; email: string };
+export async function findLearners(q: string): Promise<Found[]> {
+  await requireAdmin();
+  const like = { contains: z.string().trim().min(1).max(100).parse(q), mode: "insensitive" as const };
+  return db().user.findMany({ where: { role: "LEARNER", OR: [{ name: like }, { email: like }] }, orderBy: { name: "asc" }, take: 6, select: { id: true, name: true, email: true } });
 }

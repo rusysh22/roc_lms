@@ -62,6 +62,7 @@ export const siteShape = z.object({
     slug: z.string().trim().max(300).transform((v) => /\/p\/([^/?#]+)/.exec(v)?.[1] ?? v).pipe(z.string().regex(/^[a-z0-9-]*$/i).max(120)),
     link: z.string().trim().max(300).refine((v) => v === "" || /^https:\/\/[^\s/]+\S*$/.test(v)),
   }).refine((b) => (b.provider !== "berlanggan" || b.slug !== "") && (b.provider !== "link" || b.link !== "")).optional(),
+  seller: z.object({ name: z.string().trim().max(80), address: z.string().trim().max(300), email: z.union([z.literal(""), z.email().max(120)]), tax: z.string().trim().max(40) }).optional(),
   instructions: z.string().trim().max(2000), privacy: text(20_000), terms: text(20_000),
 });
 

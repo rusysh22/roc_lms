@@ -87,6 +87,7 @@ export type Course = {
 /** What the owner manages in the CMS besides content. */
 /** A card on the learner's Home, written by the owner. */
 export type Promo = { title: L; text: L; button: L; href: string; color: Cover };
+export type Seller = { name: string; address: string; email: string; tax: string };
 export type SiteData = {
   /** Languages learners can use. Without it, both. */
   languages?: Locale[];
@@ -97,6 +98,8 @@ export type SiteData = {
   priceBefore: number;
   whatsapp: string;
   instructions: string;
+  /** Printed on invoices. Without it, the name of the site. */
+  seller?: Seller;
   privacy: L;
   terms: L;
 };

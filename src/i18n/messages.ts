@@ -153,7 +153,16 @@ const id = {
     errors: { invalid: "Kode tidak dikenali. Periksa lagi hurufnya.", expired: "Masa berlaku kode ini sudah habis.", suspended: "Lisensi ini sedang ditangguhkan. Cek tagihanmu di Berlanggan.", revoked: "Lisensi ini sudah dicabut.", seat_full: "Kode ini sudah dipakai akun lain.", rate_limited: "Terlalu sering mencoba. Tunggu 10 menit.", offline: "Berlanggan belum menjawab. Coba lagi sebentar lagi." } as Record<string, string>,
   },
   cert: { title: "Sertifikat kelulusan", given: "Diberikan kepada", for: "yang telah menyelesaikan seluruh pelajaran dan latihan pada kursus", date: "Tanggal terbit", code: "Kode verifikasi", valid: "Sertifikat ini asli dan tercatat di ExcelHack Academy.", print: "Cetak atau simpan PDF" },
-  admin: { paid: "Akses penuh", solved: "Latihan selesai", active: "Aktif 7 hari", pending: "Menunggu konfirmasi", history: "Keputusan terakhir", none: "Tidak ada pesanan yang menunggu.", approve: "Konfirmasi", reject: "Tolak", rejectAsk: "Tolak pesanan {code}?", approveAsk: "Konfirmasi pesanan {code}?", approved: "Akses {name} sudah terbuka", rejected: "Pesanan {name} ditolak", newest: "Peserta terbaru", joined: "Bergabung", by: "oleh" },
+  invoice: {
+    title: "Invoice", number: "Nomor invoice", from: "Dari", to: "Ditagihkan kepada", tax: "NPWP", date: "Tanggal", code: "Kode pesanan", status: "Status", about: "Keterangan", amount: "Jumlah", total: "Total", method: "Cara bayar", download: "Unduh invoice", item: "Akses penuh ExcelHack Academy, {period}", periods: { once: "sekali bayar", monthly: "1 bulan", yearly: "1 tahun" },
+    statuses: { PENDING: "Menunggu pembayaran", PAID: "Lunas", REJECTED: "Ditolak" }, paidOn: "Lunas pada {date}", refusedOn: "Ditolak pada {date}", how: "Cara membayar", thanks: "Invoice ini dibuat otomatis dan sah tanpa tanda tangan.", hello: "Halo {name},", sent: "Invoice dikirim ke {email}",
+    methods: { transfer: "Transfer bank", qris: "QRIS", ewallet: "Dompet digital", va: "Virtual account", card: "Kartu", cash: "Tunai", link: "Tautan pembayaran", gift: "Gratis dari pemilik" },
+    mails: {
+      PENDING: { subject: "Invoice pesananmu {no}", body: "Terima kasih sudah memesan. Akses terbuka begitu pembayaranmu dikonfirmasi. Invoice lengkapnya terlampir.", button: "Buka pesanan" },
+      PAID: { subject: "Pembayaran diterima {no}", body: "Pembayaranmu sudah kami terima dan semua kursus sudah terbuka. Bukti lunasnya terlampir.", button: "Lihat pesanan" },
+      REJECTED: { subject: "Pesanan belum bisa diproses {no}", body: "Pesananmu belum bisa kami terima. Kamu bisa memesan lagi atau membalas email ini.", button: "Lihat pesanan" },
+    },
+  },
   notFound: { title: "Halaman tidak ditemukan", body: "Alamatnya mungkin sudah berubah.", home: "Ke halaman depan" },
   error: { title: "Halaman gagal dimuat", body: "Coba muat ulang. Kemajuanmu tetap aman.", retry: "Muat ulang" },
 };
@@ -312,7 +321,16 @@ const en: Messages = {
     errors: { invalid: "This key is not recognised. Check the letters.", expired: "This key has expired.", suspended: "This license is suspended. Check your bill on Berlanggan.", revoked: "This license was revoked.", seat_full: "This key is already used by another account.", rate_limited: "Too many tries. Wait 10 minutes.", offline: "Berlanggan did not answer. Try again in a moment." },
   },
   cert: { title: "Certificate of completion", given: "Awarded to", for: "for completing every lesson and exercise in the course", date: "Date issued", code: "Verification code", valid: "This certificate is genuine and recorded at ExcelHack Academy.", print: "Print or save as PDF" },
-  admin: { paid: "Full access", solved: "Exercises solved", active: "Active in 7 days", pending: "Waiting for confirmation", history: "Recent decisions", none: "No orders are waiting.", approve: "Confirm", reject: "Reject", rejectAsk: "Reject order {code}?", approveAsk: "Confirm order {code}?", approved: "{name} now has full access", rejected: "The order from {name} was rejected", newest: "Newest learners", joined: "Joined", by: "by" },
+  invoice: {
+    title: "Invoice", number: "Invoice number", from: "From", to: "Billed to", tax: "Tax number", date: "Date", code: "Order code", status: "Status", about: "Description", amount: "Amount", total: "Total", method: "Payment method", download: "Download invoice", item: "ExcelHack Academy full access, {period}", periods: { once: "one payment", monthly: "1 month", yearly: "1 year" },
+    statuses: { PENDING: "Waiting for payment", PAID: "Paid", REJECTED: "Rejected" }, paidOn: "Paid on {date}", refusedOn: "Rejected on {date}", how: "How to pay", thanks: "This invoice was made automatically and is valid without a signature.", hello: "Hello {name},", sent: "The invoice was sent to {email}",
+    methods: { transfer: "Bank transfer", qris: "QRIS", ewallet: "E-wallet", va: "Virtual account", card: "Card", cash: "Cash", link: "Payment link", gift: "Free from the owner" },
+    mails: {
+      PENDING: { subject: "Your order invoice {no}", body: "Thank you for your order. Access opens as soon as your payment is confirmed. The full invoice is attached.", button: "Open the order" },
+      PAID: { subject: "Payment received {no}", body: "We received your payment and every course is open now. Your receipt is attached.", button: "See the order" },
+      REJECTED: { subject: "Your order could not be processed {no}", body: "We could not accept your order. You can order again or reply to this email.", button: "See the order" },
+    },
+  },
   notFound: { title: "Page not found", body: "The address may have changed.", home: "Go to the front page" },
   error: { title: "The page did not load", body: "Try again. Your progress is safe.", retry: "Try again" },
 };

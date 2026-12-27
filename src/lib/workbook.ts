@@ -1,6 +1,7 @@
 import { charms, crestOf, tiers } from "@/content/crests";
 import { shortcutGroups } from "@/content/shortcuts";
 import { covers, topicIds, type Block, type Course, type Exercise, type L, type Lesson } from "@/content/types";
+import { methods } from "./invoice";
 import { labKinds } from "./lab";
 import { lines, readCells, readFormats, readMap, readYes, writeMap } from "./sheet-text";
 
@@ -70,7 +71,8 @@ export const books: Record<DataKind, Record<string, Column[]>> = {
   orders: {
     Pesanan: [
       c("kode", "Kode pesanan", "Order code", { width: 16, must: true }), c("keputusan", "paid menerima dan membuka akses, rejected menolak, kosong berarti tetap menunggu", "paid accepts and opens access, rejected refuses, empty keeps waiting", { options: ["paid", "rejected"] }),
-      ...["status", "email", "nama", "jumlah", "jenis_harga", "dibuat", "diputuskan"].map((k) => c(k, "Hanya informasi", "For information only", { info: true, width: 20 })),
+      c("cara_bayar", "Dipakai saat keputusan paid. Kosong berarti transfer", "Used with paid. Empty means transfer", { options: methods }),
+      ...["invoice", "status", "email", "nama", "jumlah", "jenis_harga", "dibuat", "diputuskan"].map((k) => c(k, "Hanya informasi", "For information only", { info: true, width: 20 })),
     ],
   },
 };

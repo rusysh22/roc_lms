@@ -14,6 +14,13 @@ export async function signUp(page: Page, name = "Tari Puspita") {
   await expect(page).toHaveURL(/\/id\/welcome/);
   return email;
 }
+/** The owner opens an order and accepts its payment. */
+export async function acceptOrder(owner: Page, code: string) {
+  await owner.goto(`/id/admin/orders/${code}`);
+  await owner.getByRole("button", { name: "Terima pembayaran" }).click();
+  await owner.getByRole("dialog").getByRole("button", { name: "Terima pembayaran" }).click();
+  await expect(owner.locator("[data-toast=success]")).toBeVisible();
+}
 export async function sql(text: string, values: unknown[] = []) {
   const client = new pg.Client(process.env.DATABASE_URL);
   await client.connect();

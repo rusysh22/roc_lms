@@ -1,5 +1,6 @@
 import { cms } from "@/i18n/cms";
 import { messages } from "@/i18n/messages";
+import { methods } from "@/lib/invoice";
 import { labKeys, labKinds } from "@/lib/lab";
 import { ALL_FUNCTIONS } from "@/lib/sheet/functions";
 import { books, type DataKind, type Sheets } from "@/lib/workbook";
@@ -69,7 +70,7 @@ export function choices(kind: DataKind, l: Locale, exercises: { id: string; titl
     ...exercises.map((e): [string, string, string] => ["soal", e.id, e.title]),
   ];
   if (kind === "learners") return yes;
-  return row("keputusan", ["paid", "rejected"], (k) => (k === "paid" ? t.order.status.PAID : t.order.status.REJECTED));
+  return [...row("keputusan", ["paid", "rejected"], (k) => (k === "paid" ? t.order.status.PAID : t.order.status.REJECTED)), ...row("cara_bayar", methods, names(t.invoice.methods))];
 }
 const labHelp: [string, L][] = [
   ["rows, cols, vals, slicer, label, value, field, sort", s("Nama kolom dari baris pertama data", "A column name from the first line of the data")],
