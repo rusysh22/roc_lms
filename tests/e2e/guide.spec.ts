@@ -86,9 +86,11 @@ test("a locked cell answers in red, the same address twice has two outlines", as
   await cell(page, "C4").click();
   await page.keyboard.type("=B4+B4");
   const lines = cell(page, "B4").locator("[data-ref]");
-  await expect(lines).toHaveCount(2);
-  const [x, y] = await lines.evaluateAll((all) => all.map((el) => getComputedStyle(el).borderTopColor));
-  expect(x).not.toBe(y);
+  // One outline, split into the colour of each address.
+  await expect(lines).toHaveCount(1);
+  await expect(lines).toHaveAttribute("data-ref", "0 1");
+  const bands = await lines.evaluate((el) => new Set(getComputedStyle(el).backgroundImage.match(/(?:color|rgba?)\([^)]*\)/g)).size);
+  expect(bands).toBe(2);
   await expect(cell(page, "B4")).toContainText("2x");
 });
 

@@ -44,6 +44,9 @@ export type SheetProps = {
   className?: string;
 };
 
+/** Equal colour bands from left to right, one per address. */
+const split = (at: number[], strength: (i: number) => number) =>
+  `linear-gradient(90deg, ${at.flatMap((i, n) => [n, n + 1].map((k) => `color-mix(in srgb, var(--ref-${i % 4}) ${strength(i)}%, transparent) ${(k / at.length) * 100}%`)).join(", ")})`;
 const between = (n: number, a: number, b: number) => n >= Math.min(a, b) && n <= Math.max(a, b);
 const box = (a: Pos, b: Pos) => ({
   c1: Math.min(a.c, b.c), c2: Math.max(a.c, b.c), r1: Math.min(a.r, b.r), r2: Math.max(a.r, b.r),
@@ -147,6 +150,15 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
   }, [source]);
 
   /** The address the caret is in, so its outline can stand out. */
+  const outlines = useMemo(() => {
+    const found = new Map<string, { b: Ref; at: number[] }>();
+    refs.forEach((b, i) => {
+      const key = [b.c1, b.r1, b.c2, b.r2].join();
+      const same = found.get(key);
+      if (same) same.at.push(i); else found.set(key, { b, at: [i] });
+    });
+    return [...found.values()];
+  }, [refs]);
   const near = edit ? refs.findIndex((r) => caret >= r.from && caret <= r.to) : -1;
 
   /** The ninja explains a shortcut that worked, right at the cell. */
@@ -743,9 +755,9 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
                   const isActive = c === active.c && r === active.r;
                   const selected = between(c, range.c1, range.c2) && between(r, range.r1, range.r2);
                   const inFill = filling && between(c, filling.c1, filling.c2) && between(r, filling.r1, filling.r2);
-                  // Every address gets its own outline. The same cell twice shows one inside the other.
-                  const hits = refs.map((b, i) => ({ b, i })).filter(({ b }) => between(c, b.c1, b.c2) && between(r, b.r1, b.r2));
-                  const twice = hits.filter(({ b }) => c === b.c2 && r === b.r1).length;
+                  // One outline per range. Written more than once, the outline splits into the colour of each address.
+                  const hits = outlines.filter(({ b }) => between(c, b.c1, b.c2) && between(r, b.r1, b.r2));
+                  const times = hits.find(({ b, at }) => at.length > 1 && r === b.r1 && c === (typeof v === "number" ? b.c1 : b.c2))?.at.length;
                   const mark = marks?.[cell];
                   const typing = isActive && (edit || demoText);
                   const corner = c === range.c2 && r === range.r2 && !edit;
@@ -776,23 +788,24 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
                       >
                         {typing && !edit ? demoText : show(cell)}
                       </span>
-                      {hits.map(({ b, i }, level) => {
-                        const [gap, wide] = [Math.min(level, 3) * 3, i === near ? 3 : 2];
+                      {hits.map(({ b, at }, level) => {
+                        const [gap, wide] = [Math.min(level, 3) * 3, at.includes(near) || at.length > 1 ? 3 : 2];
+                        const parts = at.slice(0, 4);
                         const [top, right, bottom, left] = [r === b.r1, c === b.c2, r === b.r2, c === b.c1];
                         return (
                           <span
-                            key={i} data-ref={i} className={cn("pointer-events-none absolute", i === near && "anim-ref")}
+                            key={at[0]} data-ref={at.join(" ")} className={cn("pointer-events-none absolute", at.length === 1 && at[0] === near && "anim-ref")}
                             style={{
                               // Only the outer edge of the range gets a line, like in Excel.
-                              borderStyle: "solid", borderColor: `var(--ref-${i % 4})`,
+                              borderStyle: "solid", borderColor: `var(--ref-${at[0] % 4})`, borderImage: at.length > 1 ? `${split(parts, () => 100)} 1` : undefined,
                               borderWidth: [top, right, bottom, left].map((on) => `${on ? wide : 0}px`).join(" "),
                               inset: [top, right, bottom, left].map((on) => `${on ? gap : 0}px`).join(" "),
-                              background: `color-mix(in srgb, var(--ref-${i % 4}) ${i === near ? 18 : 10}%, transparent)`,
+                              background: split(parts, (i) => (i === near ? 32 : at.length > 1 ? 20 : 10)),
                             }}
                           />
                         );
                       })}
-                      {twice > 1 && <span className="mono pointer-events-none absolute top-0 right-0 z-4 rounded-bl-sm bg-foreground px-1 text-[0.625rem] leading-3.5 font-bold text-background">{twice}x</span>}
+                      {times && <span className={cn("mono pointer-events-none absolute top-1/2 z-4 -translate-y-1/2 rounded-xs bg-foreground px-1 text-[0.625rem] leading-4 font-bold text-background", typeof v === "number" ? "left-1.5" : "right-1.5")}>{times}x</span>}
                       {many && selected && !edit && <span className={cn("pointer-events-none absolute -inset-px z-4 border-primary", r === range.r1 && "border-t-2", r === range.r2 && "border-b-2", c === range.c1 && "border-l-2", c === range.c2 && "border-r-2")} />}
                       {isActive && refused.on && <span key={refused.n} className="anim-deny pointer-events-none absolute -inset-px z-6 border-3 border-danger bg-danger/20" />}
                       {isActive && (!many || edit) && <span className="pointer-events-none absolute -inset-px z-5 border-2 border-primary" />}
