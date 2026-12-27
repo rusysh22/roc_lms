@@ -1,6 +1,6 @@
 "use client";
 import { ArrowDownToLine, Check, CircleAlert, Keyboard, RotateCcw, Undo2 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { syntax } from "@/content/syntax";
 import { evaluateSheet, formatValue, type Cells, type Formats } from "@/lib/sheet/engine";
 import { ALL_FUNCTIONS, isErr } from "@/lib/sheet/functions";
@@ -39,6 +39,8 @@ export type SheetProps = {
   onChange?: (cells: Cells) => void;
   /** Reports the selected addresses, used by the CMS to format cells. */
   onSelect?: (cells: string[]) => void;
+  /** Filled with a function that selects a cell, for buttons outside the sheet. */
+  jump?: React.RefObject<((cell: string) => void) | null>;
   /** Types a formula by itself once, until the visitor touches the sheet. */
   demo?: { cell: string; formula: string };
   className?: string;
@@ -84,7 +86,7 @@ function callAt(text: string, caret: number) {
   return stack.findLast((s) => syntax[s.name]);
 }
 
-export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], marks, select, minCols = 6, minRows = 8, onChange, onSelect, demo, className }: SheetProps) {
+export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], marks, select, minCols = 6, minRows = 8, onChange, onSelect, jump, demo, className }: SheetProps) {
   const { locale, t } = useLocale();
   const [cells, setCells] = useState(start);
   const [past, setPast] = useState<Cells[]>([]);
@@ -127,10 +129,11 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
     const get = evaluateSheet(start);
     return Array.from({ length: cols }, (_, c) => {
       let chars = 6;
-      for (let r = 0; r < rows; r++) chars = Math.max(chars, formatValue(get(addr(c, r)), formats[addr(c, r)], locale).length + 1);
+      // Columns also grow for results typed by the learner, so no number is cut off.
+      for (let r = 0; r < rows; r++) for (const read of [get, value]) chars = Math.max(chars, formatValue(read(addr(c, r)), formats[addr(c, r)], locale).length + 1);
       return Math.min(230, chars * 8.4 + 16);
     });
-  }, [start, cols, rows, formats, locale]);
+  }, [start, value, cols, rows, formats, locale]);
 
   /** Coloured outlines for the cells a formula reads. */
   const source = edit ? edit.text : (cells[id] ?? "");
@@ -239,6 +242,13 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
     if (el.offsetTop - headH < host.scrollTop) host.scrollTop = el.offsetTop - headH;
     else if (el.offsetTop + el.offsetHeight > host.scrollTop + host.clientHeight) host.scrollTop = el.offsetTop + el.offsetHeight - host.clientHeight;
   }
+
+  useImperativeHandle(jump, () => (cell: string) => {
+    const p = parseAddr(cell);
+    if (!p) return;
+    goto(p);
+    grid.current?.focus({ preventScroll: true });
+  });
 
   function begin(text: string, at: Edit["at"], typed = false) {
     setTouched(true);

@@ -80,6 +80,7 @@ const id = {
   courses: { badge: "Lencana kursus ini", badgeCase: "Lencana kasus ini", badgeWon: "Sudah kamu miliki", badgeGoal: "Tuntaskan semua untuk memilikinya", title: "Kursus", outcomes: "Setelah selesai kamu bisa", start: "Mulai", resume: "Lanjutkan", review: "Buka lagi", freeModule: "Gratis", casesTitle: "Studi kasus", left: "pelajaran lagi sampai sertifikat", certificate: "Lihat sertifikat" },
   lesson: { types: { read: "Bacaan", quiz: "Kuis", practice: "Latihan" }, finish: "Selesai dan lanjut", next: "Pelajaran berikutnya", nextStage: "Tahap berikutnya", back: "Kembali ke kursus", backCase: "Kembali ke kasus", outline: "Isi kursus", checkQuiz: "Periksa jawaban", retry: "Masih ada yang keliru. Perbaiki lalu periksa lagi.", pickAll: "Jawab semua pertanyaan dulu.", video: "Putar video" },
   practice: {
+    prize: "Hadiah", filled: "{n} dari {total} sel terisi", cells: "Sel jawaban", used: "Terpakai", states: { wait: "menunggu jawaban", full: "sudah terisi", ok: "benar", bad: "belum tepat" },
     title: "Latihan", 
     search: "Cari fungsi atau judul soal", topic: "Topik", allTopics: "Semua topik", level: "Tingkat", found: "{n} soal", everything: "Semua", open: "Belum selesai", none: "Tidak ada soal yang cocok. Coba kata lain.", reset: "Hapus pencarian",
     solvedOf: "selesai", task: "Yang harus dikerjakan", mustUse: "Fungsi wajib", check: "Periksa jawaban", checking: "Memeriksa", tabTask: "Soal", tabSheet: "Lembar", openSheet: "Buka lembar kerja",
@@ -226,6 +227,7 @@ const en: Messages = {
   courses: { badge: "The badge of this course", badgeCase: "The badge of this case", badgeWon: "You own this badge", badgeGoal: "Finish everything to own it", title: "Courses", outcomes: "By the end you can", start: "Start", resume: "Continue", review: "Open again", freeModule: "Free", casesTitle: "Case studies", left: "lessons left until your certificate", certificate: "View certificate" },
   lesson: { types: { read: "Reading", quiz: "Quiz", practice: "Practice" }, finish: "Finish and continue", next: "Next lesson", nextStage: "Next stage", back: "Back to course", backCase: "Back to the case", outline: "Course outline", checkQuiz: "Check answers", retry: "Something is still off. Fix it and check again.", pickAll: "Answer every question first.", video: "Play video" },
   practice: {
+    prize: "Reward", filled: "{n} of {total} cells filled", cells: "Answer cells", used: "In use", states: { wait: "waiting for an answer", full: "filled in", ok: "correct", bad: "not right yet" },
     title: "Practice", 
     search: "Search a function or exercise title", topic: "Topic", allTopics: "All topics", level: "Level", found: "{n} exercises", everything: "All", open: "Not solved yet", none: "No exercise matches. Try another word.", reset: "Clear search",
     solvedOf: "solved", task: "What to do", mustUse: "Required functions", check: "Check answer", checking: "Checking", tabTask: "Task", tabSheet: "Sheet", openSheet: "Open the worksheet",

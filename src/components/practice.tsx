@@ -1,25 +1,27 @@
 "use client";
-import { ArrowRight, Check, CircleAlert, Eye, Lightbulb } from "lucide-react";
+import { ArrowRight, Check, CircleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import type { Exercise, L } from "@/content/types";
 import { fill } from "@/i18n/messages";
 import { cn } from "@/lib/cn";
 import { useDraft } from "@/lib/draft";
+import { practicePoints } from "@/lib/progress";
 import { formatValue, type Cells } from "@/lib/sheet/engine";
 import { checkAnswer, openHint, openSolution } from "@/server/actions";
 import { useLocale } from "./locale";
 import { toast, useNudge } from "./feedback";
+import { Mission } from "./mission";
 import { Party } from "./party";
 import { RewardLines } from "./reward";
 import { Sheet } from "./sheet";
 import { Tour } from "./tour";
-import { Badge, Button, Rich } from "./ui";
+import { Button, Rich } from "./ui";
 
 /** Exercise without its solution, safe to send to the browser. */
-export type PublicExercise = Omit<Exercise, "solution" | "hints" | "vary"> & { targets: string[]; hintCount: number };
-export type Saved = { answer: Cells; attempts: number; hints: L[]; solved: boolean };
+export type PublicExercise = Omit<Exercise, "solution" | "hints" | "vary"> & { targets: string[]; hintCount: number; needs: { name: string; what: L; syntax: string }[] };
+export type Saved = { answer: Cells; attempts: number; hints: L[]; solved: boolean; seen: boolean };
 type Result = Extract<Awaited<ReturnType<typeof checkAnswer>>, { status: "graded" }>;
 
 export function Practice({ exercise: ex, saved, signedIn, points, next, top }: {
@@ -37,8 +39,10 @@ export function Practice({ exercise: ex, saved, signedIn, points, next, top }: {
   const [party, setParty] = useState(false);
   const [attempts, setAttempts] = useState(saved?.attempts ?? 0);
   const [solved, setSolved] = useState(saved?.solved ?? false);
+  const [seen, setSeen] = useState(saved?.seen ?? false);
   const [hints, setHints] = useState<L[]>(saved?.hints ?? []);
   const [tab, setTab] = useState<"task" | "sheet">("task");
+  const jump = useRef<((cell: string) => void) | null>(null);
   const [pending, startCheck] = useTransition();
 
   // Changing the language reloads the page. Typed answers, opened hints, and the tab come back.
@@ -76,6 +80,7 @@ export function Practice({ exercise: ex, saved, signedIn, points, next, top }: {
   const solution = async () => {
     const s = await openSolution(ex.id);
     if (!s) return;
+    if (!solved) setSeen(true);
     const all = { ...ex.cells, ...s };
     setInitial(all);
     setCells(all);
@@ -91,7 +96,6 @@ export function Practice({ exercise: ex, saved, signedIn, points, next, top }: {
   };
   const go = signedIn ? next : { href: `/${locale}/sign-up?next=${encodeURIComponent(next.href)}`, label: p.signUp };
   const nextButton = useNudge<HTMLAnchorElement>(solved && Boolean(result?.result.ok) && !party);
-  const canSolve = signedIn && (solved || attempts >= 3);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
@@ -103,35 +107,16 @@ export function Practice({ exercise: ex, saved, signedIn, points, next, top }: {
         ))}
       </div>
 
-      <section className={cn("min-h-0 overflow-y-auto bg-surface p-5 lg:block lg:w-100 lg:shrink-0 lg:border-r lg:p-6", tab !== "task" && "max-lg:hidden")}>
+      <section className={cn("min-h-0 overflow-y-auto bg-surface p-4 lg:block lg:w-104 lg:shrink-0 lg:border-r lg:p-5", tab !== "task" && "max-lg:hidden")}>
         {top}
-        <h1 className="text-2xl leading-tight">{ex.title[locale]}</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">{t.levels[ex.level]}, <span className="font-semibold text-points">{points} {t.points}</span>{solved && <Badge tone="ok" icon={Check} className="ml-3">{t.done}</Badge>}</p>
-        <Rich className="mt-5" text={ex.story[locale]} />
-        <div data-tour="task" className="mt-6"><h2 className="text-[1.0625rem]">{p.task}</h2>
-        <Rich className="mt-1.5 leading-7" text={ex.task[locale]} /></div>
-        {ex.requires.length > 0 && <Rich className="mt-4 text-sm text-muted-foreground" text={`${p.mustUse}: ${ex.requires.map((r) => `\`${r}\``).join(", ")}`} />}
-        <Button className="mt-6 w-full lg:hidden" onClick={() => setTab("sheet")}>{p.openSheet}<ArrowRight aria-hidden="true" /></Button>
-
-        <div className="mt-6 space-y-3 border-t pt-5">
-          {hints.map((h, i) => <div key={i} className="anim-rise flex gap-3 rounded-md bg-points-soft p-3"><Lightbulb aria-hidden="true" className="mt-0.5 size-4.5 shrink-0 text-points" /><Rich text={h[locale]} /></div>)}
-          {hints.length < ex.hintCount && (
-            <button type="button" data-tour="hint" onClick={hint} className="flex min-h-11 w-full items-center gap-2.5 text-left font-semibold hover:text-primary-text">
-              <Lightbulb aria-hidden="true" className="size-4.5" />{p.hint}{signedIn && !solved && <span className="font-normal text-muted-foreground">({p.hintCost})</span>}
-            </button>
-          )}
-          {signedIn && (
-            <button type="button" onClick={solution} disabled={!canSolve} className="flex min-h-11 w-full items-center gap-2.5 text-left font-semibold hover:text-primary-text disabled:cursor-default disabled:text-muted-foreground">
-              <Eye aria-hidden="true" className="size-4.5 shrink-0" />
-              <span>{canSolve ? p.solution : p.solutionLocked}{canSolve && !solved && <span className="block text-sm font-normal text-muted-foreground">{p.solutionWarn}</span>}</span>
-            </button>
-          )}
-        </div>
+        <Mission exercise={ex} cells={cells} marks={marks ?? undefined} points={practicePoints(points, signedIn ? hints.length : 0, seen)} solved={solved} hints={hints} attempts={attempts} signedIn={signedIn}
+          onHint={hint} onSolution={solution} onCell={(c) => { setTab("sheet"); requestAnimationFrame(() => jump.current?.(c)); }} />
+        <Button className="mt-5 w-full lg:hidden" onClick={() => setTab("sheet")}>{p.openSheet}<ArrowRight aria-hidden="true" /></Button>
       </section>
 
       <section className={cn("flex min-h-0 min-w-0 flex-1 flex-col gap-3 p-3 lg:flex lg:p-4", tab !== "sheet" && "max-lg:hidden")}>
         <Sheet
-          key={sheetKey} className="max-lg:h-[58dvh] lg:flex-1" cells={initial} locked={ex.cells} formats={ex.formats} targets={ex.targets}
+          key={sheetKey} jump={jump} className="max-lg:h-[58dvh] lg:flex-1" cells={initial} locked={ex.cells} formats={ex.formats} targets={ex.targets}
           marks={marks ?? undefined} minCols={9} minRows={16}
           onChange={(c) => { setCells(c); setResult(null); }}
         />

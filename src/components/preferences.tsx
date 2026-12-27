@@ -29,7 +29,7 @@ export function Languages({ className, stacked }: { className?: string; stacked?
     } catch { /* Private windows may refuse storage. */ }
   }, []);
   return (
-    <div role="group" data-tour="language" aria-label={t.languages} className={cn(frame, stacked && "flex-col", className)}>
+    <div role="group" data-tour="language" aria-label={t.languages} className={cn(frame, "shrink-0", stacked && "flex-col", className)}>
       {locales.map((l) => {
         const href = `/${l}${bare(path)}`;
         // A full load switches <html lang> and keeps the query string. Unfinished answers survive through useDraft.
