@@ -9,7 +9,7 @@ Semua kuncian diperiksa di server melalui `src/server/access.ts`. Ikon gembok di
 | Kuncian | Terbuka ketika | Yang dilihat peserta |
 | --- | --- | --- |
 | Akun | Peserta sudah masuk | Diarahkan ke halaman masuk, lalu kembali ke tujuan semula |
-| Akses penuh | Pesanan dikonfirmasi admin | Gembok dan tombol ke halaman harga |
+| Akses penuh | Pesanan dikonfirmasi admin, atau lisensi Berlanggan aktif. Tertutup lagi saat masanya habis | Gembok dan tombol ke halaman harga |
 | Urutan pelajaran | Pelajaran sebelumnya selesai | Gembok, tautan ke pelajaran yang harus selesai dulu |
 | Petunjuk | Dibuka satu per satu, minus 2 poin | Biaya disebut sebelum dibuka |
 | Solusi | Latihan berhasil, atau sudah 3 percobaan gagal | Sisa percobaan sebelum terbuka |
@@ -56,6 +56,13 @@ Semua kuncian diperiksa di server melalui `src/server/access.ts`. Ikon gembok di
 | D23 | Promo hanya berisi tulisan pemilik dan harga asli. Tidak ada hitung mundur palsu | Menjaga kepercayaan |
 | D24 | Tautan promo hanya halaman situs atau `https://` | Mencegah skrip di tautan |
 | D25 | Ctrl+R mengisi ke kanan hanya saat lebih dari satu kolom dipilih | Muat ulang browser tetap berfungsi |
+| D26 | Akses dibaca lewat `hasAccess()`. `premiumUntil` kosong berarti selamanya | Sekali bayar dan langganan memakai aturan yang sama |
+| D27 | Webhook Berlanggan hanya petunjuk. Status selalu ditanyakan lagi ke `/v1/validate` | Kiriman berulang, terlambat, atau tertukar urutannya tidak merusak akses |
+| D28 | Gangguan jaringan tidak pernah menutup akses | Sesuai aturan Berlanggan. Akses berakhir di tanggal lisensi ditambah masa tenggang |
+| D29 | Lisensi tidak bisa menutup akses yang diberikan pemilik | Pembeli lama aman saat model bisnis berubah |
+| D30 | Rahasia pembayaran hanya di variabel server. Kode lisensi dan token tidak dikirim ke browser | CMS dan halaman peserta tidak bisa membocorkannya |
+| D31 | Lisensi terbuka otomatis hanya untuk email yang terverifikasi | Orang lain tidak bisa mengambil pembelian dengan mendaftar memakai email pembeli |
+| D32 | Suasana sidebar mengikuti kalender Asia/Jakarta sejak awal, dan momen buatan pemilik didahulukan | Langsung hidup tanpa diatur. Awal Ramadan bisa berbeda sehari dari sidang isbat, dan pemilik bisa menggantinya dengan momen sendiri |
 
 ## 3. Batas mesin rumus
 

@@ -26,6 +26,9 @@ Diperbarui 27 Desember 2026.
 | Ganti bahasa di latihan dan pelajaran tanpa kehilangan jawaban | Selesai | `guide.spec.ts` |
 | Animasi perpindahan, geser untuk menyusun, contoh isian | Selesai | `guide.spec.ts`, tangkapan layar |
 | Tutorial bubble chat, Beranda ninja, jalur belajar, promo | Selesai | `guide.spec.ts`, `cms.spec.ts` |
+| Suasana sidebar musiman yang diatur pemilik | Selesai | `season.test.ts`, `billing.spec.ts`, tangkapan layar 8 suasana |
+| Harga sekali bayar, bulanan, tahunan, dan tautan pembayaran lain | Selesai | `billing.test.ts`, `billing.spec.ts` |
+| Integrasi Berlanggan: paket, kode lisensi, webhook | Kode siap | Diuji dengan server tiruan. Menunggu produk dan rahasia webhook dari pemilik |
 | CMS pemilik: kursus, studi kasus, soal, pesanan, peserta, pengaturan | Selesai | `tests/e2e/cms.spec.ts` |
 
 ## Sebelum dibuka untuk umum
@@ -34,6 +37,7 @@ Diperbarui 27 Desember 2026.
 - [ ] Nomor WhatsApp dan cara pembayaran di CMS, menu Pengaturan
 - [ ] `AUTH_PROXY_IP_HEADER` sesuai proxy server
 - [ ] Teks privasi dan ketentuan ditinjau pemilik. Drafnya sudah tayang
+- [ ] Bila berlangganan: produk Berlanggan, rahasia webhook, dan teks Ketentuan yang masih menyebut sekali bayar
 - [ ] Materi contoh ditinjau pemilik
 - [ ] Logo SVG asli dan foto pengajar resolusi penuh
 - [ ] Pemindahan pembeli lama
@@ -41,7 +45,7 @@ Diperbarui 27 Desember 2026.
 ## Rilis 2
 
 - [ ] Pemindahan 47 video ke blok video, bisa lewat CMS
-- [ ] Payment gateway
+- [ ] Payment gateway lain, lewat `settleOrder()`
 - [ ] Pengingat email untuk hari beruntun
 
 ## Rilis 3

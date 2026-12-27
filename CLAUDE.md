@@ -19,3 +19,6 @@ Read `docs/PROGRESS.md` first, then the document for the area you touch.
 - Unfinished learner input goes through `useDraft`, because changing the language reloads the page.
 - Tour targets are `data-tour` attributes, texts are `tour.steps`, in the same order. E2E keeps tours closed through `storageState`.
 - The footer belongs to the public `(web)` pages only.
+- Full access is read only through `hasAccess()` (`src/lib/billing.ts`), never from `premiumAt` alone. Orders are settled through `settleOrder()` (`src/server/orders.ts`), licenses through `src/server/license.ts`.
+- Payment secrets live in server environment variables, never in the CMS or the browser. No answer from Berlanggan never closes access.
+- Sidebar seasons: catalogue in `src/content/seasons.ts`, colours under `[data-season]` in `globals.css`, art in `src/components/season.tsx`. The CMS never wears them.

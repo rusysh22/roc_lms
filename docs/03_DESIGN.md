@@ -52,6 +52,11 @@ Hijau dipakai untuk tindakan dan keberhasilan. Oranye hanya untuk poin dan hal y
 
 CMS memakai tema sendiri: biru malam dan emas, dengan nama "excelhack studio". Pemilik langsung tahu sedang berada di sisi mana. Status aktif tetap hijau (`--on`) di kedua sisi.
 
+### Suasana sidebar
+
+Delapan suasana musiman: Idulfitri, Ramadan, Imlek, Natal, tahun baru, Kemerdekaan, liburan sekolah, dan musim semi. Warnanya ada di `[data-season]` pada `globals.css` dan hanya berlaku di sidebar dan bar atas ponsel. Isi halaman tetap hijau Excel, studio pemilik tetap biru malam dan emas.
+Setiap suasana punya hiasan gantung, butiran halus di belakang menu, dan topi untuk ninja peserta. `season.test.ts` memeriksa kontras setiap warna.
+
 ## 5. Komponen standar
 
 | Kebutuhan | Komponen | Aturan |

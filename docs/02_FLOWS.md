@@ -91,6 +91,31 @@ stateDiagram-v2
 
 Satu peserta hanya punya satu pesanan yang menunggu. Membuka halaman harga lagi akan membawa ke pesanan yang sama.
 
+### Tiga cara menerima pembayaran
+
+Pemilik memilih di CMS, menu Pengaturan, bagian Harga dan pembayaran.
+
+| Pilihan | Peserta | Akses dibuka oleh |
+| --- | --- | --- |
+| Transfer manual | Membuat pesanan, transfer, kirim bukti | Pemilik di menu Pesanan |
+| Tautan lain | Membuat pesanan, membayar di halaman layanan lain | Pemilik di menu Pesanan |
+| Berlanggan | Memilih paket di halaman harga, membayar di berlanggan.web.id, memasukkan kode lisensi di Pengaturan | Berlanggan, otomatis |
+
+Dua pilihan pertama bisa sekali bayar, bulanan, atau tahunan. Membayar lebih awal menambah sisa waktu. Beranda mengingatkan mulai 7 hari sebelum akses berakhir.
+
+### Menyambungkan Berlanggan
+
+1. Buat produk di Berlanggan dengan deliverable `license_key`, batas seat 1, dan paketnya.
+2. Tempel alamat produk di CMS, tekan Cek produk, lalu Simpan.
+3. Tempel alamat webhook dari CMS ke Berlanggan, menu Produk, Developer webhook. Alamat harus HTTPS yang bisa dibuka dari internet, jadi tidak bisa dari localhost.
+4. Isi `BERLANGGAN_WEBHOOK_SECRET` di server. `BERLANGGAN_PRODUCT_SECRET` dan `BERLANGGAN_PUBLIC_KEY` hanya bila produk memakainya.
+
+Tanpa webhook pun akses tetap berjalan: lisensi diperiksa ulang sekali sehari saat peserta membuka situs. Webhook membuat perubahan langsung terasa, dan membuka akses tanpa kode bila email pembeli sama dengan email akun yang sudah terverifikasi.
+
+### Menambah payment gateway lain
+
+Buat route di `src/app/api/webhooks`, periksa tanda tangan dan jumlah bayarnya, lalu panggil `settleOrder(id, true, null)` dari `src/server/orders.ts`. Lama akses mengikuti pesanan.
+
 ## 6. Google SSO
 
 ```mermaid
@@ -125,4 +150,4 @@ flowchart LR
 | `/admin` | Ringkasan CMS | Admin |
 | `/admin/orders`, `/admin/learners` | Pesanan dan peserta | Admin |
 | `/admin/courses`, `/admin/cases`, `/admin/exercises` | Daftar dan editor isi | Admin |
-| `/admin/settings` | Harga, pembayaran, halaman hukum | Admin |
+| `/admin/settings` | Harga, cara pembayaran, suasana sidebar, promo, halaman hukum | Admin |
