@@ -242,7 +242,7 @@ export function Sidebar({ area, user, caseSlugs, narrow, focus, stats, festive }
       {festive && !rail && <Greeting {...festive} ninja={user?.look ?? mascot} className="hidden shrink-0 [@media(min-height:52rem)]:flex" />}
       <div className={cn("shrink-0 space-y-2 border-t border-navbar-hover p-3", rail && "flex flex-col items-center px-0")}>
         {!rail && stats}
-        {rail ? <div data-ledge="" className="grid gap-2"><Languages stacked /><Themes stacked /></div> : <div data-ledge=""><Preferences /></div>}
+        {rail ? <div className="grid gap-3"><Languages stacked /><Themes stacked /></div> : <Preferences />}
         {user ? <Account user={user} rail={rail} panel={rail ? "bottom-0 left-full ml-2" : "bottom-full left-0 mb-2"} /> : !rail && (
           <div className="grid gap-2">
             <Link href={`/${locale}/sign-up`} className="flex min-h-11 items-center justify-center rounded-md bg-white font-bold text-[#082a18] hover:bg-[#d3efdd]">{t.user.start}</Link>

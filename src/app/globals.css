@@ -388,7 +388,7 @@
 .rank:is([data-rank="2"], [data-rank="3"], [data-rank="4"], [data-rank="5"])::after { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 -40%; width: 30%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.32), transparent); transform: skewX(-20deg); animation: rank-shine 4.8s ease-in-out infinite; }
 @keyframes rank-shine { 0%, 55% { left: -40%; } 100% { left: 130%; } }
 .rank:is([data-rank="3"], [data-rank="4"], [data-rank="5"]) { box-shadow: 0 6px 20px -10px var(--r2), inset 0 1px 0 rgb(255 255 255 / 0.25); }
-.rank[data-rank="5"]::before { content: ""; position: absolute; z-index: -1; inset: -60%; background: conic-gradient(from 0deg, transparent, rgb(255 95 168 / 0.45), transparent 30%, rgb(110 120 255 / 0.5), transparent 62%, rgb(255 200 61 / 0.4), transparent); animation: rank-turn 9s linear infinite; }
+.rank[data-rank="5"]::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 130%; aspect-ratio: 1; margin: -65% 0 0 -65%; background: conic-gradient(from 0deg, transparent, rgb(255 95 168 / 0.45), transparent 30%, rgb(110 120 255 / 0.5), transparent 62%, rgb(255 200 61 / 0.4), transparent); animation: rank-turn 9s linear infinite; }
 .rank-panel:popover-open { animation: pop 180ms ease-out; }
 
 /* Home: a night scene for the ninja. */

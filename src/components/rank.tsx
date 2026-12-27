@@ -1,6 +1,6 @@
 "use client";
 import { Check, ChevronRight, Lock } from "lucide-react";
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { rankAt, rankLevels, type NinjaLook } from "@/content/ninja";
 import { fill } from "@/i18n/messages";
 import { cn } from "@/lib/cn";
@@ -13,20 +13,22 @@ const star = (points: number, outer: number, inner: number) => Array.from({ leng
 const leaf = (i: number, side: 1 | -1) => <ellipse key={`${i}${side}`} cx="50" cy="6" rx="4" ry="8.5" transform={`rotate(${side * (100 + i * 21)} 50 50) rotate(${side * 32} 50 6)`} />;
 /** A throwing star that gains blades, rings, leaves, a crown, and a jewel with every rank. Colours sit under [data-rank]. */
 export function RankMark({ rank, className }: { rank: number; className?: string }) {
+  // A gradient inside a hidden copy paints nothing, so every mark brings its own.
+  const id = useId();
   const blades = [4, 4, 5, 6, 8, 12][rank];
   const size = [40, 40, 36, 32, 32, 32][rank];
   return (
     <svg data-rank={rank} viewBox="0 0 100 100" aria-hidden="true" className={cn("shrink-0 overflow-visible", className)}>
-      <defs><linearGradient id={`rank-${rank}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" className="rank-hi" /><stop offset=".5" className="rank-mid" /><stop offset="1" className="rank-lo" /></linearGradient></defs>
+      <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" className="rank-hi" /><stop offset=".5" className="rank-mid" /><stop offset="1" className="rank-lo" /></linearGradient></defs>
       {rank > 2 && <g className="rank-leaf">{[0, 1, 2, 3].flatMap((i) => [leaf(i, 1), leaf(i, -1)])}</g>}
-      {rank > 1 && <circle cx="50" cy="50" r={rank > 2 ? 39 : 43} fill="none" stroke={`url(#rank-${rank})`} strokeWidth={rank > 3 ? 5 : 4} strokeDasharray={rank === 2 ? "10 5" : undefined} />}
+      {rank > 1 && <circle cx="50" cy="50" r={rank > 2 ? 39 : 43} fill="none" stroke={`url(#${id})`} strokeWidth={rank > 3 ? 5 : 4} strokeDasharray={rank === 2 ? "10 5" : undefined} />}
       <g className={rank > 3 ? "rank-turn" : undefined}>
-        <path d={star(blades, size, size * (rank > 3 ? 0.62 : 0.4))} fill={`url(#rank-${rank})`} className="rank-edge" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d={star(blades, size, size * (rank > 3 ? 0.62 : 0.4))} fill={`url(#${id})`} className="rank-edge" strokeWidth="2.5" strokeLinejoin="round" />
         {rank > 0 && <path d={star(blades, size * 0.62, size * 0.3)} className="rank-dark" opacity=".28" />}
       </g>
       <circle cx="50" cy="50" r={rank > 3 ? 11 : 7} className="rank-gem rank-edge" strokeWidth="2.5" />
       {rank > 3 && <path d="M45 46l4-3" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />}
-      {rank > 4 && <path d="M31 13L27-6l13 9L50-9 60 3l13-9-4 19z" fill={`url(#rank-${rank})`} className="rank-edge" strokeWidth="2.5" strokeLinejoin="round" />}
+      {rank > 4 && <path d="M31 13L27-6l13 9L50-9 60 3l13-9-4 19z" fill={`url(#${id})`} className="rank-edge" strokeWidth="2.5" strokeLinejoin="round" />}
     </svg>
   );
 }

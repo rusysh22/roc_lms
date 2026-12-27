@@ -31,7 +31,7 @@ export function Languages({ className, stacked }: { className?: string; stacked?
   }, []);
   if (languages.length < 2) return null;
   return (
-    <div role="group" data-tour="language" data-stacked={stacked || undefined} aria-label={t.languages} className={cn(frame, lay(stacked), className)}>
+    <div role="group" data-ledge="" data-tour="language" data-stacked={stacked || undefined} aria-label={t.languages} className={cn(frame, lay(stacked), className)}>
       {languages.map((l) => {
         const href = `/${l}${bare(path)}`;
         const face = <span className="flex items-center gap-1.5"><Flag locale={l} /><span className="in-data-tight:max-[27rem]:sr-only">{l.toUpperCase()}</span></span>;
@@ -53,7 +53,7 @@ export function Languages({ className, stacked }: { className?: string; stacked?
 export function Themes({ className, stacked }: { className?: string; stacked?: boolean }) {
   const { t } = useLocale();
   return (
-    <div role="group" data-stacked={stacked || undefined} aria-label={t.theme} className={cn(frame, lay(stacked), "[&_svg]:size-4.5", className)}>
+    <div role="group" data-ledge="" data-stacked={stacked || undefined} aria-label={t.theme} className={cn(frame, lay(stacked), "[&_svg]:size-4.5", className)}>
       <button type="button" onClick={() => setTheme("light")} aria-label={t.ui.light} title={t.ui.light} className={cn(part, on, "in-data-[theme=dark]:bg-transparent in-data-[theme=dark]:opacity-75 hover:opacity-100")}><Sun aria-hidden="true" /></button>
       <button type="button" onClick={() => setTheme("dark")} aria-label={t.ui.dark} title={t.ui.dark} className={cn(part, "opacity-75 hover:opacity-100 in-data-[theme=dark]:bg-current/15 in-data-[theme=dark]:opacity-100")}><Moon aria-hidden="true" /></button>
     </div>
