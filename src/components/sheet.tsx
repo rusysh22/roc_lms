@@ -342,6 +342,10 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
     else do p = ok(next(p)) ? next(p) : p; while (!has(p) && ok(next(p)));
     return p;
   }
+  /** The same jump while a range grows: it follows the line of the first cell and keeps the width, like in Excel. */
+  function stretch(anchor: Pos, head: Pos, by: Pos): Pos {
+    return by.r ? { c: head.c, r: edge({ c: anchor.c, r: head.r }, by).r } : { c: edge({ c: head.c, r: anchor.r }, by).c, r: head.r };
+  }
   function fillRight() {
     const s = box(active, end);
     const changes: Cells = {};
@@ -401,19 +405,21 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
   /** Arrow keys while a formula is open. Returns false when the caret should move instead. */
   function onEditArrow(e: React.KeyboardEvent<HTMLInputElement>) {
     const move = step[e.key];
-    if (!move || !edit || e.ctrlKey || e.metaKey || e.altKey) return false;
-    if (suggestions.length && move.r) {
+    const ctrl = e.ctrlKey || e.metaKey;
+    if (!move || !edit || e.altKey) return false;
+    if (suggestions.length && move.r && !ctrl) {
       setHint((n) => (Math.min(n, suggestions.length - 1) + move.r + suggestions.length) % suggestions.length);
       return true;
     }
     if (caret === edit.text.length && canPick()) {
-      const from = edit.pick && edit.pick.to === caret ? edit.pick.head : active;
-      const to = inside({ c: from.c + move.c, r: from.r + move.r });
+      const now = edit.pick && edit.pick.to === caret ? edit.pick : null;
+      const from = now ? now.head : active;
+      const to = !ctrl ? inside({ c: from.c + move.c, r: from.r + move.r }) : now && e.shiftKey ? stretch(now.anchor, from, move) : edge(from, move);
       pick(to, e.shiftKey);
       reveal(to);
       return true;
     }
-    if (!edit.typed || e.shiftKey) return false;
+    if (ctrl || !edit.typed || e.shiftKey) return false;
     commit(move);
     return true;
   }
@@ -423,7 +429,7 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
     const key = e.key.toLowerCase();
     if (step[e.key] && ctrl) {
       setTouched(true);
-      const to = edge(e.shiftKey ? end : active, step[e.key]);
+      const to = e.shiftKey ? stretch(active, end, step[e.key]) : edge(active, step[e.key]);
       goto(to, e.shiftKey);
       say("edge", addr(to.c, to.r));
     } else if (e.altKey && e.key === "=") autoSum();
@@ -440,7 +446,8 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
       const from = e.shiftKey ? end : active;
       setTouched(true);
       goto({ c: from.c + step[e.key].c, r: from.r + step[e.key].r }, e.shiftKey);
-    } else if (e.key === "Enter") goto({ c: active.c, r: active.r + (e.shiftKey ? -1 : 1) });
+    } else if (e.key === "Enter" && ctrl) return; // Nothing is being typed, so the page may check the answer.
+    else if (e.key === "Enter") goto({ c: active.c, r: active.r + (e.shiftKey ? -1 : 1) });
     else if (e.key === "F2") {
       begin(cells[id] ?? "", "cell");
       if (!(id in locked)) say("f2");

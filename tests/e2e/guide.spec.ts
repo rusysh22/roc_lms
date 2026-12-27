@@ -70,6 +70,30 @@ test("AutoSum, Ctrl Enter, and Ctrl arrows work like in Excel", async ({ page })
   await expect(cell(page, "B6")).toHaveAttribute("aria-selected", "true");
 });
 
+test("Ctrl Shift arrows select a range, also inside a formula, and Ctrl Enter checks", async ({ page }) => {
+  await page.goto("/id/practice/sum-toko-kelontong");
+  await cell(page, "B2").click();
+  await page.keyboard.press("Control+Shift+ArrowDown");
+  for (const id of ["B2", "B3", "B5"]) await expect(cell(page, id)).toHaveAttribute("aria-selected", "true");
+  await expect(cell(page, "B6")).toHaveAttribute("aria-selected", "false");
+  await page.keyboard.press("Control+Shift+ArrowLeft");
+  await expect(cell(page, "A5")).toHaveAttribute("aria-selected", "true");
+
+  await cell(page, "B6").click();
+  await page.keyboard.type("=SUM(");
+  const input = cell(page, "B6").locator("input");
+  await cell(page, "B2").click();
+  await page.keyboard.press("Control+Shift+ArrowDown");
+  await expect(input).toHaveValue("=SUM(B2:B5");
+  // The first press saves the entry, the second one checks it.
+  await page.keyboard.type(")");
+  await page.keyboard.press("Control+Enter");
+  await expect(cell(page, "B6")).toHaveText("Rp66.000.000");
+  await expect(page.getByText("Benar", { exact: true })).toHaveCount(0);
+  await page.keyboard.press("Control+Enter");
+  await expect(page.getByTestId("feedback")).toContainText("Benar");
+});
+
 test("a locked cell answers in red, the same address twice has two outlines", async ({ page }) => {
   await member(page);
   await page.goto("/en/practice/diskon-absolut");

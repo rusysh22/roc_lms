@@ -2,7 +2,7 @@
 import { ArrowRight, Check, CircleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { Exercise, L } from "@/content/types";
 import { fill } from "@/i18n/messages";
 import { cn } from "@/lib/cn";
@@ -73,6 +73,19 @@ export function Practice({ exercise: ex, saved, signedIn, points, next, top }: {
         toast("error", p.failed);
       }
     });
+  // Ctrl and Enter first saves what is being typed. With nothing open, it checks the answer.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.repeat || e.defaultPrevented) return;
+      // The menu is always in the page, so only a window that can be seen counts.
+      const covered = [...document.querySelectorAll("[role=dialog], dialog[open]")].some((el) => el.checkVisibility());
+      if (pending || result?.result.ok || covered || (e.target as Element | null)?.closest?.("a, input, textarea")) return;
+      e.preventDefault();
+      check();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
   const hint = async () => {
     const h = await openHint(ex.id, hints.length);
     if (h) setHints((list) => [...list, h]);
@@ -144,7 +157,7 @@ export function Practice({ exercise: ex, saved, signedIn, points, next, top }: {
           {result?.result.ok ? (
             !party && <Button asChild size="lg" className="anim-beat max-sm:w-full"><Link ref={nextButton} href={go.href}>{go.label}<ArrowRight aria-hidden="true" /></Link></Button>
           ) : (
-            <Button size="lg" data-tour="check" onClick={check} busy={pending} className="max-sm:w-full"><Check aria-hidden="true" />{pending ? p.checking : p.check}</Button>
+            <Button size="lg" data-tour="check" aria-keyshortcuts="Control+Enter" onClick={check} busy={pending} className="max-sm:w-full"><Check aria-hidden="true" />{pending ? p.checking : p.check}<kbd aria-hidden="true" className="mono rounded-sm bg-current/15 px-1.5 text-sm font-semibold pointer-coarse:hidden">Ctrl + Enter</kbd></Button>
           )}
         </div>
       </section>
