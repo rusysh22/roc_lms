@@ -106,6 +106,10 @@ Semua memakai CSS `transform` dan `opacity`. Saat `prefers-reduced-motion` aktif
 - Footer hanya ada di halaman publik: landing, harga, sertifikat, privasi, dan ketentuan.
 - Teks seperlunya. Satu judul, tanpa kalimat pembuka bila judulnya sudah jelas.
 - Satu tombol hijau per layar. Sisanya bergaris atau teks.
+- Tidak ada daftar tanpa batas: pakai `Paged` untuk halaman, atau `ScrollBox` yang bergulir di dalam bingkainya.
+- Tombol ikon memakai `Act`: labelnya melebar saat disentuh, merah penuh untuk hapus.
+- Pangkat tampil sebagai plat (`Rank`) yang makin mewah di level tinggi. Lencana kursus memakai `src/content/crests.ts`.
+- Salju dan hiasan lain menumpuk pada setiap bingkai bertanda `data-ledge`, satu tumpukan per bingkai.
 - Status kosong selalu berisi satu kalimat dan satu tombol.
 
 ## 8. Ponsel

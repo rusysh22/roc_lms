@@ -8,7 +8,7 @@ Diperbarui 27 Desember 2026.
 | --- | --- | --- |
 | PRD, alur, desain, kuncian | Selesai | Folder `docs/` |
 | Mesin rumus, 56 fungsi | Selesai | `tests/unit/engine.test.ts` |
-| 8 kursus, 5 studi kasus (25 tahap), 82 soal, dua bahasa. Materi contoh | Selesai | `tests/unit/content.test.ts` memeriksa setiap soal bisa diselesaikan dan menolak jawaban ketikan |
+| 15 kursus, 5 studi kasus (25 tahap), 95 soal, dua bahasa. Materi contoh | Selesai | `tests/unit/content.test.ts` memeriksa setiap soal bisa diselesaikan dan menolak jawaban ketikan |
 | Lembar kerja interaktif, desktop dan ponsel | Selesai | `tests/e2e/flow.spec.ts`, `mobile.spec.ts` |
 | Landing page, tema terang dan gelap | Selesai | Ditinjau lewat tangkapan layar |
 | Akun email, ganti kata sandi | Selesai | Pengiriman email belum diuji dengan SMTP sungguhan |
@@ -29,6 +29,13 @@ Diperbarui 27 Desember 2026.
 | Suasana sidebar musiman yang diatur pemilik | Selesai | `season.test.ts`, `billing.spec.ts`, tangkapan layar 8 suasana |
 | Harga sekali bayar, bulanan, tahunan, dan tautan pembayaran lain | Selesai | `billing.test.ts`, `billing.spec.ts` |
 | Integrasi Berlanggan: paket, kode lisensi, webhook | Kode siap | Diuji dengan server tiruan. Menunggu produk dan rahasia webhook dari pemilik |
+| Papan latihan Pivot Table, grafik, conditional formatting, dan filter di dalam pelajaran, tanpa poin | Selesai | `lab.test.ts`, tangkapan layar |
+| Lencana kursus, bubble chat di landing, panel misi, warna sel terbagi, tumpukan salju | Selesai | Tangkapan layar |
+| Pengaturan bertab, ganti kata sandi, perangkat, unduh data sendiri, tangga pangkat | Selesai | `flow.spec.ts`, `round7.spec.ts` |
+| Satu atau dua bahasa, dipilih pemilik | Selesai | `billing.spec.ts` |
+| Tombol pintas dan kamus rumus terbatas tanpa akses penuh | Selesai | `round7.spec.ts` |
+| Rincian peserta dan analisa pasar | Selesai | `about.test.ts`, `round7.spec.ts` |
+| Ekspor dan impor soal, kursus, peserta, dan pesanan | Selesai | `workbook.test.ts`, `round7.spec.ts` |
 | CMS pemilik: kursus, studi kasus, soal, pesanan, peserta, pengaturan | Selesai | `tests/e2e/cms.spec.ts` |
 
 ## Sebelum dibuka untuk umum
@@ -38,6 +45,7 @@ Diperbarui 27 Desember 2026.
 - [ ] `AUTH_PROXY_IP_HEADER` sesuai proxy server
 - [ ] Teks privasi dan ketentuan ditinjau pemilik. Drafnya sudah tayang
 - [ ] Bila berlangganan: produk Berlanggan, rahasia webhook, dan teks Ketentuan yang masih menyebut sekali bayar
+- [ ] Halaman Privasi yang tayang ditambah penjelasan pertanyaan profil dan nomor WhatsApp. Teks barunya ada di `src/content/seed.ts`
 - [ ] Materi contoh ditinjau pemilik
 - [ ] Logo SVG asli dan foto pengajar resolusi penuh
 - [ ] Pemindahan pembeli lama
@@ -53,4 +61,4 @@ Diperbarui 27 Desember 2026.
 - [ ] Dataset untuk diunduh
 - [ ] Kelas live dan blog
 - [ ] Portofolio publik
-- [ ] Pivot Table dan grafik di lembar kerja
+- [ ] Papan Pivot Table dan grafik sebagai soal berpoin di menu Latihan, dinilai di server

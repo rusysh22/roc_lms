@@ -14,7 +14,7 @@ Read `docs/PROGRESS.md` first, then the document for the area you touch.
 - Messages use `toast()`, questions use `ask()`, windows use `Modal` (`src/components/feedback.tsx`). Never use `alert`, `confirm`, or `<select>`. Choices use `Combo`, `Segmented`, or `Switch` (`src/components/controls.tsx`), states use `Badge`.
 - The CMS has its own midnight and gold theme through `data-area="cms"`. "On" is always green (`--on`).
 - Ninja parts live in `src/content/ninja.ts`. Gear levels are checked again on the server.
-- Reorderable or filtered lists use `Flow` (`src/components/flow.tsx`). A sticky top bar carries `data-bar`, so toasts stay below it.
+- Reorderable or filtered lists use `Flow` (`src/components/flow.tsx`). Anything fixed or sticky at the bottom carries `data-dock`, so toasts never cover it.
 - Every empty field shows an example (`eg` in `src/i18n/cms.ts`, `auth.eg` in `messages.ts`).
 - Unfinished learner input goes through `useDraft`, because changing the language reloads the page.
 - Tour targets are `data-tour` attributes, texts are `tour.steps`, in the same order. E2E keeps tours closed through `storageState`.
@@ -22,3 +22,11 @@ Read `docs/PROGRESS.md` first, then the document for the area you touch.
 - Full access is read only through `hasAccess()` (`src/lib/billing.ts`), never from `premiumAt` alone. Orders are settled through `settleOrder()` (`src/server/orders.ts`), licenses through `src/server/license.ts`.
 - Payment secrets live in server environment variables, never in the CMS or the browser. No answer from Berlanggan never closes access.
 - Sidebar seasons: catalogue in `src/content/seasons.ts`, colours under `[data-season]` in `globals.css`, art in `src/components/season.tsx`. The CMS never wears them.
+- Lists never grow without end: `Paged` or `ScrollBox` (`src/components/pager.tsx`). Icon actions use `Act`.
+- Seasonal piles settle on `data-ledge` elements, one pile per visible frame.
+- Practice boards live in `src/lib/lab.ts` and are checked in the browser, so they never give points.
+- Shortcut keys live in `src/content/shortcut-keys.ts`, server only. Free limits are in `src/server/access.ts`. Locked rows are sent without keys.
+- Every way of saving a course or exercise goes through `src/server/store.ts`.
+- Export and import: columns in `src/lib/workbook.ts`, guide and AI prompts in `src/content/data-guide.ts`, xlsx in `src/server/workbook.ts`, writing in `src/server/transfer.ts`. A new content field needs a column there, or the round trip test fails. Column names never change.
+- Answers about learners are described in `src/content/about.ts`. Phone numbers are kept only with consent.
+- `Site.languages` may hold one language. Never link to a fixed `/en` or `/id`.

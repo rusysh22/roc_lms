@@ -127,7 +127,21 @@ flowchart LR
   D -- Tidak --> F[Beranda]
 ```
 
-## 7. Peta halaman
+## 7. Ekspor dan impor
+
+```mermaid
+flowchart LR
+  A[Unduh data atau format kosong] --> B[Isi di Excel atau dengan AI]
+  B --> C[Kirim berkas]
+  C --> D[Pemeriksaan, belum ada yang berubah]
+  D -- Ada masalah --> B
+  D -- Setuju --> E[Impor]
+  E --> F[Isi baru menjadi draf]
+```
+
+Setiap berkas berisi sheet Panduan (cara mengisi, arti kolom, teks siap pakai untuk AI), sheet data, dan sheet Pilihan (semua nilai yang boleh dipakai). Impor soal dulu, baru kursusnya. Baris berkode `contoh-soal` dan `contoh-kursus` dilewati. Berkas peserta dan pesanan tidak menyertakan teks AI karena berisi data pribadi.
+
+## 8. Peta halaman
 
 | Alamat (diawali `/id` atau `/en`) | Isi | Siapa |
 | --- | --- | --- |
@@ -142,7 +156,7 @@ flowchart LR
 | `/welcome` | Pilih tujuan | Peserta baru |
 | `/dashboard` | Beranda peserta | Peserta |
 | `/progress` | Statistik, lencana, sertifikat | Peserta |
-| `/settings` | Profil | Peserta |
+| `/settings` | Ninja, akun, akses, tentang kamu | Peserta |
 | `/orders/[id]` | Instruksi pembayaran | Pemilik pesanan |
 | `/certificate/[code]` | Verifikasi sertifikat | Semua |
 | `/cases`, `/cases/[slug]` | Studi kasus dan tahapnya | Semua |
@@ -150,4 +164,6 @@ flowchart LR
 | `/admin` | Ringkasan CMS | Admin |
 | `/admin/orders`, `/admin/learners` | Pesanan dan peserta | Admin |
 | `/admin/courses`, `/admin/cases`, `/admin/exercises` | Daftar dan editor isi | Admin |
-| `/admin/settings` | Harga, cara pembayaran, suasana sidebar, promo, halaman hukum | Admin |
+| `/admin/learners/[id]`, `/admin/learners/market` | Rincian peserta dan analisa pasar | Admin |
+| `/admin/data` | Ekspor dan impor | Admin |
+| `/admin/settings` | Bahasa situs, harga, cara pembayaran, suasana sidebar, promo, halaman hukum | Admin |

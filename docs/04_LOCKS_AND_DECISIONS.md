@@ -63,8 +63,15 @@ Semua kuncian diperiksa di server melalui `src/server/access.ts`. Ikon gembok di
 | D30 | Rahasia pembayaran hanya di variabel server. Kode lisensi dan token tidak dikirim ke browser | CMS dan halaman peserta tidak bisa membocorkannya |
 | D31 | Lisensi terbuka otomatis hanya untuk email yang terverifikasi | Orang lain tidak bisa mengambil pembelian dengan mendaftar memakai email pembeli |
 | D32 | Suasana sidebar mengikuti kalender Asia/Jakarta sejak awal, dan momen buatan pemilik didahulukan | Langsung hidup tanpa diatur. Awal Ramadan bisa berbeda sehari dari sidang isbat, dan pemilik bisa menggantinya dengan momen sendiri |
+| D33 | Impor selalu diperiksa dulu dengan menjalankan pekerjaan yang sama lalu membatalkannya | Hasil pemeriksaan tidak pernah berbeda dari hasil impor |
+| D34 | Isi baru dari impor menjadi draf. Isi yang sudah ada mempertahankan statusnya | Tidak ada isi buatan AI yang tayang tanpa ditinjau |
+| D35 | Kolom `akses` di berkas peserta selalu kosong saat diekspor | Berkas lama tidak bisa mencabut akses pembeli baru |
+| D36 | Nomor WhatsApp peserta hanya disimpan dengan izin | Pertanyaan profil boleh dilewati |
+| D37 | Papan latihan dinilai di browser, jadi tidak memberi poin | Jawabannya bisa dilihat di browser |
+| D38 | Tombol yang terkunci tidak dikirim ke browser | Kuncian tidak bisa dibuka lewat alat pengembang |
+| D39 | Dengan satu bahasa, alamat bahasa lain dialihkan. Teksnya tetap disimpan | Bahasa bisa dinyalakan lagi kapan saja |
 
 ## 3. Batas mesin rumus
 
 Didukung: rumus per sel, rentang, alamat `$`, dan fungsi di kamus rumus.
-Belum didukung: Pivot Table, grafik, array dinamis, antar lembar, format bersyarat. Kursus Pivot dan Dashboard memakai video sampai fitur ini tersedia.
+Belum didukung di lembar kerja: Pivot Table, grafik, array dinamis, antar lembar, format bersyarat. Pivot, grafik, format bersyarat, dan filter dilatih di papan latihan di dalam pelajaran (`src/lib/lab.ts`).
