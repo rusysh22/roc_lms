@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { seedCourses } from "@/content/seed";
-import { groupNames, hits, shortcutGroups, shortcuts, stepsOf } from "@/content/shortcuts";
+import { shortcuts } from "@/content/shortcut-keys";
+import { groupNames, hits, shortcutGroups, stepsOf } from "@/content/shortcuts";
 import { lessonsOf } from "@/content/types";
 import { filtered, labKeys, labReady, met, painted, pivot, readData } from "@/lib/lab";
 

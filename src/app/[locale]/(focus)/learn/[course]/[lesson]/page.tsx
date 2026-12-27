@@ -9,6 +9,8 @@ import { Crumb } from "@/components/crumb";
 import { Bar } from "@/components/ui";
 import { coursePath } from "@/components/course-path";
 import { lessonKey, lessonsOf, levelPoints, type Course, type Locale } from "@/content/types";
+import { shortcuts } from "@/content/shortcut-keys";
+import { isGroup } from "@/content/shortcuts";
 import { messages } from "@/i18n/messages";
 import { lessonGate } from "@/server/access";
 import { getCatalog } from "@/server/catalog";
@@ -95,7 +97,7 @@ export default async function Page({ params }: Props) {
           <div className="lg:hidden">{back}</div>
           <h1 className="text-3xl leading-tight sm:text-4xl">{lesson.title[locale]}</h1>
           {lesson.type === "read" ? (
-            <Reading blocks={lesson.blocks} locale={locale} />
+            <Reading blocks={lesson.blocks} locale={locale} keys={Object.fromEntries(lesson.blocks.flatMap((b) => (b.k === "keys" && isGroup(b.group) ? [[b.group, shortcuts[b.group]]] : [])))} />
           ) : (
             <Quiz course={courseSlug} lesson={slug} next={next} questions={lesson.questions.map(({ q, options }) => ({ q: q[locale], options: options.map((o) => o[locale]) }))} />
           )}

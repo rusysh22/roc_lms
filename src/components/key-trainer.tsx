@@ -1,7 +1,7 @@
 "use client";
 import { ArrowRight, Check, Eye, Keyboard, RotateCcw } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { groupNames, hits, isModifier, shortcuts, stepsOf, type ShortcutGroup } from "@/content/shortcuts";
+import { groupNames, hits, isModifier, stepsOf, type Shortcut, type ShortcutGroup, type ShortcutRow } from "@/content/shortcuts";
 import { fill } from "@/i18n/messages";
 import { cn } from "@/lib/cn";
 import { useLocale } from "./locale";
@@ -18,11 +18,11 @@ function choices(steps: string[][]) {
 }
 
 /** Asks for one shortcut after another. Listens to the real keyboard, or to taps on phones. */
-export function KeyTrainer({ group }: { group: ShortcutGroup }) {
+export function KeyTrainer({ group, rows }: { group: ShortcutGroup; rows: ShortcutRow[] }) {
   const { locale, t } = useLocale();
   const k = t.keys;
   const look = useViewer() ?? mascot;
-  const list = shortcuts[group].filter((x) => !x.solo);
+  const list = rows.filter((x): x is Shortcut => !x.solo && x.keys !== null);
   const [on, setOn] = useState(false);
   const [at, setAt] = useState(0);
   const [step, setStep] = useState(0);

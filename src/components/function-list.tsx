@@ -1,5 +1,5 @@
 "use client";
-import { Search } from "lucide-react";
+import { Lock, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { topicIds, type TopicId } from "@/content/types";
@@ -8,12 +8,12 @@ import { Combo } from "./controls";
 import { Flow } from "./flow";
 import { Pager, usePages } from "./pager";
 
-export function FunctionList({ items }: { items: { name: string; topic: TopicId; what: string }[] }) {
+export function FunctionList({ items }: { items: { name: string; topic: TopicId; what: string; locked: boolean }[] }) {
   const { locale, t } = useLocale();
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState("");
   const q = query.trim().toLowerCase();
-  const found = topicIds.flatMap((id) => items.filter((i) => i.topic === id && (!topic || id === topic) && `${i.name} ${i.what}`.toLowerCase().includes(q)));
+  const found = topicIds.flatMap((id) => items.filter((i) => i.topic === id && (!topic || id === topic) && `${i.name} ${i.what}`.toLowerCase().includes(q))).sort((a, b) => Number(a.locked) - Number(b.locked));
   const pages = usePages(found.length, 12);
   return (
     <>
@@ -28,7 +28,7 @@ export function FunctionList({ items }: { items: { name: string; topic: TopicId;
       {!found.length && <p className="mt-8 text-muted-foreground">{t.functions.none}</p>}
       <Flow as="ul" className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {found.slice(pages.from, pages.to).map((i) => (
-          <li key={i.name} className="flex"><Link href={`/${locale}/functions/${i.name.toLowerCase()}`} className="panel flex w-full flex-col gap-1 p-4 transition-colors hover:border-foreground"><span className="flex items-baseline justify-between gap-3"><span className="mono font-bold text-primary-text">{i.name}</span><span className="text-sm text-muted-foreground">{t.topics[i.topic]}</span></span><span className="font-medium">{i.what}</span></Link></li>
+          <li key={i.name} className="flex"><Link href={`/${locale}/functions/${i.name.toLowerCase()}`} className="panel flex w-full flex-col gap-1 p-4 transition-colors hover:border-foreground"><span className="flex items-baseline justify-between gap-3"><span className={i.locked ? "mono font-bold text-muted-foreground" : "mono font-bold text-primary-text"}>{i.name}</span>{i.locked ? <span className="flex items-center gap-1 text-sm font-semibold text-points"><Lock aria-hidden="true" className="size-4" />{t.paid}</span> : <span className="text-sm text-muted-foreground">{t.topics[i.topic]}</span>}</span><span className="font-medium">{i.what}</span></Link></li>
         ))}
       </Flow>
       <Pager {...pages} className="mt-6" />

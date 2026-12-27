@@ -7,7 +7,7 @@ import type { Block, Locale } from "@/content/types";
 import { useDraft } from "@/lib/draft";
 import { completeReading } from "@/server/actions";
 import type { Reward } from "@/server/progress";
-import { isGroup } from "@/content/shortcuts";
+import { isGroup, type ShortcutGroup, type ShortcutRow } from "@/content/shortcuts";
 import { KeyTrainer } from "./key-trainer";
 import { Lab } from "./lab";
 import { useLocale } from "./locale";
@@ -32,7 +32,8 @@ function Video({ id, title }: { id: string; title: string }) {
   );
 }
 
-export function Reading({ blocks, locale }: { blocks: Block[]; locale: Locale }) {
+/** `keys` holds the shortcuts of this lesson only. */
+export function Reading({ blocks, locale, keys = {} }: { blocks: Block[]; locale: Locale; keys?: Partial<Record<ShortcutGroup, ShortcutRow[]>> }) {
   return (
     <div className="mt-6 text-[1.0625rem] leading-8">
       {blocks.map((b, i) => {
@@ -41,7 +42,7 @@ export function Reading({ blocks, locale }: { blocks: Block[]; locale: Locale })
         if (b.k === "video") return <Video key={i} id={b.youtubeId} title={b.title[locale]} />;
         if (b.k === "tip") return <div key={i} className="mt-6 flex gap-3 rounded-md bg-points-soft p-4"><Lightbulb aria-hidden="true" className="mt-1.5 size-5 shrink-0 text-points" /><Rich text={b.text[locale]} /></div>;
         if (b.k === "lab") return <Lab key={i} block={b} />;
-        if (b.k === "keys") return isGroup(b.group) ? <div key={i} className="mt-7"><KeyTrainer group={b.group} /></div> : null;
+        if (b.k === "keys") return isGroup(b.group) ? <div key={i} className="mt-7"><KeyTrainer group={b.group} rows={keys[b.group] ?? []} /></div> : null;
         return (
           <figure key={i} className="mt-6">
             <Sheet cells={b.cells} formats={b.formats} select={b.select} minCols={5} minRows={6} />
