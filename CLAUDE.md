@@ -36,4 +36,6 @@ Read `docs/PROGRESS.md` first, then the document for the area you touch.
 - `Site.languages` may hold one language. Never link to a fixed `/en` or `/id`.
 - Certificates are issued only by `issueCertificates()` (`src/server/progress.ts`). One shape list in `src/lib/certificate.ts` draws the page and the PDF. Program ids never change.
 - Webinars and loose videos are `Talk` rows. Rooms, video codes, and group links reach the browser only through `talkView()` and `channelView()` (`src/server/talks.ts`).
+- The menu for `Talk` rows is called Konten (`/content`). `/webinars` only redirects.
+- Certificate numbers are sequential, so a public search by number always needs the name too (`findCertificate()`).
 - `Site.data` is edited on several pages. Each one saves only its part through `mergeSite()` in `src/server/cms-actions.ts`.

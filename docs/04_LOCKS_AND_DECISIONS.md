@@ -75,10 +75,12 @@ Semua kuncian diperiksa di server melalui `src/server/access.ts`. Ikon gembok di
 | D42 | Invoice PDF dibuat setiap diminta, tidak disimpan | Selalu cocok dengan status terakhir |
 | D43 | Data dummy hanya berjalan di database lokal atau situs preview yang disebut namanya, berkode `demo-`, dan bisa dihapus sekaligus | Tidak pernah tercampur dengan akun sungguhan |
 | D44 | Akun yang dibuat pemilik dianggap emailnya sudah benar, dan perannya selalu peserta | Peserta langsung bisa masuk. Peran pemilik tidak bisa diberikan dari halaman ini |
-| D45 | Webinar dan video lepas punya menu sendiri, terpisah dari kursus | Tidak punya pelajaran, urutan, atau poin, jadi tidak mengacaukan kemajuan |
+| D45 | Webinar dan video lepas punya menu sendiri bernama Konten, terpisah dari kursus | Tidak punya pelajaran, urutan, atau poin, jadi tidak mengacaukan kemajuan |
 | D46 | Tautan sesi, kode video, dan tautan grup hanya dikirim ke orang yang boleh membukanya | Tautan tidak bisa dibaca dari sumber halaman |
 | D47 | Nomor sertifikat naik terus dan tidak dipakai ulang, juga setelah dicabut | Satu nomor selalu berarti satu sertifikat |
 | D48 | Poin dan hari beruntun tidak bisa menjadi syarat sertifikat | Sertifikat berbicara tentang kemampuan |
+| D49 | Cek sertifikat dengan nomor juga meminta nama pemegang | Nomornya berurutan, jadi tanpa nama daftar pemegang bisa disalin orang |
+| D50 | Tanda Live di menu mengikuti jam di browser | Tetap benar walau halaman dibuka berjam-jam |
 
 ## 3. Batas mesin rumus
 

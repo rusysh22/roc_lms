@@ -114,7 +114,7 @@ Umpan balik menyebut sel mana yang salah dan apa penyebabnya.
 
 ### 5.7a Webinar dan komunitas
 
-- Menu Webinar memuat jadwal sesi, sharing session, dan video lepas yang tidak terkait kursus. Satu entri untuk satu sesi: terjadwal, berlangsung, lalu menjadi rekaman.
+- Menu Konten memuat webinar: jadwal sesi, sharing session, dan video lepas yang tidak terkait kursus. Satu entri untuk satu sesi: terjadwal, berlangsung, lalu menjadi rekaman.
 - Menu Komunitas memuat tautan grup dan saluran, peserta paling rajin minggu ini, dan sesi berikutnya.
 - Setiap sesi, video, dan grup bisa dibuka untuk semua orang, yang sudah masuk, atau akses penuh.
 

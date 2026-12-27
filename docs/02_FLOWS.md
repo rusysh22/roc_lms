@@ -162,7 +162,7 @@ Setiap berkas berisi sheet Panduan (cara mengisi, arti kolom, teks siap pakai un
 
 ### Webinar
 
-1. Pemilik membuat entri di studio, menu Webinar, lalu mengisi jadwal dan tautan sesi.
+1. Pemilik membuat entri di studio, menu Konten, lalu mengisi jadwal dan tautan sesi.
 2. Sebelum mulai: hitung mundur dan tombol simpan ke kalender (`/api/talks/[slug]`). Saat berlangsung: tombol gabung.
 3. Setelah selesai, entri menunggu rekaman dan tidak tampil di daftar. Pemilik menempel tautan YouTube, lalu entri pindah ke daftar video.
 
@@ -187,10 +187,11 @@ Setiap berkas berisi sheet Panduan (cara mengisi, arti kolom, teks siap pakai un
 | `/welcome` | Pilih tujuan | Peserta baru |
 | `/dashboard` | Beranda peserta | Peserta |
 | `/progress` | Statistik, sertifikasi, lencana | Peserta |
-| `/webinars`, `/webinars/[slug]` | Jadwal, hitung mundur, rekaman, video | Semua, isi mengikuti akses |
+| `/content`, `/content/[slug]` | Jadwal, hitung mundur, rekaman, video | Semua, isi mengikuti akses |
 | `/community` | Grup dan saluran, peserta paling rajin | Semua, tautan mengikuti akses |
 | `/settings` | Ninja, akun, akses, tentang kamu | Peserta |
 | `/orders/[id]` | Instruksi pembayaran dan invoice | Pembeli |
+| `/certificate` | Cek sertifikat dengan kode, atau nomor dan nama | Semua |
 | `/certificate/[code]` | Verifikasi sertifikat | Semua |
 | `/cases`, `/cases/[slug]` | Studi kasus dan tahapnya | Semua |
 | `/privacy`, `/terms` | Halaman hukum | Semua |
