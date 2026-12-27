@@ -14,4 +14,8 @@ Read `docs/PROGRESS.md` first, then the document for the area you touch.
 - Messages use `toast()`, questions use `ask()`, windows use `Modal` (`src/components/feedback.tsx`). Never use `alert`, `confirm`, or `<select>`. Choices use `Combo`, `Segmented`, or `Switch` (`src/components/controls.tsx`), states use `Badge`.
 - The CMS has its own midnight and gold theme through `data-area="cms"`. "On" is always green (`--on`).
 - Ninja parts live in `src/content/ninja.ts`. Gear levels are checked again on the server.
+- Reorderable or filtered lists use `Flow` (`src/components/flow.tsx`). A sticky top bar carries `data-bar`, so toasts stay below it.
+- Every empty field shows an example (`eg` in `src/i18n/cms.ts`, `auth.eg` in `messages.ts`).
+- Unfinished learner input goes through `useDraft`, because changing the language reloads the page.
+- Tour targets are `data-tour` attributes, texts are `tour.steps`, in the same order. E2E keeps tours closed through `storageState`.
 - The footer belongs to the public `(web)` pages only.

@@ -56,12 +56,17 @@ CMS memakai tema sendiri: biru malam dan emas, dengan nama "excelhack studio". P
 
 | Kebutuhan | Komponen | Aturan |
 | --- | --- | --- |
-| Pesan berhasil, gagal, peringatan | `toast` | Pojok kanan atas, ada garis sisa waktu, berhenti saat disentuh. Di ponsel selebar layar |
+| Pesan berhasil, gagal, peringatan | `toast` | Pojok kanan atas, selalu di bawah bar `data-bar` supaya tombol Simpan bebas. Hijau berhasil, biru info, kuning peringatan, merah gagal. Ada garis sisa waktu, berhenti saat disentuh. Di ponsel selebar layar |
 | Konfirmasi | `ask` | Jendela kaca di tengah. Tombol menyebut tindakannya. Hapus berwarna merah |
 | Nyala atau mati | `Switch` | Warna, ikon, dan posisi berubah bersama |
 | Status | `Badge` | Selalu ikon dan teks, tidak hanya warna |
 | Pilihan sedikit | `Segmented` | Satu bingkai, satu baris. Di ponsel bisa digeser |
 | Pilihan banyak | `Combo` | Selalu ada kotak cari, bisa dipakai lewat keyboard |
+| Daftar yang bisa disusun | `Flow` | Isi meluncur ke tempat barunya, bisa digeser lewat pegangan `data-grip`, tombol panah tetap ada |
+| Tutorial | `Tour` | Layar kabur kecuali bagian yang dijelaskan, bisa dilewati, terbuka sekali per orang |
+| Penjelasan di sel | `Tell` | Bubble ninja menunjuk sel, tidak menutup selnya dan tidak mengambil fokus |
+| Ganti bahasa saat belajar | `Languages` | Di sebelah tautan kembali, di menu samping, dan di bar atas ponsel |
+| Isian kosong | `placeholder` | Selalu contoh nyata, diawali "Contoh:" |
 | Menunggu | Ninja dan sel yang terisi | Baru muncul setelah 180 ms supaya halaman cepat tidak berkedip |
 
 ## 6. Animasi
@@ -76,7 +81,13 @@ CMS memakai tema sendiri: biru malam dan emas, dengan nama "excelhack studio". P
 | Langkah berikutnya siap | Halaman bergulir ke tombol, tombol berdetak | 1,3 detik, 12 kali |
 | Poin masuk | Angka menghitung naik, bar level terisi | 800 ms |
 | Kartu saat digulir | Naik 12 px sambil muncul | 400 ms |
+| Isi halaman tampil | Naik sedikit, bergantian | 420 ms |
+| Urutan berubah | Meluncur, lalu menyala sebentar | 340 ms |
+| Ninja disapa | Hilang dalam asap lalu kembali dengan tips lain | 520 ms |
+| Sel terkunci disentuh | Baris merah penuh, sel dan bubble bergetar | 390 ms |
 | Menu dan dialog | Muncul dari titik asalnya | 140 ms |
+
+Warna di lembar kerja: kuning untuk sel jawaban, hijau berbingkai untuk pilihan, dan satu warna untuk setiap alamat di rumus. Alamat yang sama dua kali tampil sebagai dua garis bersusun dengan tanda 2x.
 
 Semua memakai CSS `transform` dan `opacity`. Saat `prefers-reduced-motion` aktif, hasil akhir langsung tampil.
 

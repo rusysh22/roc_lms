@@ -22,6 +22,10 @@ Diperbarui 27 Desember 2026.
 | Simulasi di halaman masuk, soal bergantian di landing | Selesai | `ninja.test.ts` memeriksa setiap soal |
 | Tema studio untuk CMS | Selesai | Tangkapan layar terang, gelap, ponsel |
 | Daftar peserta: cari, filter, urutkan, halaman, aksi massal | Selesai | `cms.spec.ts`, dicoba dengan 20.000 peserta |
+| Tombol pintas Excel dengan bubble penjelas, warna alamat, kesalahan merah | Selesai | `guide.spec.ts`, `lock.test.ts` |
+| Ganti bahasa di latihan dan pelajaran tanpa kehilangan jawaban | Selesai | `guide.spec.ts` |
+| Animasi perpindahan, geser untuk menyusun, contoh isian | Selesai | `guide.spec.ts`, tangkapan layar |
+| Tutorial bubble chat, Beranda ninja, jalur belajar, promo | Selesai | `guide.spec.ts`, `cms.spec.ts` |
 | CMS pemilik: kursus, studi kasus, soal, pesanan, peserta, pengaturan | Selesai | `tests/e2e/cms.spec.ts` |
 
 ## Sebelum dibuka untuk umum

@@ -52,6 +52,10 @@ Semua kuncian diperiksa di server melalui `src/server/access.ts`. Ikon gembok di
 | D19 | Kartu ninja hanya menampilkan peserta yang mau tampil di peringkat | Privasi mengikuti satu pengaturan |
 | D20 | Daftar peserta disaring, diurutkan, dan dibagi halaman di server. Pilihannya tersimpan di alamat halaman | Tetap ringan saat peserta puluhan ribu |
 | D21 | Aksi massal tidak pernah mengubah pemilik dan tidak mengganti tanggal akses yang sudah ada | Mencegah salah klik merusak riwayat |
+| D22 | Beranda tampil walau kursus belum dipilih | Pemilik dan pengguna Google tidak terjebak di halaman pilihan |
+| D23 | Promo hanya berisi tulisan pemilik dan harga asli. Tidak ada hitung mundur palsu | Menjaga kepercayaan |
+| D24 | Tautan promo hanya halaman situs atau `https://` | Mencegah skrip di tautan |
+| D25 | Ctrl+R mengisi ke kanan hanya saat lebih dari satu kolom dipilih | Muat ulang browser tetap berfungsi |
 
 ## 3. Batas mesin rumus
 

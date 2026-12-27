@@ -73,6 +73,8 @@ sequenceDiagram
   B-->>P: Animasi sel atau pesan perbaikan
 ```
 
+- Jawaban yang belum dikirim, pilihan kuis, dan sisa waktu baca disimpan di tab lewat `useDraft`, jadi ganti bahasa atau muat ulang tidak menghapusnya.
+- Tombol pintas Excel: F2, F4, Alt+=, Ctrl+D, R, Enter, C, X, V, Z, Y, A, Home, dan panah. Setiap yang berhasil dijelaskan bubble di selnya.
 - Petunjuk dibuka satu per satu dari server.
 - Solusi terbuka setelah berhasil atau setelah 3 percobaan gagal.
 
