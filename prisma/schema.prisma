@@ -28,8 +28,12 @@ model User {
   updatedAt     DateTime @updatedAt @db.Timestamptz(3)
 
   role              Role      @default(LEARNER)
-  /// Set once a payment is confirmed. Access never expires.
+  /// First day of full access. Read it through hasAccess() in src/lib/billing.ts.
   premiumAt         DateTime? @db.Timestamptz(3)
+  /// Last moment of full access. Null means it never ends.
+  premiumUntil      DateTime? @db.Timestamptz(3)
+  /// True while a license opened the access, so only the license may close it.
+  byLicense         Boolean   @default(false)
   /// Course chosen on the welcome screen. Null until onboarding is done.
   startCourse       String?
   showOnLeaderboard Boolean   @default(true)
@@ -46,6 +50,23 @@ model User {
   certificates Certificate[]
   orders       Order[]          @relation("buyer")
   decisions    Order[]          @relation("decider")
+  license      License?
+}
+
+/// A Berlanggan license entered by a learner. The key and token never reach the browser.
+model License {
+  userId    String    @id
+  key       String
+  token     String
+  /// Last status from Berlanggan: active, grace, expired, suspended, revoked, or invalid.
+  status    String
+  /// End of the paid period. Null means it never ends.
+  expiresAt DateTime? @db.Timestamptz(3)
+  graceDays Int       @default(0)
+  checkedAt DateTime  @default(now()) @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([key])
 }
 
 model Session {
@@ -171,6 +192,8 @@ model Order {
   id          String      @id
   userId      String
   amount      Int
+  /// What was bought: once, monthly, or yearly.
+  period      String      @default("once")
   status      OrderStatus @default(PENDING)
   createdAt   DateTime    @default(now()) @db.Timestamptz(3)
   decidedAt   DateTime?   @db.Timestamptz(3)

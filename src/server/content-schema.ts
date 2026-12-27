@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { looks } from "@/content/seasons";
 import { covers, topicIds } from "@/content/types";
+import { periods, providers } from "@/lib/billing";
 import { ALL_FUNCTIONS } from "@/lib/sheet/functions";
 import { MAX_ROWS } from "@/lib/sheet/parser";
 
@@ -43,6 +45,16 @@ export const siteShape = z.object({
     // Only pages of this site and secure links, never scripts.
     href: z.string().trim().max(300).regex(/^(https:\/\/[^\s/]+|\/(?!\/))\S*$/),
   })).max(6).optional(),
+  season: z.object({
+    mode: z.enum(["off", "auto", "pick"]), pick: z.enum(looks), skip: z.array(z.enum(looks)).max(looks.length),
+    moments: z.array(z.object({ look: z.enum(looks), title: text(40), from: z.iso.date(), to: z.iso.date() }).refine((m) => m.from <= m.to)).max(12),
+  }).optional(),
+  billing: z.object({
+    provider: z.enum(providers), period: z.enum(periods),
+    // People paste the whole product address, so the name is taken out of it.
+    slug: z.string().trim().max(300).transform((v) => /\/p\/([^/?#]+)/.exec(v)?.[1] ?? v).pipe(z.string().regex(/^[a-z0-9-]*$/i).max(120)),
+    link: z.string().trim().max(300).refine((v) => v === "" || /^https:\/\/[^\s/]+\S*$/.test(v)),
+  }).refine((b) => (b.provider !== "berlanggan" || b.slug !== "") && (b.provider !== "link" || b.link !== "")).optional(),
   instructions: z.string().trim().max(2000), privacy: text(20_000), terms: text(20_000),
 });
 

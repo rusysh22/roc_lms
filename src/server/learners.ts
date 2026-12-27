@@ -4,19 +4,20 @@ import type { LearnerFilters, LearnerStatus } from "@/lib/learner-filters";
 import { addDays, jakartaDay } from "@/lib/progress";
 import { db } from "./db";
 
-type Row = { id: string; name: string; email: string; role: string; avatar: string | null; premiumAt: Date | null; createdAt: Date; points: number; last: string | null; waiting: boolean };
+type Row = { id: string; name: string; email: string; role: string; avatar: string | null; premiumAt: Date | null; premiumUntil: Date | null; createdAt: Date; points: number; last: string | null; waiting: boolean };
 
 const base = Prisma.sql`
-  SELECT u.id, u.name, u.email, u.role::text AS role, u.avatar, u."premiumAt", u."createdAt", COALESCE(p.points, 0)::int AS points, a.last,
+  SELECT u.id, u.name, u.email, u.role::text AS role, u.avatar, u."premiumAt", u."premiumUntil", u."createdAt", COALESCE(p.points, 0)::int AS points, a.last,
     EXISTS (SELECT 1 FROM "Order" o WHERE o."userId" = u.id AND o.status = 'PENDING') AS waiting
   FROM "User" u
   LEFT JOIN (SELECT "userId", SUM(points) AS points FROM "PointEntry" GROUP BY 1) p ON p."userId" = u.id
   LEFT JOIN (SELECT "userId", MAX(day) AS last FROM "ActivityDay" GROUP BY 1) a ON a."userId" = u.id`;
 
+const open = Prisma.sql`("premiumAt" IS NOT NULL AND ("premiumUntil" IS NULL OR "premiumUntil" > now()))`;
 const is: Record<LearnerStatus, Prisma.Sql> = {
   all: Prisma.sql`TRUE`,
-  paid: Prisma.sql`(role <> 'ADMIN' AND "premiumAt" IS NOT NULL)`,
-  free: Prisma.sql`(role <> 'ADMIN' AND "premiumAt" IS NULL)`,
+  paid: Prisma.sql`(role <> 'ADMIN' AND ${open})`,
+  free: Prisma.sql`(role <> 'ADMIN' AND NOT ${open})`,
   waiting: Prisma.sql`(role <> 'ADMIN' AND waiting)`,
   owner: Prisma.sql`role = 'ADMIN'`,
 };
@@ -54,11 +55,20 @@ export async function listLearners(f: LearnerFilters) {
   return { rows, counts, total, page, pages };
 }
 
+/** Prisma filter for people whose full access is open right now. */
+export const openNow = (now = new Date()) => ({ premiumAt: { not: null }, OR: [{ premiumUntil: null }, { premiumUntil: { gt: now } }] });
+
 /** Opens or removes full access. Owners are never touched, and people who already have it keep their date. */
 export async function changeAccess(target: { ids: string[] } | { filters: LearnerFilters }, on: boolean) {
   const who = "ids" in target
     ? { id: { in: target.ids } }
     : { id: { in: (await db().$queryRaw<{ id: string }[]>`WITH people AS (${base}) SELECT id FROM people WHERE ${matches(target.filters)} AND ${is[target.filters.status]}`).map((r) => r.id) } };
-  const { count } = await db().user.updateMany({ where: { ...who, role: "LEARNER", premiumAt: on ? null : { not: null } }, data: { premiumAt: on ? new Date() : null } });
-  return count;
+  const now = new Date();
+  if (on) return (await db().user.updateMany({ where: { ...who, role: "LEARNER", NOT: openNow(now) }, data: { premiumAt: now, premiumUntil: null, byLicense: false } })).count;
+  return db().$transaction(async (tx) => {
+    const { count } = await tx.user.updateMany({ where: { ...who, role: "LEARNER", ...openNow(now) }, data: { premiumAt: null, premiumUntil: null, byLicense: false } });
+    // Otherwise the next license check would open it again. The learner may still enter a key later.
+    await tx.license.deleteMany({ where: { user: { ...who, role: "LEARNER" } } });
+    return count;
+  });
 }

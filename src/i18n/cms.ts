@@ -6,7 +6,7 @@ const id = {
   status: { DRAFT: "Draf", PUBLISHED: "Tayang", DELETED: "Dihapus" } as Record<string, string>,
   home: {
     learners: "Peserta", paid: "Akses penuh", active: "Aktif 7 hari", income: "Pemasukan", waiting: "{n} pesanan menunggu", none: "Tidak ada pesanan menunggu", open: "Buka pesanan",
-    setup: "Persiapan situs", ready: "Siap", todo: "Belum", steps: { whatsapp: "Nomor WhatsApp", instructions: "Cara pembayaran", google: "Masuk dengan Google", mail: "Pengiriman email" }, env: "Diatur di server",
+    setup: "Persiapan situs", ready: "Siap", todo: "Belum", steps: { whatsapp: "Nomor WhatsApp", instructions: "Cara pembayaran", google: "Masuk dengan Google", mail: "Pengiriman email", product: "Produk Berlanggan", hook: "Rahasia webhook Berlanggan", link: "Tautan pembayaran" }, env: "Diatur di server",
   },
   list: { newCourse: "Kursus baru", newCase: "Studi kasus baru", newExercise: "Soal baru", title: "Judul", create: "Buat", drag: "Geser untuk memindahkan", up: "Naikkan", down: "Turunkan", edit: "Ubah", lessons: "{n} pelajaran", stages: "{n} tahap", empty: "Belum ada isi. Buat yang pertama.", search: "Cari judul", used: "Dipakai di {name}" },
   editor: {
@@ -24,6 +24,7 @@ const id = {
     story: "Contoh: Toko Bu Rina mencatat penjualan empat produk hari ini.", task: "Contoh: Isi `B6` dengan total penjualan.", hint: "Contoh: Pakai `SUM` dari `B2` sampai `B5`.",
     price: "Contoh: 99000", before: "Contoh: 299000", whatsapp: "Contoh: 6281234567890", instructions: "Contoh: Transfer ke Bank ABC nomor 123456 atas nama Toko Kamu, lalu kirim buktinya.", privacy: "# Contoh judul\nTulis data apa saja yang disimpan.", terms: "# Contoh judul\nTulis aturan pemakaian situs.",
     promoTitle: "Contoh: Kelas langsung hari Sabtu", promoText: "Contoh: Belajar PivotTable bersama, 30 kursi.", promoButton: "Contoh: Daftar sekarang", promoLink: "Contoh: /pricing atau https://alamat.com",
+    slug: "Contoh: excelhack-academy", payLink: "Contoh: https://toko.com/bayar/excelhack", moment: "Contoh: Ulang tahun ExcelHack",
   },
   ex: {
     story: "Cerita singkat", task: "Yang harus dikerjakan", level: "Tingkat", topic: "Topik", free: "Bisa dibuka gratis", tabs: { table: "1. Tabel soal", key: "2. Kunci jawaban", vary: "3. Data uji" },
@@ -40,7 +41,17 @@ const id = {
     pick: "Pilih {name}", pickPage: "Pilih semua di halaman ini", pickAll: "Pilih semua {n} peserta", unpick: "Batalkan pilihan", chosen: "{n} dipilih", bulk: "Aksi untuk peserta terpilih",
     grantMany: "Buka akses untuk {n} peserta?", grantBody: "Yang sudah punya akses penuh tidak berubah.", revokeMany: "Cabut akses {n} peserta?", grantedMany: "Akses {n} peserta dibuka", revokedMany: "Akses {n} peserta dicabut", unchanged: "Tidak ada yang berubah",
     pages: "Halaman", perPage: "Jumlah per halaman", sizeOf: "{n} per halaman", pageOf: "Halaman {n} dari {total}", prev: "Halaman sebelumnya", next: "Halaman berikutnya" },
-  site: { price: "Harga", before: "Harga coret", beforeHint: "Isi 0 untuk menyembunyikan.", whatsapp: "Nomor WhatsApp", whatsappHint: "Bukti pembayaran dikirim ke nomor ini.", instructions: "Cara pembayaran", instructionsHint: "Tampil di halaman pesanan. Tulis bank, nomor rekening, dan nama pemilik.", payment: "Harga dan pembayaran", legal: "Halaman hukum", privacy: "Privasi", terms: "Ketentuan", legalHint: "Baris yang diawali # menjadi judul.", promos: "Promo di Beranda", promosHint: "Tampil sebagai kartu di Beranda peserta. Kosongkan bila tidak ada promo.", promo: "Promo {n}", promoTitle: "Judul promo", promoText: "Isi singkat", promoButton: "Tulisan tombol", promoLink: "Tautan tombol", promoColor: "Warna kartu", addPromo: "Tambah promo", bad: "Periksa lagi harga, nomor WhatsApp, dan isi promo. Tautan promo diawali / atau https://" },
+  site: { price: "Harga", before: "Harga coret", beforeHint: "Isi 0 untuk menyembunyikan.", whatsapp: "Nomor WhatsApp", whatsappHint: "Bukti pembayaran dikirim ke nomor ini.", instructions: "Cara pembayaran", instructionsHint: "Tampil di halaman pesanan. Tulis bank, nomor rekening, dan nama pemilik.", payment: "Harga dan pembayaran", legal: "Halaman hukum", privacy: "Privasi", terms: "Ketentuan", legalHint: "Baris yang diawali # menjadi judul.", promos: "Promo di Beranda", promosHint: "Tampil sebagai kartu di Beranda peserta. Kosongkan bila tidak ada promo.", promo: "Promo {n}", promoTitle: "Judul promo", promoText: "Isi singkat", promoButton: "Tulisan tombol", promoLink: "Tautan tombol", promoColor: "Warna kartu", addPromo: "Tambah promo", bad: "Periksa lagi harga, nomor WhatsApp, dan isi promo. Tautan promo diawali / atau https://", badPay: "Isi nama produk Berlanggan atau tautan pembayaran yang diawali https://", badMoment: "Tanggal selesai harus sama atau setelah tanggal mulai." },
+  pay: {
+    provider: "Cara menerima pembayaran", providers: { manual: "Transfer manual", berlanggan: "Berlanggan", link: "Tautan lain" }, period: "Jenis harga", periods: { once: "Sekali bayar", monthly: "Bulanan", yearly: "Tahunan" },
+    hints: { manual: "Peserta transfer, lalu kamu konfirmasi di menu Pesanan.", berlanggan: "Peserta membayar di berlanggan.web.id. Paket, harga, dan perpanjangan diatur di sana.", link: "Peserta membayar di halaman milik layanan lain, lalu kamu konfirmasi di menu Pesanan." },
+    slug: "Nama produk", slugHint: "Bagian akhir alamat produkmu. Boleh tempel alamat lengkapnya.", test: "Cek produk", found: "{n} paket ditemukan", missing: "Produk tidak ditemukan atau belum punya paket.", link: "Tautan pembayaran",
+    terms: "Teks Ketentuan bawaan menyebut bayar sekali. Sesuaikan di bagian Halaman hukum.", hook: "Alamat webhook", hookHint: "Tempel di dashboard Berlanggan, menu Produk, lalu Developer webhook.", copy: "Salin", copied: "Alamat tersalin", secret: "Rahasia webhook", sign: "Tanda tangan jawaban", on: "Terpasang", off: "Belum dipasang", env: "Rahasia dipasang di server, bukan di halaman ini.",
+  },
+  season: {
+    title: "Suasana sidebar", hint: "Hiasan musiman di menu peserta.", mode: "Pengaturan suasana", modes: { off: "Mati", auto: "Ikuti kalender", pick: "Pilih satu" }, now: "Tampil hari ini", none: "Tampilan biasa", choose: "Pilih suasana", calendar: "Dari kalender", range: "{from} sampai {to}",
+    own: "Momen sendiri", ownHint: "Didahulukan dari kalender.", add: "Tambah momen", item: "Momen {n}", look: "Suasana", name: "Ucapan", from: "Mulai", to: "Selesai",
+  },
 };
 export type Cms = typeof id;
 
@@ -49,7 +60,7 @@ const en: Cms = {
   status: { DRAFT: "Draft", PUBLISHED: "Live", DELETED: "Deleted" },
   home: {
     learners: "Learners", paid: "Full access", active: "Active in 7 days", income: "Income", waiting: "{n} orders waiting", none: "No orders waiting", open: "Open orders",
-    setup: "Site setup", ready: "Ready", todo: "To do", steps: { whatsapp: "WhatsApp number", instructions: "Payment instructions", google: "Sign in with Google", mail: "Email delivery" }, env: "Set on the server",
+    setup: "Site setup", ready: "Ready", todo: "To do", steps: { whatsapp: "WhatsApp number", instructions: "Payment instructions", google: "Sign in with Google", mail: "Email delivery", product: "Berlanggan product", hook: "Berlanggan webhook secret", link: "Payment link" }, env: "Set on the server",
   },
   list: { newCourse: "New course", newCase: "New case study", newExercise: "New exercise", title: "Title", create: "Create", drag: "Drag to move", up: "Move up", down: "Move down", edit: "Edit", lessons: "{n} lessons", stages: "{n} stages", empty: "Nothing here yet. Create the first one.", search: "Search titles", used: "Used in {name}" },
   editor: {
@@ -67,6 +78,7 @@ const en: Cms = {
     story: "Example: Rina's shop recorded the sales of four products today.", task: "Example: Fill `B6` with the total sales.", hint: "Example: Use `SUM` from `B2` to `B5`.",
     price: "Example: 99000", before: "Example: 299000", whatsapp: "Example: 6281234567890", instructions: "Example: Transfer to ABC Bank, account 123456, in the name of Your Shop, then send the proof.", privacy: "# Example heading\nDescribe which data you keep.", terms: "# Example heading\nDescribe the rules of the site.",
     promoTitle: "Example: Live class on Saturday", promoText: "Example: Learn PivotTable together, 30 seats.", promoButton: "Example: Sign up now", promoLink: "Example: /pricing or https://address.com",
+    slug: "Example: excelhack-academy", payLink: "Example: https://shop.com/pay/excelhack", moment: "Example: ExcelHack anniversary",
   },
   ex: {
     story: "Short story", task: "What to do", level: "Level", topic: "Topic", free: "Open for free", tabs: { table: "1. Question table", key: "2. Answer key", vary: "3. Test data" },
@@ -83,6 +95,16 @@ const en: Cms = {
     pick: "Select {name}", pickPage: "Select everyone on this page", pickAll: "Select all {n} learners", unpick: "Clear selection", chosen: "{n} selected", bulk: "Actions for selected learners",
     grantMany: "Give access to {n} learners?", grantBody: "People who already have full access stay the same.", revokeMany: "Remove access from {n} learners?", grantedMany: "{n} learners now have access", revokedMany: "Access removed from {n} learners", unchanged: "Nothing changed",
     pages: "Pages", perPage: "Learners per page", sizeOf: "{n} per page", pageOf: "Page {n} of {total}", prev: "Previous page", next: "Next page" },
-  site: { price: "Price", before: "Crossed out price", beforeHint: "Enter 0 to hide it.", whatsapp: "WhatsApp number", whatsappHint: "Payment proofs are sent to this number.", instructions: "Payment instructions", instructionsHint: "Shown on the order page. Include the bank, account number, and account holder.", payment: "Price and payment", legal: "Legal pages", privacy: "Privacy", terms: "Terms", legalHint: "Lines starting with # become headings.", promos: "Promos on Home", promosHint: "Shown as cards on the learner's Home. Leave empty when there is no promo.", promo: "Promo {n}", promoTitle: "Promo title", promoText: "Short text", promoButton: "Button text", promoLink: "Button link", promoColor: "Card colour", addPromo: "Add a promo", bad: "Check the prices, the WhatsApp number, and the promos. A promo link starts with / or https://" },
+  site: { price: "Price", before: "Crossed out price", beforeHint: "Enter 0 to hide it.", whatsapp: "WhatsApp number", whatsappHint: "Payment proofs are sent to this number.", instructions: "Payment instructions", instructionsHint: "Shown on the order page. Include the bank, account number, and account holder.", payment: "Price and payment", legal: "Legal pages", privacy: "Privacy", terms: "Terms", legalHint: "Lines starting with # become headings.", promos: "Promos on Home", promosHint: "Shown as cards on the learner's Home. Leave empty when there is no promo.", promo: "Promo {n}", promoTitle: "Promo title", promoText: "Short text", promoButton: "Button text", promoLink: "Button link", promoColor: "Card colour", addPromo: "Add a promo", bad: "Check the prices, the WhatsApp number, and the promos. A promo link starts with / or https://", badPay: "Enter the Berlanggan product name or a payment link that starts with https://", badMoment: "The end date must be on or after the start date." },
+  pay: {
+    provider: "How you get paid", providers: { manual: "Manual transfer", berlanggan: "Berlanggan", link: "Other link" }, period: "Price type", periods: { once: "One payment", monthly: "Monthly", yearly: "Yearly" },
+    hints: { manual: "Learners transfer the money, then you confirm it under Orders.", berlanggan: "Learners pay on berlanggan.web.id. Plans, prices, and renewals are managed there.", link: "Learners pay on the page of another service, then you confirm it under Orders." },
+    slug: "Product name", slugHint: "The last part of your product address. You may paste the full address.", test: "Check product", found: "{n} plans found", missing: "The product was not found or has no plans yet.", link: "Payment link",
+    terms: "The default Terms mention a single payment. Update them under Legal pages.", hook: "Webhook address", hookHint: "Paste it in the Berlanggan dashboard under Products, then Developer webhook.", copy: "Copy", copied: "Address copied", secret: "Webhook secret", sign: "Signed answers", on: "In place", off: "Not set yet", env: "Secrets are set on the server, not on this page.",
+  },
+  season: {
+    title: "Sidebar mood", hint: "Seasonal decoration in the learner's menu.", mode: "Mood setting", modes: { off: "Off", auto: "Follow the calendar", pick: "Pick one" }, now: "Showing today", none: "Regular look", choose: "Pick a mood", calendar: "From the calendar", range: "{from} to {to}",
+    own: "Your own moments", ownHint: "These come before the calendar.", add: "Add a moment", item: "Moment {n}", look: "Mood", name: "Greeting", from: "Starts", to: "Ends",
+  },
 };
 export const cms: Record<Locale, Cms> = { id, en };

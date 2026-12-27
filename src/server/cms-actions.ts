@@ -7,6 +7,7 @@ import { readFilters, type LearnerFilters } from "@/lib/learner-filters";
 import { unfair } from "@/lib/sheet/fair";
 import { functionsIn } from "@/lib/sheet/parser";
 import type { Prisma } from "@/generated/prisma/client";
+import { getPlans } from "./berlanggan";
 import { courseShape, exerciseShape, siteShape, slugify, unique } from "./content-schema";
 import { db, type Tx } from "./db";
 import { changeAccess } from "./learners";
@@ -196,9 +197,17 @@ export async function deleteExercise(id: string): Promise<SaveResult<null>> {
 export async function saveSite(input: unknown): Promise<SaveResult<SiteData>> {
   await requireAdmin();
   const parsed = siteShape.safeParse(input);
-  if (!parsed.success) return fail("site");
+  if (!parsed.success) return fail("site", parsed.error.issues[0]?.path.join("."));
   await change((tx) => tx.site.update({ where: { id: 1 }, data: { data: json(parsed.data) } }));
   return { ok: true, data: parsed.data };
+}
+
+/** Looks at the real product, so a typing mistake shows before learners meet it. */
+export async function testBerlanggan(input: string) {
+  await requireAdmin();
+  const slug = siteShape.shape.billing.unwrap().shape.slug.safeParse(input);
+  const plans = slug.success ? await getPlans(slug.data, true) : null;
+  return plans && plans.map(({ name, price, period }) => ({ name, price, period }));
 }
 
 export async function setAccess(userId: string, on: boolean) {

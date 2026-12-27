@@ -5,6 +5,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { lessonKey, lessonsOf, levelPoints, locales } from "@/content/types";
 import { gearLevel, ninjaOf, packNinja, parseNinja } from "@/content/ninja";
+import { billingOf, cleanKey, hasAccess } from "@/lib/billing";
 import { levelFor, practicePoints } from "@/lib/progress";
 import { formatDay } from "@/lib/day";
 import { grade } from "@/lib/sheet/grade";
@@ -13,6 +14,8 @@ import { canPractice, canSeeSolution, lessonGate } from "./access";
 import { auth } from "./auth";
 import { getCatalog } from "./catalog";
 import { db } from "./db";
+import { connect, recheck } from "./license";
+import { settleOrder } from "./orders";
 import { newCode, reward, snapshot } from "./progress";
 import { getUser, requireAdmin } from "./user";
 
@@ -158,27 +161,53 @@ export async function createOrder(locale: string) {
   const l = localeSchema.parse(locale);
   const user = await getUser();
   if (!user) redirect(`/${l}/sign-up?next=${encodeURIComponent(`/${l}/pricing`)}`);
-  if (user.premiumAt) redirect(`/${l}/dashboard`);
-  const { price } = (await getCatalog()).site;
+  if (hasAccess(user) && (!user.premiumUntil || user.byLicense)) redirect(`/${l}/dashboard`);
+  const { site } = await getCatalog();
+  const { provider, period } = billingOf(site);
+  if (provider === "berlanggan") redirect(`/${l}/pricing`);
   const id = await db().$transaction(async (tx) => {
     // Lock the buyer so two clicks cannot create two pending orders.
     await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${user.id} FOR UPDATE`;
     const waiting = await tx.order.findFirst({ where: { userId: user.id, status: "PENDING" } });
-    return (waiting ?? (await tx.order.create({ data: { id: `EH${newCode(8)}`, userId: user.id, amount: price } }))).id;
+    return (waiting ?? (await tx.order.create({ data: { id: `EH${newCode(8)}`, userId: user.id, amount: site.price, period } }))).id;
   });
   redirect(`/${l}/orders/${id}`);
 }
 
 export async function decideOrder(id: string, approve: boolean) {
   const admin = await requireAdmin();
-  await db().$transaction(async (tx) => {
-    const now = new Date();
-    const changed = await tx.order.updateManyAndReturn({
-      where: { id, status: "PENDING" },
-      data: { status: approve ? "PAID" : "REJECTED", decidedAt: now, decidedById: admin.id },
-    });
-    if (approve && changed[0])
-      await tx.user.updateMany({ where: { id: changed[0].userId, premiumAt: null }, data: { premiumAt: now } });
-  });
+  await settleOrder(z.string().max(40).parse(id), z.boolean().parse(approve), admin.id);
   refresh();
+}
+
+/** Five keys in ten minutes, so nobody can guess keys or use up our quota at Berlanggan. */
+async function mayTry(userId: string) {
+  const key = `license:${userId}`;
+  const now = Date.now();
+  const [row] = await db().$queryRaw<{ count: number }[]>`
+    INSERT INTO "RateLimit" (id, key, count, "lastRequest") VALUES (${key}, ${key}, 1, ${now})
+    ON CONFLICT (key) DO UPDATE SET
+      count = CASE WHEN "RateLimit"."lastRequest" < ${now - 600_000} THEN 1 ELSE "RateLimit".count + 1 END,
+      "lastRequest" = CASE WHEN "RateLimit"."lastRequest" < ${now - 600_000} THEN ${now} ELSE "RateLimit"."lastRequest" END
+    RETURNING count`;
+  return row.count <= 5;
+}
+/** Returns the status from Berlanggan, or why it could not be asked. */
+export async function enterLicense(input: string) {
+  const user = await getUser();
+  const key = cleanKey(z.string().max(60).parse(input));
+  if (!user) return "offline";
+  if (!key) return "invalid";
+  if (!(await mayTry(user.id))) return "rate_limited";
+  const status = (await connect(user.id, key)) ?? "offline";
+  refresh();
+  return status;
+}
+export async function checkLicense() {
+  const user = await getUser();
+  if (!user?.license) return "offline";
+  if (!(await mayTry(user.id))) return "rate_limited";
+  const ok = await recheck(user.license);
+  refresh();
+  return ok ? (await db().license.findUnique({ where: { userId: user.id } }))!.status : "offline";
 }

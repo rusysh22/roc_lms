@@ -1,3 +1,5 @@
+import type { Billing } from "@/lib/billing";
+import type { SeasonData } from "./seasons";
 import type { Cells, Formats } from "@/lib/sheet/engine";
 
 export const locales = ["id", "en"] as const;
@@ -79,6 +81,8 @@ export type Course = {
 export type Promo = { title: L; text: L; button: L; href: string; color: Cover };
 export type SiteData = {
   promos?: Promo[];
+  season?: SeasonData;
+  billing?: Billing;
   price: number;
   priceBefore: number;
   whatsapp: string;
