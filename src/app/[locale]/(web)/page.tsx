@@ -9,6 +9,7 @@ import { Showcase } from "@/components/showcase";
 import { Button } from "@/components/ui";
 import type { Locale } from "@/content/types";
 import { messages } from "@/i18n/messages";
+import { billingOf } from "@/lib/billing";
 import { colName } from "@/lib/sheet/parser";
 import { getCatalog } from "@/server/catalog";
 import { getUser } from "@/server/user";
@@ -18,6 +19,7 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
   const t = messages[locale].landing;
   const user = await getUser();
   const catalog = await getCatalog();
+  const billing = billingOf(catalog.site);
   const steps = [BookOpen, Table2, CircleCheckBig, Trophy];
   const colors = ["green", "blue", "red", "amber"];
   const first = `/${locale}/practice/sum-toko-kelontong`;
@@ -99,8 +101,8 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
 
       <section className="border-y bg-surface">
         <div className="wrap grid gap-10 py-16 sm:py-20 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
-          <h2 className="text-3xl leading-tight sm:text-5xl">{t.priceTitle}</h2>
-          <PlanTable locale={locale} owned={Boolean(user?.premiumAt)} />
+          <h2 className="text-3xl leading-tight sm:text-5xl">{t.priceTitles[billing.provider === "berlanggan" ? "plans" : billing.period]}</h2>
+          <PlanTable locale={locale} user={user} />
         </div>
       </section>
 

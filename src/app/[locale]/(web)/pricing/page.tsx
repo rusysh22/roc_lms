@@ -13,5 +13,5 @@ export default async function Page({ params }: Props) {
   const locale = (await params).locale as Locale;
   const t = messages[locale].pricing;
   const user = await getUser();
-  return <div className="wrap max-w-3xl"><PageHead title={t.title} lead={t.lead} /><PlanTable locale={locale} owned={Boolean(user?.premiumAt)} /></div>;
+  return <div className="wrap max-w-3xl"><PageHead title={t.title} lead={t.lead} /><PlanTable locale={locale} user={user} /></div>;
 }

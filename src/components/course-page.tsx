@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { lessonKey, lessonsOf, type Locale } from "@/content/types";
 import { messages } from "@/i18n/messages";
+import { hasAccess } from "@/lib/billing";
 import { lessonGate } from "@/server/access";
 import { getCatalog } from "@/server/catalog";
 import { db } from "@/server/db";
@@ -56,7 +57,7 @@ export async function CoursePage({ params }: Props) {
               {g.title && (
                 <div className="mb-3 flex items-center justify-between gap-4">
                   <h2 className="flex items-center gap-3 text-xl"><span className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-foreground text-base text-background">{i + 1}</span>{g.title}</h2>
-                  {!user?.premiumAt && <Badge tone={g.free ? "ok" : "off"} icon={g.free ? LockOpen : Lock}>{g.free ? t.courses.freeModule : t.paid}</Badge>}
+                  {!hasAccess(user) && <Badge tone={g.free ? "ok" : "off"} icon={g.free ? LockOpen : Lock}>{g.free ? t.courses.freeModule : t.paid}</Badge>}
                 </div>
               )}
               <ol className="panel divide-y overflow-hidden">

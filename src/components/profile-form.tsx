@@ -13,7 +13,7 @@ import { Ninja } from "./ninja";
 import { NinjaCardButton } from "./ninja-card";
 import { Badge, Button } from "./ui";
 
-export function ProfileForm({ user, look: first, level }: { user: { id: string; name: string; email: string; board: boolean; admin: boolean; premium: boolean }; look: NinjaLook; level: number }) {
+export function ProfileForm({ user, look: first, level }: { user: { id: string; name: string; email: string; board: boolean; admin: boolean; premium: boolean; until?: string }; look: NinjaLook; level: number }) {
   const { locale, t } = useLocale();
   const [s, n] = [t.settings, t.ninja];
   const [look, setLook] = useState(first);
@@ -67,7 +67,7 @@ export function ProfileForm({ user, look: first, level }: { user: { id: string; 
           <dl className="grid gap-4 border-t pt-5 sm:grid-cols-2">
             <div><dt className="mb-1 text-sm text-muted-foreground">{s.email}</dt><dd className="font-semibold break-all">{user.email}</dd></div>
             <div><dt className="mb-1 text-sm text-muted-foreground">{s.access}</dt><dd className="flex flex-wrap items-center gap-3">
-              {user.admin ? <Badge tone="info" icon={ShieldCheck}>{n.owner}</Badge> : user.premium ? <Badge tone="ok" icon={KeyRound}>{s.fullAccess}</Badge> : <><Badge tone="off" icon={Sprout}>{s.freeAccess}</Badge><Link className="link inline-flex items-center gap-1.5" href={`/${locale}/pricing`}><Tag aria-hidden="true" className="size-4" />{t.practice.lockedCta}</Link></>}
+              {user.admin ? <Badge tone="info" icon={ShieldCheck}>{n.owner}</Badge> : user.premium ? <><Badge tone="ok" icon={KeyRound}>{s.fullAccess}</Badge>{user.until && <span className="font-medium">{fill(t.pricing.until, { date: user.until })}</span>}</> : <><Badge tone="off" icon={Sprout}>{s.freeAccess}</Badge><Link className="link inline-flex items-center gap-1.5" href={`/${locale}/pricing`}><Tag aria-hidden="true" className="size-4" />{t.practice.lockedCta}</Link></>}
             </dd></div>
           </dl>
           <Button size="lg" busy={pending} className="max-sm:w-full">{s.save}</Button>
