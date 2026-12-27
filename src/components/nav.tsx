@@ -281,7 +281,7 @@ export function WebNav({ user }: { user: NavUser }) {
         {links.map((l) => <Link key={l.href} href={l.href} aria-current={path === l.href ? "page" : undefined} className="rounded-md px-3.5 py-2.5 font-semibold text-navbar-muted hover:bg-navbar-hover hover:text-navbar-foreground aria-[current=page]:text-navbar-foreground">{l.label}</Link>)}
       </nav>
       <div className="flex items-center gap-1">
-        <Preferences />
+        <div data-tight=""><Preferences /></div>
         {user ? (
           <Link href={`/${locale}/dashboard`} className="ml-1 flex min-h-11 items-center gap-2 rounded-md bg-accent px-4 font-bold whitespace-nowrap text-accent-foreground hover:bg-accent-hover"><LayoutGrid aria-hidden="true" className="size-4.5" /><span className="max-sm:sr-only">{t.nav.app}</span></Link>
         ) : (

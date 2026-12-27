@@ -328,6 +328,12 @@
 .flip-in > span + span { transform: rotateY(180deg); }
 .flip:is(:hover, :focus-visible, [data-on]) .flip-in { transform: rotateY(180deg); }
 
+/* Someone is typing. */
+.chat-dots { display: inline-flex; gap: 5px; padding-top: 10px; }
+.chat-dots i { width: 9px; height: 9px; background: var(--primary); animation: dot 900ms ease-in-out infinite alternate; }
+.chat-dots i:nth-child(2) { animation-delay: 180ms; }
+.chat-dots i:nth-child(3) { animation-delay: 360ms; }
+@keyframes dot { to { transform: translateY(-6px); opacity: 0.4; } }
 /* Course badges: metal (m) and enamel (e) per rank. */
 [data-tier="genin"] { --m1: #ffe2c4; --m2: #d78a4d; --m3: #7d4119; --e1: #1b7a4a; --e2: #06291a; }
 [data-tier="chunin"] { --m1: #ffffff; --m2: #b4c2cf; --m3: #55677a; --e1: #2f62d9; --e2: #0a1c4d; }

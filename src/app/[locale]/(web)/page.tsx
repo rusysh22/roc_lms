@@ -2,6 +2,7 @@ import { ArrowRight, BookOpen, CircleCheckBig, Table2, Trophy } from "lucide-rea
 import Image from "next/image";
 import Link from "next/link";
 import { CheckDemo } from "@/components/check-demo";
+import { HeroChat } from "@/components/hero-chat";
 import { CourseGrid } from "@/components/course-grid";
 import { PlanTable } from "@/components/plan-table";
 import { mascot, Ninja } from "@/components/ninja";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui";
 import type { Locale } from "@/content/types";
 import { messages } from "@/i18n/messages";
 import { billingOf } from "@/lib/billing";
+import { rupiah } from "@/lib/pricing";
 import { colName } from "@/lib/sheet/parser";
 import { getCatalog } from "@/server/catalog";
 import { getUser } from "@/server/user";
@@ -51,6 +53,7 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
             <Showcase />
             <p className="w-fit bg-surface px-1 text-sm text-muted-foreground">{t.sheetHint}</p>
           </div>
+          <HeroChat courses={catalog.courses.length} cases={catalog.cases.length} price={billing.provider === "berlanggan" ? null : `${rupiah(catalog.site.price)} ${messages[locale].pricing.per[billing.period]}`} pivot={Boolean(catalog.course("pivot-table"))} />
         </div>
       </section>
 
