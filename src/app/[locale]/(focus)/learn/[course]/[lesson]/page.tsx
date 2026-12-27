@@ -1,10 +1,11 @@
-import { ArrowLeft, Check, Lock } from "lucide-react";
+import { Check, Lock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Quiz } from "@/components/quiz";
 import { ReadBar, Reading } from "@/components/reading";
 import { Practice } from "@/components/practice";
+import { Crumb } from "@/components/crumb";
 import { Bar } from "@/components/ui";
 import { coursePath } from "@/components/course-path";
 import { lessonKey, lessonsOf, levelPoints, type Course, type Locale } from "@/content/types";
@@ -52,7 +53,7 @@ export default async function Page({ params }: Props) {
     ? { href: `/${locale}/learn/${courseSlug}/${after.lesson.slug}`, label: isCase ? t.lesson.nextStage : t.lesson.next }
     : { href: home, label: isCase ? t.lesson.backCase : t.lesson.back };
   const complete = done.has(lessonKey(courseSlug, slug));
-  const back = <Link href={home} className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft aria-hidden="true" className="size-4" />{course.title[locale]}</Link>;
+  const back = <Crumb href={home} label={course.title[locale]} />;
 
   if (lesson.type === "practice") {
     const ex = catalog.anyExercise(lesson.exercise);
@@ -89,8 +90,8 @@ export default async function Page({ params }: Props) {
           ))}
         </nav>
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col lg:overflow-y-auto">
-        <article key={slug} className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:px-6 lg:py-12">
+      <div className="flex min-w-0 flex-1 flex-col lg:overflow-y-auto" data-scroll="">
+        <article key={slug} className="anim-rise mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:px-6 lg:py-12">
           <div className="lg:hidden">{back}</div>
           <h1 className="text-3xl leading-tight sm:text-4xl">{lesson.title[locale]}</h1>
           {lesson.type === "read" ? (
@@ -99,7 +100,7 @@ export default async function Page({ params }: Props) {
             <Quiz course={courseSlug} lesson={slug} next={next} questions={lesson.questions.map(({ q, options }) => ({ q: q[locale], options: options.map((o) => o[locale]) }))} />
           )}
         </article>
-        {lesson.type === "read" && <ReadBar key={slug} course={courseSlug} lesson={slug} next={next} done={complete} minutes={lesson.minutes} />}
+        {lesson.type === "read" && <ReadBar key={`bar-${slug}`} course={courseSlug} lesson={slug} next={next} done={complete} minutes={lesson.minutes} />}
       </div>
     </div>
   );

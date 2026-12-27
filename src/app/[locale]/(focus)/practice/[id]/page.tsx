@@ -1,7 +1,8 @@
-import { ArrowLeft, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { Crumb } from "@/components/crumb";
 import { Practice } from "@/components/practice";
 import { Button, Rich } from "@/components/ui";
 import { levelPoints, type Locale } from "@/content/types";
@@ -28,7 +29,7 @@ export default async function Page({ params }: Props) {
   if (story) redirect(`/${locale}/cases/${story}`);
   const t = messages[locale].practice;
   const all = `/${locale}/practice`;
-  const back = <Link href={all} className="mb-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft aria-hidden="true" className="size-4" />{t.all}</Link>;
+  const back = <Crumb href={all} label={t.all} />;
   if (!canPractice(user, ex))
     return (
       <div className="wrap py-10">

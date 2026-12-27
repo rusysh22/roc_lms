@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { checkQuiz } from "@/server/actions";
 import { cn } from "@/lib/cn";
+import { useDraft } from "@/lib/draft";
 import { useLocale } from "./locale";
 import { toast, useNudge } from "./feedback";
 import { Party } from "./party";
@@ -16,6 +17,7 @@ export function Quiz({ course, lesson, questions, next }: { course: string; less
   const { locale, t } = useLocale();
   const router = useRouter();
   const [picks, setPicks] = useState<(number | null)[]>(() => questions.map(() => null));
+  useDraft(`quiz:${course}/${lesson}`, picks, (kept) => { if (kept.length === questions.length) setPicks(kept); });
   const [result, setResult] = useState<Result | null>(null);
   const [party, setParty] = useState(false);
   const list = useRef<HTMLDivElement>(null);

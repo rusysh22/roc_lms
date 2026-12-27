@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import type { Block, Locale } from "@/content/types";
+import { useDraft } from "@/lib/draft";
 import { completeReading } from "@/server/actions";
 import type { Reward } from "@/server/progress";
 import { useLocale } from "./locale";
@@ -65,6 +66,7 @@ export function ReadBar({ course, lesson, next, done, minutes }: { course: strin
   const router = useRouter();
   const total = minutes * 60;
   const [left, setLeft] = useState(done ? 0 : total);
+  useDraft(`time:${course}/${lesson}`, left, (kept) => { if (!done) setLeft(Math.min(total, kept)); });
   const [reward, setReward] = useState<Reward | null>(null);
   const [party, setParty] = useState(false);
   const [pending, start] = useTransition();
