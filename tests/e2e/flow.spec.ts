@@ -173,7 +173,7 @@ test("password reset request, sign out, sign in, open redirect", async ({ page }
   await expect(page.getByRole("alert").filter({ hasText: "tidak cocok" })).toBeVisible();
   await page.getByLabel(/Kata sandi/).fill("rahasia-panjang");
   await page.getByRole("button", { name: "Masuk" }).click();
-  await expect(page).toHaveURL(/localhost.*\/id\/welcome/);
+  await expect(page).toHaveURL(/localhost.*\/id\/dashboard/);
 });
 
 test("case study: free first stage, then full access opens the rest", async ({ page }) => {

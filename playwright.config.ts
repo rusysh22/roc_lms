@@ -16,7 +16,9 @@ export default defineConfig({
   fullyParallel: true,
   workers: 4,
   timeout: 45_000,
-  use: { baseURL: process.env.BASE_URL ?? `http://localhost:${port}`, trace: "retain-on-failure", locale: "id-ID", contextOptions: { reducedMotion: "reduce" } },
+  use: { baseURL: process.env.BASE_URL ?? `http://localhost:${port}`, trace: "retain-on-failure", locale: "id-ID", // The tutorial has its own test and stays closed everywhere else.
+    storageState: { cookies: [], origins: [{ origin: process.env.BASE_URL ?? "http://localhost:3410", localStorage: [{ name: "eh_tours", value: "off" }] }] },
+    contextOptions: { reducedMotion: "reduce" } },
   projects: [
     { name: "desktop", testIgnore: /mobile/, use: { ...devices["Desktop Chrome"], viewport: { width: 1360, height: 860 } } },
     { name: "mobile", testMatch: /mobile/, use: { ...devices["Pixel 7"] } },

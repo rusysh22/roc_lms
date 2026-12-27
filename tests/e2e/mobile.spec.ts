@@ -16,12 +16,15 @@ test("mobile: solve with taps and symbol keys", async ({ page }) => {
   await expect(page.getByTestId("feedback")).toContainText("Benar");
 });
 
-test("mobile: no page scrolls sideways", async ({ page }) => {
+for (const [part, paths] of Object.entries({
+  public: ["", "/courses", "/courses/excel-dari-nol", "/practice", "/practice/kasus-rekap-kafe", "/practice/kasus-slip-gaji", "/functions", "/functions/sumifs", "/leaderboard"],
+  learner: ["/pricing", "/welcome", "/progress", "/settings", "/learn/excel-dari-nol/sel-dan-alamat", "/dashboard", "/cases", "/cases/kafe-senja", "/privacy", "/terms"],
+  owner: ["/admin", "/admin/orders", "/admin/courses", "/admin/courses/excel-dari-nol", "/admin/cases", "/admin/cases/kafe-senja", "/admin/exercises", "/admin/exercises/if-lulus", "/admin/learners", "/admin/settings"],
+})) test(`mobile: no ${part} page scrolls sideways`, async ({ page }) => {
   const email = await signUp(page);
   await sql(`UPDATE "User" SET role = 'ADMIN' WHERE email = $1`, [email]);
   await page.setViewportSize({ width: 360, height: 740 });
-  for (const path of ["", "/courses", "/courses/excel-dari-nol", "/practice", "/practice/kasus-rekap-kafe", "/practice/kasus-slip-gaji", "/functions", "/functions/sumifs", "/leaderboard", "/pricing", "/welcome", "/progress", "/settings", "/learn/excel-dari-nol/sel-dan-alamat", "/dashboard", "/cases", "/cases/kafe-senja", "/privacy", "/terms",
-    "/admin", "/admin/orders", "/admin/courses", "/admin/courses/excel-dari-nol", "/admin/cases", "/admin/cases/kafe-senja", "/admin/exercises", "/admin/exercises/if-lulus", "/admin/learners", "/admin/settings"]) {
+  for (const path of paths) {
     await page.goto(`/id${path}`, { waitUntil: "networkidle" });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
     // Content cut off at the edge does not scroll, so cards are measured too.
