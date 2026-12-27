@@ -12,6 +12,7 @@ import { siteShape, slugify, unique } from "./content-schema";
 import { db } from "./db";
 import { sendInvoice, mailInvoice } from "./invoice";
 import { changeAccess } from "./learners";
+import { createLearner } from "./new-learner";
 import { openOrder, settleOrder } from "./orders";
 import { blankCourse, blankExercise, change, fail, json, storeCourse, storeExercise, usedIn, type SaveResult } from "./store";
 import { requireAdmin } from "./user";
@@ -128,6 +129,20 @@ export async function testBerlanggan(input: string) {
   const slug = siteShape.shape.billing.unwrap().shape.slug.safeParse(input);
   const plans = slug.success ? await getPlans(slug.data, true) : null;
   return plans && plans.map(({ name, price, period }) => ({ name, price, period }));
+}
+
+const newLearner = z.object({
+  name: z.string().trim().min(2).max(80), email: z.email().max(254).transform((e) => e.toLowerCase()), note: z.string().trim().max(2000),
+  password: z.string().min(10).max(128).nullable(), access: z.enum(["free", "forever", "until"]), until: z.iso.date().or(z.literal("")),
+}).refine((d) => d.access !== "until" || d.until >= jakartaDay(), { path: ["until"] });
+/** An account the owner makes. Without a password the answer holds an invitation link. */
+export async function addLearner(l: string, input: z.input<typeof newLearner>): Promise<SaveResult<{ id: string; link: string | null; sent: boolean }>> {
+  await requireAdmin();
+  const form = newLearner.safeParse(input);
+  if (!form.success) { const at = String(form.error.issues[0]?.path[0]); return fail(at === "email" ? "mail" : at); }
+  const { access, until, ...rest } = form.data;
+  const made = await createLearner({ ...rest, locale: locale(l), full: access !== "free", until: access === "until" ? new Date(`${until}T23:59:59+07:00`) : null });
+  return made ? { ok: true, data: made } : fail("email");
 }
 
 /** The owner's private note about a learner. */

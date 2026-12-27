@@ -1,4 +1,4 @@
-import { ChartPie } from "lucide-react";
+import { ChartPie, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { Learners } from "@/components/cms/learners";
 import { Button, formatDay, PageHead } from "@/components/ui";
@@ -6,6 +6,7 @@ import { ninjaOf } from "@/content/ninja";
 import type { Locale } from "@/content/types";
 import { cms } from "@/i18n/cms";
 import { hasAccess } from "@/lib/billing";
+import { formatShort } from "@/lib/day";
 import { readFilters } from "@/lib/learner-filters";
 import { jakartaDay, levelFor } from "@/lib/progress";
 import { listLearners } from "@/server/learners";
@@ -29,9 +30,9 @@ export default async function Page({ params, searchParams }: Props) {
   };
   return (
     <div className="wrap">
-      <PageHead title={nav.learners}><Button asChild variant="outline"><Link href={`/${locale}/admin/learners/market`}><ChartPie aria-hidden="true" />{insight.market}</Link></Button></PageHead>
+      <PageHead title={nav.learners}><div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link href={`/${locale}/admin/learners/market`}><ChartPie aria-hidden="true" />{insight.market}</Link></Button><Button asChild><Link href={`/${locale}/admin/learners/new`}><UserPlus aria-hidden="true" />{c.add}</Link></Button></div></PageHead>
       <Learners counts={counts} total={total} pages={pages} filters={{ ...asked, page }} rows={rows.map((u) => ({
-        id: u.id, name: u.name, email: u.email, owner: u.role === "ADMIN", paid: hasAccess(u), until: hasAccess(u) && u.premiumUntil ? formatDay(u.premiumUntil, locale) : undefined, waiting: u.waiting, look: ninjaOf(u),
+        id: u.id, name: u.name, email: u.email, owner: u.role === "ADMIN", paid: hasAccess(u), until: hasAccess(u) && u.premiumUntil ? formatShort(u.premiumUntil, locale) : undefined, waiting: u.waiting, look: ninjaOf(u),
         points: u.points, level: levelFor(u.points).level, last: since(u.last), joined: formatDay(u.createdAt, locale),
       }))} />
     </div>

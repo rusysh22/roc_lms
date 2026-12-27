@@ -1,4 +1,4 @@
-import { ArrowLeft, Award, Check, Circle, Clock, Mail, MessageCircle, ShieldCheck, X } from "lucide-react";
+import { ArrowLeft, Award, Check, Circle, Clock, Mail, MessageCircle, Plus, ShieldCheck, X } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -20,6 +20,7 @@ import { cms } from "@/i18n/cms";
 import { fill, messages } from "@/i18n/messages";
 import { hasAccess } from "@/lib/billing";
 import { cn } from "@/lib/cn";
+import { invoiceNo } from "@/lib/invoice";
 import { rupiah } from "@/lib/pricing";
 import { jakartaDay } from "@/lib/progress";
 import { getCatalog } from "@/server/catalog";
@@ -44,7 +45,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const full = hasAccess(user);
   const started = catalog.all.map((x) => { const list = lessonsOf(x); return { x, n: list.filter((y) => s.done.has(lessonKey(x.slug, y.lesson.slug))).length, all: list.length }; }).filter((x) => x.n > 0).sort((a, b) => b.n / b.all - a.n / a.all);
   const won = user.badges.map((b) => ({ ...b, course: b.badgeId.startsWith("course:") ? catalog.anyCourse(b.badgeId.slice(7)) : undefined, plain: badges.find((x) => x.id === b.badgeId) }));
-  const facts: [string, string | number][] = [[i.facts.spent, rupiah(d.spent)], [i.facts.points, num(s.points)], [i.facts.solved, num(s.solved.size)], [i.facts.streak, `${s.streak.longest} ${t.progress.days}`], [i.facts.days, num(s.days.size)], [i.facts.tries, num(d.tries)], [i.facts.hints, num(d.hints)], [i.facts.solutions, num(d.solutions)]];
+  const facts: [string, string | number][] = [[i.facts.spent, rupiah(d.spent)], [i.facts.points, num(s.points)], [i.facts.solved, num(s.solved.size)], [i.facts.streak, s.streak.longest.toLocaleString(locale === "id" ? "id-ID" : "en-GB", { style: "unit", unit: "day", unitDisplay: "long" })], [i.facts.days, num(s.days.size)], [i.facts.tries, num(d.tries)], [i.facts.hints, num(d.hints)], [i.facts.solutions, num(d.solutions)]];
   return (
     <div className="wrap pt-6 sm:pt-10">
       <Link href={`/${locale}/admin/learners`} className="link inline-flex min-h-11 items-center gap-2"><ArrowLeft aria-hidden="true" className="size-4.5" />{i.back}</Link>
@@ -66,7 +67,8 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         </ol>}
       </header>
 
-      <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">{facts.map(([name, v]) => <div key={name} className="panel flex flex-col-reverse justify-end p-4"><dt className="text-sm font-medium text-muted-foreground">{name}</dt><dd className="text-xl font-bold tabular-nums">{v}</dd></div>)}</dl>
+      {/* One sheet instead of eight small boxes, so a long amount or a long name always stays on one line. */}
+      <dl className="panel mt-5 grid gap-px overflow-clip bg-border sm:grid-cols-2 lg:grid-cols-4">{facts.map(([name, v]) => <div key={name} className="flex min-h-13 items-center justify-between gap-3 bg-surface px-4 whitespace-nowrap"><dt className="font-medium text-muted-foreground">{name}</dt><dd className="font-bold tabular-nums">{v}</dd></div>)}</dl>
 
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-[22rem_1fr]">
         <div className="grid min-w-0 gap-5">
@@ -84,8 +86,9 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           <Card title={i.access}>
             {user.role === "ADMIN" ? <Badge tone="info" icon={ShieldCheck}>{t.ninja.owner}</Badge> : <div className="flex flex-wrap items-center gap-x-3"><AccessSwitch id={user.id} name={user.name} on={full} /><span className="font-semibold">{full ? (user.premiumUntil ? fill(t.pricing.until, { date: formatDay(user.premiumUntil, locale) }) : i.forever) : t.settings.freeAccess}</span></div>}
             {user.license && <p className="mt-2 border-t pt-3 font-medium">{i.license}: <b>{user.license.status}</b>{user.license.expiresAt && <span className="block text-sm text-muted-foreground">{fill(i.licenseUntil, { date: formatDay(user.license.expiresAt, locale) })}</span>}</p>}
-            {user.orders.length ? <Paged size={5} className="mt-3 divide-y border-t">{user.orders.map((x) => <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-3"><span><span className="block font-bold">{rupiah(x.amount)}</span><span className="text-sm text-muted-foreground"><span className="mono">{x.id}</span>, {formatDay(x.createdAt, locale)}</span></span><Badge tone={x.status === "PAID" ? "ok" : x.status === "PENDING" ? "wait" : "bad"} icon={x.status === "PAID" ? Check : x.status === "PENDING" ? Clock : X}>{t.order.status[x.status]}</Badge></li>)}</Paged> : <p className="mt-3 border-t pt-3 text-muted-foreground">{i.noOrders}</p>}
+            {user.orders.length ? <Paged size={5} className="mt-3 divide-y border-t">{user.orders.map((x) => <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-3"><span><span className="block font-bold">{rupiah(x.amount)}</span><span className="text-sm text-muted-foreground"><Link href={`/${locale}/admin/orders/${x.id}`} className="link mono">{invoiceNo(x)}</Link>, {formatDay(x.createdAt, locale)}</span></span><Badge tone={x.status === "PAID" ? "ok" : x.status === "PENDING" ? "wait" : "bad"} icon={x.status === "PAID" ? Check : x.status === "PENDING" ? Clock : X}>{t.order.status[x.status]}</Badge></li>)}</Paged> : <p className="mt-3 border-t pt-3 text-muted-foreground">{i.noOrders}</p>}
           </Card>
+          {user.role !== "ADMIN" && <Button asChild variant="outline"><Link href={`/${locale}/admin/orders/new?learner=${user.id}`}><Plus aria-hidden="true" />{c.orders.add}</Link></Button>}
           <NoteForm id={user.id} note={user.ownerNote} />
         </div>
 

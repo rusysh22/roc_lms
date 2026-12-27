@@ -40,7 +40,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
     <div className="wrap pt-6 sm:pt-10">
       <Link href={`/${locale}/admin/learners`} className="link inline-flex min-h-11 items-center gap-2"><ArrowLeft aria-hidden="true" className="size-4.5" />{i.back}</Link>
       <div className="[&>header]:pt-2"><PageHead title={i.market} /></div>
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">{facts.map(([name, v]) => <div key={name} className="panel flex flex-col-reverse justify-end p-5"><dt className="font-semibold text-muted-foreground">{name}</dt><dd className="text-2xl font-bold break-words tabular-nums">{v}</dd></div>)}</dl>
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">{facts.map(([name, v]) => <div key={name} className="panel flex flex-col-reverse justify-end p-4 xl:p-5"><dt className="font-semibold text-muted-foreground">{name}</dt><dd className="text-xl font-bold whitespace-nowrap tabular-nums xl:text-2xl">{v}</dd></div>)}</dl>
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <Card title={i.funnel}><Bars of={total} rows={stages.map((s) => ({ key: s, name: i.stages[s], n: m.funnel[s] }))} /></Card>
         <Card title={i.growth}><Plot type="column" plain title={i.growth} data={{ labels: m.joined.map((x) => new Date(`${x.month}-01`).toLocaleDateString(tag, { month: "short", timeZone: "UTC" })), series: [{ name: i.learners, values: m.joined.map((x) => x.n) }] }} /></Card>

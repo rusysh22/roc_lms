@@ -1,5 +1,5 @@
 "use client";
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown, Clock, KeyRound, Lock, RotateCcw, Search, ShieldCheck, Trophy, X } from "lucide-react";
+import { ChevronRight, Clock, KeyRound, Lock, RotateCcw, Search, ShieldCheck, Trophy, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -17,6 +17,7 @@ import { ScrollBox } from "../pager";
 import { Badge, Button } from "../ui";
 import { useCms } from "./fields";
 import { AccessSwitch } from "./lists";
+import { SortHead, TablePager } from "./table";
 
 export type LearnerRow = { id: string; name: string; email: string; owner: boolean; paid: boolean; until?: string; waiting: boolean; look: NinjaLook; points: number; level: number; last: string; joined: string };
 const box = "size-5 shrink-0 cursor-pointer accent-primary";
@@ -71,12 +72,7 @@ export function Learners({ rows, counts, total, pages, filters: f }: { rows: Lea
   };
 
   const head = (sort: LearnerFilters["sort"], className?: string) => {
-    const Icon = f.sort !== sort ? ChevronsUpDown : f.dir === "asc" ? ArrowUp : ArrowDown;
-    return (
-      <th scope="col" aria-sort={f.sort === sort ? (f.dir === "asc" ? "ascending" : "descending") : "none"} className={cn("p-0", className)}>
-        <button type="button" onClick={() => go(nextSort(f, sort))} className={cn("flex min-h-12 w-full items-center gap-1.5 px-3 font-bold hover:text-primary-text", f.sort === sort ? "text-primary-text" : "text-muted-foreground")}>{l.columns[sort]}<Icon aria-hidden="true" className="size-4 shrink-0" /></button>
-      </th>
-    );
+    return <SortHead label={l.columns[sort]} dir={f.sort === sort ? f.dir : null} onClick={() => go(nextSort(f, sort))} className={className} />;
   };
 
   return (
@@ -115,7 +111,7 @@ export function Learners({ rows, counts, total, pages, filters: f }: { rows: Lea
                       <div className="flex min-w-0 items-center gap-3">
                         <NinjaCardButton id={r.id} label={`${t.ninja.card}: ${r.name}`} className="shrink-0"><Ninja look={r.look} className="size-11" /></NinjaCardButton>
                         <div className="min-w-0">
-                          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-bold break-words"><Link href={`/${locale}/admin/learners/${r.id}`} aria-label={`${c.insight.open}: ${r.name}`} className="hover:text-primary-text hover:underline">{r.name}</Link>{r.owner && <Badge tone="info" icon={ShieldCheck}>{t.ninja.owner}</Badge>}{r.waiting && <Link href={`/${locale}/admin/orders`}><Badge tone="wait" icon={Clock} className="hover:underline">{l.statuses.waiting}</Badge></Link>}</p>
+                          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-bold break-words"><Link onClick={() => clearTimeout(timer.current)} href={`/${locale}/admin/learners/${r.id}`} aria-label={`${c.insight.open}: ${r.name}`} className="hover:text-primary-text hover:underline">{r.name}</Link>{r.owner && <Badge tone="info" icon={ShieldCheck}>{t.ninja.owner}</Badge>}{r.waiting && <Link onClick={() => clearTimeout(timer.current)} href={`/${locale}/admin/orders?q=${encodeURIComponent(r.email)}&status=PENDING`}><Badge tone="wait" icon={Clock} className="hover:underline">{l.statuses.waiting}</Badge></Link>}</p>
                           <p className="text-sm break-all text-muted-foreground">{r.email}</p>
                           <p className="mt-0.5 flex flex-wrap gap-x-4 text-sm font-semibold lg:hidden"><span className="flex items-center gap-1"><Trophy aria-hidden="true" className="size-4 text-points" />{num(r.points)}<span className="sr-only">{t.points}</span></span><span className="flex items-center gap-1"><Clock aria-hidden="true" className="size-4 text-muted-foreground" /><span className="sr-only">{l.columns.active}</span>{r.last}</span></p>
                         </div>
@@ -124,8 +120,8 @@ export function Learners({ rows, counts, total, pages, filters: f }: { rows: Lea
                     <td className="px-3 max-lg:hidden"><span className="font-bold tabular-nums">{num(r.points)}</span><span className="block text-sm text-muted-foreground">{t.dash.level} {r.level}</span></td>
                     <td className="px-3 font-medium max-lg:hidden">{r.last}</td>
                     <td className="px-3 font-medium max-xl:hidden">{r.joined}</td>
-                    <td className="px-3">{!r.owner && <AccessSwitch id={r.id} name={r.name} on={r.paid} />}{r.until && <span className="block pb-2 text-sm font-medium text-muted-foreground">{fill(t.pricing.until, { date: r.until })}</span>}</td>
-                    <td className="pr-3 max-lg:hidden"><Link href={`/${locale}/admin/learners/${r.id}`} aria-label={`${c.insight.open}: ${r.name}`} title={c.insight.open} className="flex size-11 items-center justify-center rounded-md hover:bg-muted"><ChevronRight aria-hidden="true" className="size-5" /></Link></td>
+                    <td className="px-3">{!r.owner && <AccessSwitch id={r.id} name={r.name} on={r.paid} />}{r.until && <span className="block pb-2 text-sm font-medium whitespace-nowrap text-muted-foreground">{fill(l.until, { date: r.until })}</span>}</td>
+                    <td className="pr-3 max-lg:hidden"><Link onClick={() => clearTimeout(timer.current)} href={`/${locale}/admin/learners/${r.id}`} aria-label={`${c.insight.open}: ${r.name}`} title={c.insight.open} className="flex size-11 items-center justify-center rounded-md hover:bg-muted"><ChevronRight aria-hidden="true" className="size-5" /></Link></td>
                   </tr>
                 );
               })}
@@ -134,16 +130,7 @@ export function Learners({ rows, counts, total, pages, filters: f }: { rows: Lea
         </ScrollBox>
       )}
 
-      {total > sizes[0] && (
-        <nav aria-label={l.pages} className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <Segmented label={l.perPage} value={String(f.size)} onChange={(v) => go({ size: Number(v) as LearnerFilters["size"] })} options={sizes.map((s) => ({ value: String(s), label: s, name: fill(l.sizeOf, { n: s }) }))} />
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="icon" aria-label={l.prev} disabled={f.page <= 1} onClick={() => go({ page: f.page - 1 })}><ChevronLeft aria-hidden="true" /></Button>
-            <span className="px-1 font-semibold tabular-nums">{fill(l.pageOf, { n: num(f.page), total: num(pages) })}</span>
-            <Button variant="outline" size="icon" aria-label={l.next} disabled={f.page >= pages} onClick={() => go({ page: f.page + 1 })}><ChevronRight aria-hidden="true" /></Button>
-          </div>
-        </nav>
-      )}
+      {total > sizes[0] && <TablePager page={f.page} pages={pages} size={f.size} sizes={sizes} onPage={(page) => go({ page })} onSize={(size) => go({ size })} />}
 
       {amount > 0 && (
         <div data-dock="" role="region" aria-label={l.bulk} className="anim-pop sticky bottom-18 z-20 mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-border-strong bg-surface p-3 shadow-xl lg:bottom-4">

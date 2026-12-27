@@ -163,6 +163,7 @@ const id = {
       REJECTED: { subject: "Pesanan belum bisa diproses {no}", body: "Pesananmu belum bisa kami terima. Kamu bisa memesan lagi atau membalas email ini.", button: "Lihat pesanan" },
     },
   },
+  invite: { subject: "Undangan belajar di ExcelHack Academy", body: "Halo {name},\n\nAkunmu sudah dibuat dengan email {email}. Buka tautan ini untuk membuat kata sandi. Tautannya berlaku 7 hari.\n\n{url}" },
   notFound: { title: "Halaman tidak ditemukan", body: "Alamatnya mungkin sudah berubah.", home: "Ke halaman depan" },
   error: { title: "Halaman gagal dimuat", body: "Coba muat ulang. Kemajuanmu tetap aman.", retry: "Muat ulang" },
 };
@@ -331,6 +332,7 @@ const en: Messages = {
       REJECTED: { subject: "Your order could not be processed {no}", body: "We could not accept your order. You can order again or reply to this email.", button: "See the order" },
     },
   },
+  invite: { subject: "Your invitation to ExcelHack Academy", body: "Hello {name},\n\nYour account was made with the email {email}. Open this link to choose a password. It works for 7 days.\n\n{url}" },
   notFound: { title: "Page not found", body: "The address may have changed.", home: "Go to the front page" },
   error: { title: "The page did not load", body: "Try again. Your progress is safe.", retry: "Try again" },
 };
