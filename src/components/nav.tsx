@@ -11,11 +11,13 @@ import { cms } from "@/i18n/cms";
 import { cn } from "@/lib/cn";
 import { signOut } from "@/server/actions";
 import type { NinjaLook } from "@/content/ninja";
+import type { Look } from "@/content/seasons";
 import { ask } from "./feedback";
 import { useLocale } from "./locale";
-import { Ninja } from "./ninja";
 import { NinjaCardButton } from "./ninja-card";
 import { TourButton } from "./tour";
+import { mascot, Ninja } from "./ninja";
+import { Flurry, Garland, Greeting } from "./season";
 import { Languages, Preferences } from "./preferences";
 import { Logo, Mark } from "./ui";
 
@@ -162,7 +164,7 @@ export function GridMenu({ area, user, caseSlugs }: { area: Area; user: NavUser;
 }
 
 /** Looks like a worksheet column: numbered rows, and the current page is the selected cell. */
-export function Sidebar({ area, user, caseSlugs, narrow, focus, stats }: { area: Area; user: NavUser; caseSlugs: string[]; narrow: boolean; focus?: boolean; stats?: React.ReactNode }) {
+export function Sidebar({ area, user, caseSlugs, narrow, focus, stats, festive }: { festive?: { look: Look; title: string } | null;  area: Area; user: NavUser; caseSlugs: string[]; narrow: boolean; focus?: boolean; stats?: React.ReactNode }) {
   const { locale, t } = useLocale();
   const { main, extra } = useMenu(area, user);
   const active = useActive(caseSlugs);
@@ -186,15 +188,18 @@ export function Sidebar({ area, user, caseSlugs, narrow, focus, stats }: { area:
     );
   };
   return (
-    <aside className={cn("no-print sticky top-0 z-40 hidden h-dvh shrink-0 flex-col bg-navbar text-navbar-foreground transition-[width] duration-200 lg:flex", rail ? "w-18" : "w-64")}>
+    <aside data-season={festive?.look} className={cn("no-print sticky top-0 z-40 hidden h-dvh shrink-0 flex-col bg-navbar text-navbar-foreground transition-[width] duration-200 lg:flex", rail ? "w-18" : "w-64")}>
+      {festive && <Flurry look={festive.look} />}
       <div className={cn("flex h-18 shrink-0 items-center justify-between px-4", rail && "justify-center px-0")}>
         <Link href={`/${locale}${area === "cms" ? "/admin" : user ? "/dashboard" : ""}`} aria-label="ExcelHack Academy">{rail ? <Mark className="h-7 w-auto" /> : <Logo sub={area === "cms" ? "studio" : undefined} />}</Link>
         {!rail && <button type="button" onClick={toggle} aria-label={t.nav.collapse} title={t.nav.collapse} className={tool}><PanelLeftClose aria-hidden="true" className="size-5" /></button>}
       </div>
+      {festive && <div className="-mt-1 mb-2"><Garland look={festive.look} count={8} /></div>}
       <MenuButton data-tour="all-menus" title={t.nav.all} aria-label={t.nav.all} className={cn("mx-3 mb-3 flex min-h-11 items-center gap-3 rounded-md bg-accent px-3.5 font-bold text-accent-foreground hover:bg-accent-hover", rail && "justify-center px-0")}><LayoutGrid aria-hidden="true" className="size-5" />{!rail && t.nav.all}</MenuButton>
       <nav data-tour="menu" aria-label={t.nav.main} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-width:thin]">
         <ul className={cn("border-t border-navbar-hover pr-1", rail && "space-y-1 border-t-0 pt-1 pr-0")}>{[...main, ...(area === "cms" || user?.admin ? extra.slice(-1) : [])].map((i, n) => row(i, n + 1))}</ul>
       </nav>
+      {festive && !rail && <Greeting {...festive} ninja={user?.look ?? mascot} className="hidden shrink-0 [@media(min-height:52rem)]:flex" />}
       <div className={cn("shrink-0 space-y-2 border-t border-navbar-hover p-3", rail && "flex flex-col items-center px-0")}>
         {!rail && stats}
         {!focus && rail && <button type="button" onClick={toggle} aria-label={t.nav.expand} title={t.nav.expand} className={tool}><PanelLeftOpen aria-hidden="true" className="size-5" /></button>}

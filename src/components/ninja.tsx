@@ -1,8 +1,23 @@
 import { emblems, type NinjaLook } from "@/content/ninja";
+import type { Look } from "@/content/seasons";
 import { cn } from "@/lib/cn";
 
+const ink = { stroke: "var(--ninja-ink)", strokeWidth: 1.5, strokeLinejoin: "round" as const };
+const cap = <><path d="M29 24q1-15 21-15t21 15z" fill="#15151c" {...ink} /><path d="M29 24h42" stroke="var(--s1)" strokeWidth="3" /></>;
+/** Festive hats, only worn in the sidebar. */
+const hats: Record<Look, React.ReactNode> = {
+  christmas: <><path d="M28 25Q36 1 62 4q17 2 20 20-9-9-16-8 5 4 5 9z" fill="var(--ninja-red)" {...ink} /><rect x="25" y="20" width="50" height="9" rx="4.500" fill="#fff" {...ink} /><circle cx="82" cy="26" r="5.500" fill="#fff" {...ink} /></>,
+  newyear: <><path d="M34 26L52 0l14 26z" fill="var(--s2)" {...ink} /><path d="M41 16l20 1M46 9l11 1" stroke="var(--s1)" strokeWidth="3" /><circle cx="52" cy="3" r="4.500" fill="var(--s1)" /></>,
+  lunar: <><path d="M20 26Q50-6 80 26z" fill="var(--s1)" {...ink} /><path d="M50 10v16M35 16l-4 10M65 16l4 10" {...ink} fill="none" /><circle cx="50" cy="9" r="3.500" fill="var(--ninja-red)" /></>,
+  ramadan: cap,
+  eid: cap,
+  independence: <><path d="M28 24q3-14 22-14t22 14z" fill="var(--ninja-red)" {...ink} /><rect x="26" y="20" width="48" height="8" rx="3" fill="#fff" {...ink} /></>,
+  holiday: <><ellipse cx="50" cy="25" rx="36" ry="6" fill="#e9c46a" {...ink} /><path d="M33 24q0-17 17-17t17 17z" fill="#f3d58a" {...ink} /><path d="M33.500 20h33" stroke="var(--ninja-red)" strokeWidth="4" /></>,
+  spring: <>{[28, 39, 50, 61, 72].map((x, i) => <g key={x} transform={`translate(${x} ${[25, 20, 18, 20, 25][i]})`}><circle r="6" fill={i % 2 ? "var(--s3)" : "var(--s1)"} {...ink} /><circle r="2.200" fill="var(--s2)" /></g>)}</>,
+};
+
 /** Drawn in code so every combination stays sharp and light. Colours are tokens in globals.css. */
-export function Ninja({ look, className, alive, label, bare }: { look: NinjaLook; className?: string; alive?: boolean; label?: string; bare?: boolean }) {
+export function Ninja({ look, className, alive, label, bare, hat }: { hat?: Look;  look: NinjaLook; className?: string; alive?: boolean; label?: string; bare?: boolean }) {
   const mask = `var(--ninja-${look.mask})`;
   const band = `var(--ninja-${look.band})`;
   const line = { stroke: "var(--ninja-ink)", strokeWidth: 3.2, strokeLinecap: "round" as const, fill: "none" };
@@ -29,7 +44,8 @@ export function Ninja({ look, className, alive, label, bare }: { look: NinjaLook
         {look.gear === "shuriken" && <g className={alive ? "ninja-spin" : undefined}><path d="M80 66l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#dfe6e2" stroke="var(--ninja-ink)" strokeWidth="1.5" /><circle cx="80" cy="80" r="2.5" fill="var(--ninja-ink)" /></g>}
         {look.gear === "scroll" && <g transform="rotate(-14 22 82)"><rect x="8" y="74" width="30" height="14" fill="#f3e3bd" stroke="var(--ninja-ink)" strokeWidth="1.5" /><path d="M14 79h18M14 83h12" stroke="var(--ninja-ink)" strokeWidth="1.5" /><rect x="5" y="71" width="5" height="20" rx="2" fill="var(--ninja-red)" /><rect x="36" y="71" width="5" height="20" rx="2" fill="var(--ninja-red)" /></g>}
         {look.gear === "headset" && <g><path d="M22 50V42a28 28 0 0 1 56 0v8" stroke="#dfe6e2" strokeWidth="4" fill="none" /><rect x="16" y="45" width="10" height="17" rx="4" fill="var(--ninja-amber)" /><rect x="74" y="45" width="10" height="17" rx="4" fill="var(--ninja-amber)" /><path d="M21 62c0 8 6 10 15 10" stroke="#dfe6e2" strokeWidth="3" fill="none" /></g>}
-        {look.gear === "crown" && <path d="M32 21l-3-16 11 8 10-11 10 11 11-8-3 16z" fill="var(--ninja-amber)" stroke="var(--ninja-ink)" strokeWidth="1.5" strokeLinejoin="round" />}
+        {hat && hats[hat]}
+        {!hat && look.gear === "crown" && <path d="M32 21l-3-16 11 8 10-11 10 11 11-8-3 16z" fill="var(--ninja-amber)" stroke="var(--ninja-ink)" strokeWidth="1.5" strokeLinejoin="round" />}
       </g>
     </svg>
   );

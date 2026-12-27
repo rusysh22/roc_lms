@@ -139,6 +139,17 @@
   --cover-ink: #181d3d;
 }
 
+/* Festive sidebar, chosen by the owner. Only the navigation wears these, in both themes. --s1 to --s4 paint the ornaments. */
+[data-season] { --navbar-foreground: #ffffff; --s1: #ffd166; --s2: #ff6b57; --s3: #55c98a; --s4: #f3e3bd; }
+[data-season="christmas"] { --navbar: #5e0f1d; --navbar-hover: #7d1a2b; --navbar-muted: #f7d9da; --accent: #ffe08a; --accent-hover: #fff0bf; --accent-foreground: #2b1500; }
+[data-season="newyear"] { --navbar: #2a1458; --navbar-hover: #40237a; --navbar-muted: #ddd2f7; --accent: #ffd166; --accent-hover: #ffe29b; --accent-foreground: #241000; --s2: #ff7ac0; --s3: #7fd6ff; }
+[data-season="lunar"] { --navbar: #7d120a; --navbar-hover: #9c2014; --navbar-muted: #ffdccb; --accent: #ffcf4a; --accent-hover: #ffe08a; --accent-foreground: #2b1200; --s1: #f7b500; --s2: #ff4d38; --s4: #ffe9a8; }
+[data-season="ramadan"] { --navbar: #0a2f42; --navbar-hover: #14495f; --navbar-muted: #c6e0ea; --accent: #f4c95d; --accent-hover: #ffde8c; --accent-foreground: #221500; --s2: #1f8a95; }
+[data-season="eid"] { --navbar: #0b4436; --navbar-hover: #14604d; --navbar-muted: #c9e8dc; --accent: #ffe08a; --accent-hover: #fff0bf; --accent-foreground: #1f1800; --s1: #ffd166; --s2: #f3e3bd; --s3: #9ad86a; --s4: #2f6b22; }
+[data-season="independence"] { --navbar: #8a0f1b; --navbar-hover: #a81e2b; --navbar-muted: #ffdedd; --accent: #ffffff; --accent-hover: #ffe3e1; --accent-foreground: #7a0c16; --s1: #ff5a4f; --s2: #ffffff; }
+[data-season="holiday"] { --navbar: #0b3f66; --navbar-hover: #14598c; --navbar-muted: #cde4f6; --accent: #ffd166; --accent-hover: #ffe29b; --accent-foreground: #241600; --s2: #ff7a59; --s3: #6fd3c7; }
+[data-season="spring"] { --navbar: #651a45; --navbar-hover: #84295d; --navbar-muted: #fbd8e8; --accent: #ffb8d6; --accent-hover: #ffd5e6; --accent-foreground: #3a0a24; --s1: #ffa6cc; --s2: #ffd166; --s3: #ffffff; }
+
 @theme inline {
   --color-background: var(--background);
   --color-task: var(--task);
@@ -293,6 +304,18 @@
 @keyframes ring { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 65%, transparent); } to { box-shadow: 0 0 0 16px transparent; } }
 .tour-bubble { position: absolute; transition: left 380ms cubic-bezier(0.2, 0.7, 0.2, 1), top 380ms cubic-bezier(0.2, 0.7, 0.2, 1); }
 .tour-tail { position: absolute; width: 16px; height: 16px; margin-left: -8px; rotate: 45deg; background: var(--surface); border-radius: 2px; }
+
+/* Festive pieces behind the menu: soft dots that fall, or stars that glow. */
+.season-sway { transform-origin: 16px 5px; animation: sway 3.4s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+.season-flurry i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--s1); opacity: 0.35; animation: glow 4s ease-in-out infinite alternate; }
+.season-flurry i:nth-child(2n) { width: 7px; height: 7px; background: var(--navbar-foreground); opacity: 0.25; }
+.season-flurry[data-falls] i { animation: drift 16s linear infinite; }
+[data-season="christmas"] .season-flurry i { background: #fff; }
+[data-season="spring"] .season-flurry i { width: 9px; height: 7px; border-radius: 80% 10% 80% 10%; }
+[data-season="newyear"] .season-flurry i, [data-season="independence"] .season-flurry i { border-radius: 1px; height: 8px; }
+@keyframes glow { to { opacity: 0.08; } }
+@keyframes drift { from { transform: translate(0, -30vh) rotate(0); } to { transform: translate(18px, 70vh) rotate(300deg); } }
 
 /* Home: a night scene for the ninja. */
 .night { min-height: 13rem; }
