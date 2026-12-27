@@ -1,12 +1,17 @@
 "use client";
-import { ArrowDownToLine, Check, RotateCcw, Undo2 } from "lucide-react";
+import { ArrowDownToLine, Check, CircleAlert, Keyboard, RotateCcw, Undo2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { syntax } from "@/content/syntax";
 import { evaluateSheet, formatValue, type Cells, type Formats } from "@/lib/sheet/engine";
 import { ALL_FUNCTIONS, isErr } from "@/lib/sheet/functions";
+import { cycleLock } from "@/lib/sheet/lock";
 import { addr, colName, parseAddr, shiftFormula, tokenize } from "@/lib/sheet/parser";
 import { cn } from "@/lib/cn";
+import { fill } from "@/i18n/messages";
+import type { Messages } from "@/i18n/messages";
+import { Modal } from "./feedback";
 import { useLocale } from "./locale";
+import { Keys, Tell, type Tip } from "./tell";
 
 type Pos = { c: number; r: number };
 type Edit = {
@@ -18,6 +23,9 @@ type Edit = {
   /** Started by typing over a cell. Arrows then leave the cell or point at others, like in Excel. */
   typed?: boolean;
 };
+/** An address in the formula: where it points, and where it is written. */
+type Ref = ReturnType<typeof box> & { from: number; to: number };
+type TipName = keyof Messages["sheet"]["tips"];
 export type SheetProps = {
   cells: Cells;
   formats?: Formats;
@@ -51,6 +59,16 @@ function complete(raw: string) {
   const open = toks.filter((t) => t.t === "open").length - toks.filter((t) => t.t === "close").length;
   return open > 0 ? raw + ")".repeat(open) : raw;
 }
+/** Formula text with every address in the colour of its outline. */
+function Tinted({ text, refs, near }: { text: string; refs: Ref[]; near: number }) {
+  const out: React.ReactNode[] = [];
+  let at = 0;
+  refs.forEach((r, i) => {
+    out.push(text.slice(at, r.from), <span key={i} className={cn(i === near && "underline decoration-2 underline-offset-3")} style={{ color: `var(--ref-${i % 4})` }}>{text.slice(r.from, r.to)}</span>);
+    at = r.to;
+  });
+  return <>{out}{text.slice(at)}</>;
+}
 /** The function around the caret and which argument the caret is in. */
 function callAt(text: string, caret: number) {
   const stack: { name: string; arg: number }[] = [];
@@ -67,16 +85,22 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
   const { locale, t } = useLocale();
   const [cells, setCells] = useState(start);
   const [past, setPast] = useState<Cells[]>([]);
+  const [future, setFuture] = useState<Cells[]>([]);
   const [active, setActive] = useState<Pos>(() => parseAddr(select ?? targets[0] ?? "A1")!);
   const [end, setEnd] = useState<Pos>(active);
   const [edit, setEdit] = useState<Edit | null>(null);
+  /** The entry that was already saved or dropped. Leaving the input fires once more for it. */
+  const closed = useRef<Edit | null>(null);
   const [caret, setCaret] = useState(0);
   const [hint, setHint] = useState(0);
   const [flash, setFlash] = useState<{ ids: Set<string>; n: number }>({ ids: new Set(), n: 0 });
-  const [notice, setNotice] = useState("");
+  const [refused, setRefused] = useState({ on: false, n: 0 });
+  const [tip, setTip] = useState<Tip | null>(null);
+  const [help, setHelp] = useState(false);
   const grid = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLInputElement>(null);
   const inCell = useRef<HTMLInputElement>(null);
+  const tint = useRef<HTMLDivElement>(null);
   const drag = useRef<"select" | "pick" | "fill" | null>(null);
   const [fillTo, setFillTo] = useState<Pos | null>(null);
   const clip = useRef<{ text: string; from: Pos; raw: string[][] } | null>(null);
@@ -110,21 +134,36 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
   const refs = useMemo(() => {
     if (!source.startsWith("=")) return [];
     const toks = tokenize(source.slice(1), true);
-    const out: ReturnType<typeof box>[] = [];
+    const out: Ref[] = [];
     for (let i = 0; i < toks.length; i++) {
       const a = toks[i].t === "ref" ? parseAddr(toks[i].s) : null;
       if (!a) continue;
       const b = toks[i + 1]?.s === ":" && toks[i + 2]?.t === "ref" ? parseAddr(toks[i + 2].s) : null;
+      const from = toks[i].from + 1;
       if (b) i += 2;
-      out.push(box(a, b ?? a));
+      out.push({ ...box(a, b ?? a), from, to: toks[i].to + 1 });
     }
     return out;
   }, [source]);
 
+  /** The address the caret is in, so its outline can stand out. */
+  const near = edit ? refs.findIndex((r) => caret >= r.from && caret <= r.to) : -1;
+
+  /** The ninja explains a shortcut that worked, right at the cell. */
+  function say(name: TipName, cell = id, more: { text?: string; bad?: boolean } = {}) {
+    const [keys, title, text] = t.sheet.tips[name];
+    setTip((x) => ({ n: (x?.n ?? 0) + 1, cell, keys, title, text: more.text ?? text, bad: more.bad }));
+  }
+  function refuse(cell = id) {
+    setRefused((x) => ({ on: true, n: x.n + 1 }));
+    setTip((x) => ({ n: (x?.n ?? 0) + 1, cell, title: t.sheet.lockedTitle, text: t.sheet.lockedHelp, bad: true }));
+  }
+  const calm = () => setRefused((x) => (x.on ? { ...x, on: false } : x));
+
   function apply(changes: Cells) {
     const allowed = Object.entries(changes).filter(([k]) => !(k in locked));
-    if (allowed.length < Object.keys(changes).length) setNotice(t.sheet.locked);
-    if (!allowed.length) return;
+    if (allowed.length < Object.keys(changes).length) refuse(Object.keys(changes).find((k) => k in locked));
+    if (!allowed.length) return false;
     const next = { ...cells };
     for (const [k, v] of allowed) {
       if (v === "") delete next[k];
@@ -132,6 +171,8 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
     }
     commitState(next);
     setPast((p) => [...p.slice(-49), cells]);
+    setFuture([]);
+    return allowed.length === Object.keys(changes).length;
   }
   function commitState(next: Cells) {
     const now = evaluateSheet(next);
@@ -145,13 +186,24 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
     onChange?.(next);
   }
   function undo() {
-    if (!past.length) return;
+    if (!past.length) return false;
     commitState(past[past.length - 1]);
     setPast(past.slice(0, -1));
+    setFuture((f) => [cells, ...f]);
+    return true;
+  }
+  function redo() {
+    if (!future.length) return false;
+    commitState(future[0]);
+    setFuture(future.slice(1));
+    setPast((p) => [...p, cells]);
+    return true;
   }
   function reset() {
     setEdit(null);
-    setNotice("");
+    calm();
+    setTip(null);
+    setFuture([]);
     setPast((p) => [...p.slice(-49), cells]);
     commitState(Object.keys(locked).length ? locked : start);
   }
@@ -159,7 +211,7 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
   const inside = (p: Pos) => ({ c: Math.min(cols - 1, Math.max(0, p.c)), r: Math.min(rows - 1, Math.max(0, p.r)) });
   function goto(p: Pos, extend = false) {
     const q = inside(p);
-    setNotice("");
+    calm();
     if (!extend) setActive(q);
     setEnd(q);
     reveal(q);
@@ -178,17 +230,15 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
 
   function begin(text: string, at: Edit["at"], typed = false) {
     setTouched(true);
-    if (id in locked) {
-      setNotice(t.sheet.locked);
-      return;
-    }
-    setNotice("");
-    setEnd(active);
+    if (id in locked) return refuse();
+    calm();
+    setTip(null);
     setEdit({ text, at, typed });
     setCaret(text.length);
   }
   function commit(move?: Pos) {
-    if (edit) {
+    if (edit && closed.current !== edit) {
+      closed.current = edit;
       const text = complete(edit.text);
       if (text !== (cells[id] ?? "")) apply({ [id]: text });
       setEdit(null);
@@ -210,7 +260,7 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
   }
   function insert(s: string) {
     if (!edit) {
-      if (id in locked) return setNotice(t.sheet.locked);
+      if (id in locked) return refuse();
       const old = cells[id] ?? "";
       const base = old || (s === "=" ? "" : "=");
       return type(base + s, base.length + s.length);
@@ -238,6 +288,57 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
     type(edit.text.slice(0, from) + ref + edit.text.slice(old ? old.to : caret), to, { from, to, anchor, head: p });
   }
 
+  /** F4: locks the address at the caret, one step further each time. */
+  function lock() {
+    const next = edit && cycleLock(edit.text, caret);
+    if (!next) return say("f4", id, { text: t.sheet.lockNone, bad: true });
+    // An address that was just pointed at can still be replaced by pointing at another cell.
+    type(next.text, next.to, edit.pick && edit.pick.to === caret ? { ...edit.pick, to: next.to } : undefined);
+    say("f4", id, { text: fill(t.sheet.locks[next.lock], { ref: next.ref }) });
+  }
+  /** Alt and equals: adds up the numbers above, or else to the left. */
+  function autoSum() {
+    if (id in locked) return refuse();
+    const run = (c: number, r: number) => {
+      let n = 0;
+      while (active.c - c * (n + 1) >= 0 && active.r - r * (n + 1) >= 0 && typeof value(addr(active.c - c * (n + 1), active.r - r * (n + 1))) === "number") n++;
+      return n;
+    };
+    const [up, left] = [run(0, 1), run(1, 0)];
+    if (!up && !left) return say("sum", id, { text: t.sheet.sumNone, bad: true });
+    const from = up ? addr(active.c, active.r - up) : addr(active.c - left, active.r);
+    begin(`=SUM(${from}:${up ? addr(active.c, active.r - 1) : addr(active.c - 1, active.r)})`, "cell");
+    say("sum");
+  }
+  /** Where Ctrl and an arrow end up: the edge of the filled cells. */
+  function edge(from: Pos, by: Pos) {
+    const has = (p: Pos) => Boolean(cells[addr(p.c, p.r)]);
+    const next = (p: Pos) => ({ c: p.c + by.c, r: p.r + by.r });
+    const ok = (p: Pos) => p.c >= 0 && p.r >= 0 && p.c < cols && p.r < rows;
+    let p = from;
+    if (ok(next(p)) && has(p) && has(next(p))) while (ok(next(p)) && has(next(p))) p = next(p);
+    else do p = ok(next(p)) ? next(p) : p; while (!has(p) && ok(next(p)));
+    return p;
+  }
+  function fillRight() {
+    const s = box(active, end);
+    const changes: Cells = {};
+    for (let r = s.r1; r <= s.r2; r++) for (let c = s.c1 + 1; c <= s.c2; c++) changes[addr(c, r)] = shiftFormula(cells[addr(s.c1, r)] ?? "", c - s.c1, 0);
+    return apply(changes);
+  }
+  /** Ctrl and Enter: the same entry in every selected cell. */
+  function fillAll() {
+    if (!edit) return;
+    closed.current = edit;
+    const s = box(active, end);
+    const text = complete(edit.text);
+    const changes: Cells = {};
+    for (let r = s.r1; r <= s.r2; r++) for (let c = s.c1; c <= s.c2; c++) changes[addr(c, r)] = shiftFormula(text, c - active.c, r - active.r);
+    setEdit(null);
+    if (apply(changes)) say("all");
+    grid.current?.focus({ preventScroll: true });
+  }
+
   function fillRange(target: Pos) {
     const s = box(active, end);
     const down = Math.max(0, target.r - s.r2);
@@ -252,9 +353,10 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
         const from = vertical ? { c: to.c, r: s.r1 + ((n - 1) % height) } : { c: s.c1 + ((n - 1) % width), r: to.r };
         changes[addr(to.c, to.r)] = shiftFormula(cells[addr(from.c, from.r)] ?? "", to.c - from.c, to.r - from.r);
       }
-    apply(changes);
+    const ok = apply(changes);
     setActive({ c: s.c1, r: s.r1 });
     setEnd(vertical ? { c: s.c2, r: s.r2 + down } : { c: s.c2 + right, r: s.r2 });
+    return ok;
   }
   /** Fills through the selection, or down to the next matching empty target. */
   function fillDown() {
@@ -268,7 +370,7 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
     let r = s.r2;
     if (targets.length) while (targets.includes(addr(s.c1, r + 1))) r++;
     else r++;
-    if (r > s.r2 && r < rows) fillRange({ c: s.c2, r });
+    return r > s.r2 && r < rows && fillRange({ c: s.c2, r });
   }
 
   const step: Record<string, Pos> = {
@@ -296,30 +398,71 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
   function onGridKey(e: React.KeyboardEvent) {
     if (edit || e.target !== grid.current) return;
     const ctrl = e.ctrlKey || e.metaKey;
-    if (step[e.key]) {
+    const key = e.key.toLowerCase();
+    if (step[e.key] && ctrl) {
+      setTouched(true);
+      const to = edge(e.shiftKey ? end : active, step[e.key]);
+      goto(to, e.shiftKey);
+      say("edge", addr(to.c, to.r));
+    } else if (e.altKey && e.key === "=") autoSum();
+    else if (e.key === "F4") lock();
+    else if (e.key === "Home") {
+      goto(ctrl ? { c: 0, r: 0 } : { c: 0, r: active.r }, e.shiftKey);
+      if (ctrl) say("home", "A1");
+    } else if (ctrl && key === "a") {
+      const used = Object.keys(cells).map((k) => parseAddr(k)!);
+      setActive({ c: 0, r: 0 });
+      setEnd({ c: Math.max(0, ...used.map((p) => p.c)), r: Math.max(0, ...used.map((p) => p.r)) });
+      say("select", "A1");
+    } else if (step[e.key]) {
       const from = e.shiftKey ? end : active;
       setTouched(true);
       goto({ c: from.c + step[e.key].c, r: from.r + step[e.key].r }, e.shiftKey);
     } else if (e.key === "Enter") goto({ c: active.c, r: active.r + (e.shiftKey ? -1 : 1) });
-    else if (e.key === "F2") begin(cells[id] ?? "", "cell");
+    else if (e.key === "F2") {
+      begin(cells[id] ?? "", "cell");
+      if (!(id in locked)) say("f2");
+    }
     else if (e.key === "Delete" || e.key === "Backspace") {
       const s = box(active, end);
       const changes: Cells = {};
       for (let r = s.r1; r <= s.r2; r++) for (let c = s.c1; c <= s.c2; c++) if (cells[addr(c, r)]) changes[addr(c, r)] = "";
       apply(changes);
-    } else if (ctrl && e.key.toLowerCase() === "z") undo();
-    else if (ctrl && e.key.toLowerCase() === "d") fillDown();
+    } else if (ctrl && (key === "y" || (key === "z" && e.shiftKey))) {
+      if (redo()) say("redo");
+    } else if (ctrl && key === "z") {
+      if (undo()) say("undo");
+    } else if (ctrl && key === "d") {
+      if (fillDown()) say("down");
+    } else if (ctrl && key === "r" && range.c2 > range.c1) {
+      // With one column selected the browser keeps its own reload.
+      if (fillRight()) say("right");
+    }
     else if (!ctrl && !e.altKey && e.key.length === 1) begin(e.key, "cell", true);
     else return;
     e.preventDefault();
   }
   function onEditKey(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.nativeEvent.isComposing) return;
+    if (e.key === "F4") {
+      lock();
+      return e.preventDefault();
+    }
+    if (e.key === "F2" && edit) {
+      setEdit({ ...edit, typed: !edit.typed });
+      say("f2", id, { text: edit.typed ? undefined : t.sheet.pointing });
+      return e.preventDefault();
+    }
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+      fillAll();
+      return e.preventDefault();
+    }
     if (onEditArrow(e)) return e.preventDefault();
     if (e.key === "Enter") commit({ c: 0, r: e.shiftKey ? -1 : 1 });
     else if (e.key === "Tab" && suggestions.length) accept(suggestions[Math.min(hint, suggestions.length - 1)]);
     else if (e.key === "Tab" && edit) commit({ c: e.shiftKey ? -1 : 1, r: 0 });
     else if (e.key === "Escape") {
+      closed.current = edit;
       setEdit(null);
       grid.current?.focus({ preventScroll: true });
     } else return;
@@ -339,6 +482,15 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
     clip.current = { text, from: { c: s.c1, r: s.r1 }, raw };
     e.clipboardData.setData("text/plain", text);
     e.preventDefault();
+    say("copy");
+  }
+  function onCut(e: React.ClipboardEvent) {
+    if (edit) return;
+    onCopy(e);
+    const s = box(active, end);
+    const changes: Cells = {};
+    for (let r = s.r1; r <= s.r2; r++) for (let c = s.c1; c <= s.c2; c++) if (cells[addr(c, r)]) changes[addr(c, r)] = "";
+    if (Object.keys(changes).length && apply(changes)) say("cut");
   }
   function onPaste(e: React.ClipboardEvent) {
     if (edit) return;
@@ -358,7 +510,7 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
         const raw = (data[si][sj] ?? "").slice(0, 400);
         changes[addr(to.c, to.r)] = own ? shiftFormula(raw, to.c - own.from.c - sj, to.r - own.from.r - si) : raw;
       }
-    apply(changes);
+    if (apply(changes)) say("paste");
     e.preventDefault();
   }
 
@@ -370,6 +522,7 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
       return;
     }
     setTouched(true);
+    setTip(null);
     if (target.closest("[data-handle]")) {
       drag.current = "fill";
       target.setPointerCapture?.(e.pointerId);
@@ -479,9 +632,10 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
   }
   const call = edit?.text.startsWith("=") && !quoted ? callAt(edit.text, caret) : undefined;
   const current = value(id);
-  const status = notice || (isErr(current) ? (t.sheet.errors[current.err] ?? "") : "");
+  const status = refused.on ? t.sheet.locked : isErr(current) ? (t.sheet.errors[current.err] ?? "") : "";
 
   const range = box(active, end);
+  const many = range.c1 !== range.c2 || range.r1 !== range.r2;
   const filling = fillTo && box(active, { c: Math.max(end.c, fillTo.c), r: Math.max(end.r, fillTo.r) });
   const barText = edit ? edit.text : demoText || (cells[id] ?? "");
   const inputProps = {
@@ -493,7 +647,8 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
     autoCorrect: "off",
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
       const at = e.target === bar.current ? "bar" : "cell";
-      if (!edit && id in locked) return setNotice(t.sheet.locked);
+      if (!edit && id in locked) return refuse();
+      setTip(null);
       setTouched(true);
       setHint(0);
       setEdit({ text: e.target.value, at, typed: edit?.typed });
@@ -501,6 +656,7 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
     },
     onSelect: (e: React.SyntheticEvent<HTMLInputElement>) => setCaret(e.currentTarget.selectionStart ?? 0),
     onKeyDown: onEditKey,
+    onScroll: (e: React.UIEvent<HTMLInputElement>) => { if (e.currentTarget === bar.current && tint.current) tint.current.scrollLeft = e.currentTarget.scrollLeft; },
     onBlur: (e: React.FocusEvent) => {
       if (e.relatedTarget !== bar.current && e.relatedTarget !== inCell.current) commit();
     },
@@ -512,19 +668,26 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
     <div className={cn("flex min-h-0 flex-col overflow-hidden rounded-lg border border-border-strong bg-surface", className)}>
       <div className="flex items-center gap-1 border-b pr-1">
         <span className="mono w-14 shrink-0 border-r py-3 text-center text-xs font-medium" aria-live="polite">{id}</span>
-        <input ref={bar} {...inputProps} onPointerDown={() => setEdit((x) => x && { ...x, typed: false })} aria-label={`${t.sheet.formula} ${id}`} enterKeyHint="done" className="mono h-11 min-w-0 flex-1 bg-transparent px-2 text-base outline-none sm:text-[0.8125rem]" />
+        <div className="relative min-w-0 flex-1" data-tour="formula">
+        {refs.length > 0 && !demoText && <div ref={tint} aria-hidden="true" className="mono pointer-events-none absolute inset-0 overflow-hidden px-2 text-base leading-11 whitespace-pre sm:text-[0.8125rem]"><Tinted text={barText} refs={refs} near={near} /></div>}
+        <input ref={bar} {...inputProps} onPointerDown={() => setEdit((x) => x && { ...x, typed: false })} aria-label={`${t.sheet.formula} ${id}`} enterKeyHint="done" className={cn("mono relative h-11 w-full bg-transparent px-2 text-base outline-none sm:text-[0.8125rem]", refs.length > 0 && !demoText && "text-transparent caret-foreground")} />
+        </div>
         {edit ? (
-          <button type="button" className={cn(tool, "text-primary-text")} onMouseDown={keep} onClick={() => commit({ c: 0, r: 1 })} aria-label={t.sheet.ok}><Check /></button>
+          <>
+            {refs.length > 0 && <button type="button" onMouseDown={keep} onClick={lock} aria-label={`F4: ${t.sheet.tips.f4[1]}`} title={t.sheet.tips.f4[1]} className="mono min-h-10 rounded-md border border-b-3 border-border-strong px-2.5 text-xs font-bold hover:border-primary hover:text-primary-text">F4</button>}
+            <button type="button" className={cn(tool, "text-primary-text")} onMouseDown={keep} onClick={() => commit({ c: 0, r: 1 })} aria-label={t.sheet.ok}><Check /></button>
+          </>
         ) : (
           <>
-            <button type="button" className={tool} onClick={fillDown} aria-label={t.sheet.fill} title={`${t.sheet.fill} (Ctrl+D)`}><ArrowDownToLine /></button>
+            <button type="button" className={tool} onClick={() => { if (fillDown()) say("down"); }} aria-label={t.sheet.fill} title={`${t.sheet.fill} (Ctrl+D)`}><ArrowDownToLine /></button>
             <button type="button" className={tool} onClick={undo} disabled={!past.length} aria-label={t.sheet.undo} title={`${t.sheet.undo} (Ctrl+Z)`}><Undo2 /></button>
             <button type="button" className={tool} onClick={reset} aria-label={t.sheet.reset} title={t.sheet.reset}><RotateCcw /></button>
+            <button type="button" data-tour="keys" className={cn(tool, "pointer-coarse:hidden")} onClick={() => setHelp(true)} aria-label={t.sheet.shortcuts} title={t.sheet.shortcuts}><Keyboard /></button>
           </>
         )}
       </div>
 
-      <div className="flex min-h-9 items-center gap-1 overflow-x-auto border-b bg-surface-2 px-2 text-[0.8125rem] whitespace-nowrap text-muted-foreground" aria-live="polite">
+      <div className={cn("flex min-h-9 items-center gap-1 overflow-x-auto border-b bg-surface-2 px-2 text-[0.8125rem] whitespace-nowrap text-muted-foreground transition-colors", status && !edit && "bg-danger-soft font-semibold text-danger", refused.on && "bg-[#c4301a] text-white")} aria-live="polite">
         {suggestions.length ? (
           suggestions.map((f, i) => (
             <button key={f} type="button" onMouseDown={keep} onClick={() => accept(f)} className={cn("mono rounded-sm px-2 py-1.5 text-xs font-medium text-primary-text hover:bg-primary-soft", i === Math.min(hint, suggestions.length - 1) && "bg-primary-soft ring-1 ring-primary")}>{f}</button>
@@ -538,7 +701,7 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
             )
           </span>
         ) : (
-          <span className={cn(status && "text-danger")}>{status || t.sheet.idle}</span>
+          <span key={refused.on ? refused.n : 0} data-refused={refused.on || undefined} className={cn("flex items-center gap-2", refused.on && "anim-deny")}>{status && <CircleAlert aria-hidden="true" className="size-4.5 shrink-0" />}{status || t.sheet.idle}</span>
         )}
       </div>
 
@@ -549,9 +712,9 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
       </div>
 
       <div
-        ref={grid} role="grid" tabIndex={0} aria-label={t.sheet.label} aria-activedescendant={`cell-${id}`}
+        ref={grid} data-tour="sheet" role="grid" tabIndex={0} aria-label={t.sheet.label} aria-activedescendant={`cell-${id}`}
         className="relative min-h-0 flex-1 overflow-auto outline-none [scrollbar-width:thin]"
-        onKeyDown={onGridKey} onCopy={onCopy} onPaste={onPaste}
+        onKeyDown={onGridKey} onCopy={onCopy} onCut={onCut} onPaste={onPaste}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
         onMouseDown={(e) => { if (!(e.target as HTMLElement).closest("input")) e.preventDefault(); }}
         onClick={onClick}
@@ -580,7 +743,9 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
                   const isActive = c === active.c && r === active.r;
                   const selected = between(c, range.c1, range.c2) && between(r, range.r1, range.r2);
                   const inFill = filling && between(c, filling.c1, filling.c2) && between(r, filling.r1, filling.r2);
-                  const ref = refs.findIndex((b) => between(c, b.c1, b.c2) && between(r, b.r1, b.r2));
+                  // Every address gets its own outline. The same cell twice shows one inside the other.
+                  const hits = refs.map((b, i) => ({ b, i })).filter(({ b }) => between(c, b.c1, b.c2) && between(r, b.r1, b.r2));
+                  const twice = hits.filter(({ b }) => c === b.c2 && r === b.r1).length;
                   const mark = marks?.[cell];
                   const typing = isActive && (edit || demoText);
                   const corner = c === range.c2 && r === range.r2 && !edit;
@@ -590,9 +755,9 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
                       key={c} id={`cell-${cell}`} role="gridcell" data-cell={cell} aria-selected={selected}
                       className={cn(
                         "relative h-8 border-r border-b border-grid-line p-0",
-                        targets.includes(cell) && "bg-primary-soft",
+                        targets.includes(cell) && "bg-task",
                         mark === "bad" && "anim-shake bg-danger-soft",
-                        selected && !isActive && "bg-[color-mix(in_srgb,var(--primary)_16%,var(--surface))]",
+                        selected && !isActive && "bg-[color-mix(in_srgb,var(--primary)_26%,var(--surface))]",
                         inFill && "outline outline-1 -outline-offset-1 outline-primary outline-dashed",
                       )}
                     >
@@ -611,24 +776,34 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
                       >
                         {typing && !edit ? demoText : show(cell)}
                       </span>
-                      {ref >= 0 && (
-                        <span
-                          className="pointer-events-none absolute inset-0"
-                          style={{
-                            // Only the outer edge of the range gets a line, like in Excel.
-                            borderStyle: "solid",
-                            borderWidth: `${r === refs[ref].r1 ? 2 : 0}px ${c === refs[ref].c2 ? 2 : 0}px ${r === refs[ref].r2 ? 2 : 0}px ${c === refs[ref].c1 ? 2 : 0}px`,
-                            borderColor: `var(--ref-${ref % 4})`,
-                            background: `color-mix(in srgb, var(--ref-${ref % 4}) 10%, transparent)`,
-                          }}
-                        />
-                      )}
-                      {isActive && <span className="pointer-events-none absolute -inset-px z-5 border-2 border-primary" />}
+                      {hits.map(({ b, i }, level) => {
+                        const [gap, wide] = [Math.min(level, 3) * 3, i === near ? 3 : 2];
+                        const [top, right, bottom, left] = [r === b.r1, c === b.c2, r === b.r2, c === b.c1];
+                        return (
+                          <span
+                            key={i} data-ref={i} className={cn("pointer-events-none absolute", i === near && "anim-ref")}
+                            style={{
+                              // Only the outer edge of the range gets a line, like in Excel.
+                              borderStyle: "solid", borderColor: `var(--ref-${i % 4})`,
+                              borderWidth: [top, right, bottom, left].map((on) => `${on ? wide : 0}px`).join(" "),
+                              inset: [top, right, bottom, left].map((on) => `${on ? gap : 0}px`).join(" "),
+                              background: `color-mix(in srgb, var(--ref-${i % 4}) ${i === near ? 18 : 10}%, transparent)`,
+                            }}
+                          />
+                        );
+                      })}
+                      {twice > 1 && <span className="mono pointer-events-none absolute top-0 right-0 z-4 rounded-bl-sm bg-foreground px-1 text-[0.625rem] leading-3.5 font-bold text-background">{twice}x</span>}
+                      {many && selected && !edit && <span className={cn("pointer-events-none absolute -inset-px z-4 border-primary", r === range.r1 && "border-t-2", r === range.r2 && "border-b-2", c === range.c1 && "border-l-2", c === range.c2 && "border-r-2")} />}
+                      {isActive && refused.on && <span key={refused.n} className="anim-deny pointer-events-none absolute -inset-px z-6 border-3 border-danger bg-danger/20" />}
+                      {isActive && (!many || edit) && <span className="pointer-events-none absolute -inset-px z-5 border-2 border-primary" />}
                       {isActive && edit && (
                         edit.at === "cell" ? (
-                          <input ref={inCell} {...inputProps} aria-label={`${t.sheet.formula} ${id}`} style={{ width: `max(100%, ${edit.text.length + 3}ch)` }} className="mono absolute inset-y-0 left-0 z-10 bg-surface px-2 text-xs ring-2 ring-primary outline-none" />
+                          <>
+                            <span aria-hidden="true" style={{ width: `max(100%, ${edit.text.length + 3}ch)` }} className="mono pointer-events-none absolute inset-y-0 left-0 z-10 bg-surface px-2 text-xs leading-8 whitespace-pre ring-2 ring-primary"><Tinted text={edit.text} refs={refs} near={near} /></span>
+                            <input ref={inCell} {...inputProps} aria-label={`${t.sheet.formula} ${id}`} style={{ width: `max(100%, ${edit.text.length + 3}ch)` }} className="mono absolute inset-y-0 left-0 z-11 bg-transparent px-2 text-xs text-transparent caret-foreground outline-none" />
+                          </>
                         ) : (
-                          <span className="mono pointer-events-none absolute inset-y-0 left-0 z-10 min-w-full bg-surface px-2 text-xs leading-8 whitespace-nowrap ring-2 ring-primary">{edit.text}<span className="anim-caret">|</span></span>
+                          <span className="mono pointer-events-none absolute inset-y-0 left-0 z-10 min-w-full bg-surface px-2 text-xs leading-8 whitespace-nowrap ring-2 ring-primary"><Tinted text={edit.text} refs={refs} near={near} /><span className="anim-caret">|</span></span>
                         )
                       )}
                       {corner && <span data-handle="" className="absolute -right-1 -bottom-1 z-10 size-2.5 cursor-crosshair touch-none border-2 border-surface bg-primary before:absolute before:-inset-2.5 pointer-coarse:-right-1.5 pointer-coarse:-bottom-1.5 pointer-coarse:size-3.5" />}
@@ -640,6 +815,16 @@ export function Sheet({ cells: start, formats = {}, locked = {}, targets = [], m
           </tbody>
         </table>
       </div>
+      {tip && <Tell tip={tip} grid={grid} onClose={() => setTip(null)} />}
+      {help && (
+        <Modal label={t.sheet.shortcuts} onClose={() => setHelp(false)} className="max-w-xl">
+          <h2 className="pr-10 text-2xl">{t.sheet.shortcuts}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{t.sheet.fnHint}</p>
+          <dl className="stagger mt-4 max-h-[60dvh] divide-y overflow-y-auto rounded-md border bg-surface px-4">
+            {Object.values(t.sheet.tips).map(([keys, title]) => <div key={keys} className="flex min-h-11 items-center justify-between gap-4 py-1.5"><dd className="font-semibold">{title}</dd><dt className="shrink-0"><Keys keys={keys} /></dt></div>)}
+          </dl>
+        </Modal>
+      )}
     </div>
   );
 }
