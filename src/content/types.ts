@@ -1,4 +1,5 @@
 import type { Billing } from "@/lib/billing";
+import type { Program, Signer } from "./certificates";
 import type { Crest } from "./crests";
 import type { LabKind, LabState } from "@/lib/lab";
 import type { SeasonData } from "./seasons";
@@ -87,6 +88,32 @@ export type Course = {
 /** What the owner manages in the CMS besides content. */
 /** A card on the learner's Home, written by the owner. */
 export type Promo = { title: L; text: L; button: L; href: string; color: Cover };
+/** Who may open a video, a session link, or a group. */
+export const audiences = ["all", "member", "full"] as const;
+export type Audience = (typeof audiences)[number];
+export const talkKinds = ["webinar", "sharing", "tips"] as const;
+export type TalkKind = (typeof talkKinds)[number];
+/** One session from its announcement to its recording. A video without a schedule has no start. */
+export type Talk = {
+  slug: string;
+  kind: TalkKind;
+  title: L;
+  summary: L;
+  about: L;
+  speaker: string;
+  role: L;
+  color: Cover;
+  /** Moment in ISO form, or empty. */
+  start: string;
+  minutes: number;
+  who: Audience;
+  /** Zoom, Meet, or any other room. Only sent to people who may join. */
+  join: string;
+  youtubeId: string;
+};
+export const channelKinds = ["whatsapp", "telegram", "discord", "instagram", "facebook", "youtube", "tiktok", "threads", "x", "link"] as const;
+export type ChannelKind = (typeof channelKinds)[number];
+export type Channel = { kind: ChannelKind; name: L; text: L; href: string; who: Audience };
 export type Seller = { name: string; address: string; email: string; tax: string };
 export type SiteData = {
   /** Languages learners can use. Without it, both. */
@@ -100,6 +127,11 @@ export type SiteData = {
   instructions: string;
   /** Printed on invoices. Without it, the name of the site. */
   seller?: Seller;
+  /** Groups and channels on the community page. Saved on their own page of the studio. */
+  community?: Channel[];
+  /** Certificates for milestones. Without it, the ones in src/content/certificates.ts. */
+  programs?: Program[];
+  signer?: Signer;
   privacy: L;
   terms: L;
 };

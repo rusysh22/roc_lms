@@ -2,19 +2,20 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { locales, type Course, type Exercise, type SiteData } from "@/content/types";
+import { programKey, type Program, type Signer } from "@/content/certificates";
+import { locales, type Channel, type Course, type Exercise, type SiteData, type Talk } from "@/content/types";
 import { periods } from "@/lib/billing";
 import { methods } from "@/lib/invoice";
 import { jakartaDay } from "@/lib/progress";
 import { readFilters, type LearnerFilters } from "@/lib/learner-filters";
 import { getPlans } from "./berlanggan";
-import { siteShape, slugify, unique } from "./content-schema";
+import { certShape, communityShape, siteShape, slugify, unique } from "./content-schema";
 import { db } from "./db";
 import { sendInvoice, mailInvoice } from "./invoice";
 import { changeAccess } from "./learners";
 import { createLearner } from "./new-learner";
 import { openOrder, settleOrder } from "./orders";
-import { blankCourse, blankExercise, change, fail, json, storeCourse, storeExercise, usedIn, type SaveResult } from "./store";
+import { blankCourse, blankExercise, change, fail, json, storeCourse, storeExercise, storeTalk, usedIn, type SaveResult } from "./store";
 import { requireAdmin } from "./user";
 
 export type { SaveResult };
@@ -119,8 +120,88 @@ export async function saveSite(input: unknown): Promise<SaveResult<SiteData>> {
   await requireAdmin();
   const parsed = siteShape.safeParse(input);
   if (!parsed.success) return fail("site", parsed.error.issues[0]?.path.join("."));
-  await change((tx) => tx.site.update({ where: { id: 1 }, data: { data: json(parsed.data) } }));
+  const data = await mergeSite(parsed.data, (old) => ({ community: old.community, programs: old.programs, signer: old.signer }));
+  return { ok: true, data };
+}
+/** Settings live on several pages, so each one only replaces its own part. `keep` picks what stays as it is. */
+function mergeSite(part: Partial<SiteData>, keep: (old: SiteData) => Partial<SiteData> = (old) => old) {
+  return change(async (tx) => {
+    const old = (await tx.site.findUniqueOrThrow({ where: { id: 1 } })).data as unknown as SiteData;
+    const data = { ...keep(old), ...part } as SiteData;
+    await tx.site.update({ where: { id: 1 }, data: { data: json(data) } });
+    return data;
+  });
+}
+
+export async function saveCommunity(input: unknown): Promise<SaveResult<Channel[]>> {
+  await requireAdmin();
+  const parsed = communityShape.safeParse(input);
+  if (!parsed.success) return fail("community", String(Number(parsed.error.issues[0]?.path[0] ?? 0) + 1));
+  await mergeSite({ community: parsed.data });
   return { ok: true, data: parsed.data };
+}
+
+type CertSetup = { programs: Program[]; signer: Signer };
+export async function saveCertificates(input: unknown): Promise<SaveResult<CertSetup>> {
+  await requireAdmin();
+  const parsed = certShape.safeParse(input);
+  if (!parsed.success) { const [part, at] = parsed.error.issues[0]?.path ?? []; return part === "programs" ? fail("program", String(Number(at ?? 0) + 1)) : fail("signer"); }
+  const given = parsed.data.programs.map((p) => p.id).filter(Boolean);
+  if (new Set(given).size !== given.length) return fail("shape", "id");
+  // A name that was used before stays taken, or its old holders would never get the new certificate.
+  const used = await db().certificate.findMany({ where: { courseSlug: { startsWith: programKey("") } }, distinct: ["courseSlug"], select: { courseSlug: true } });
+  const taken = new Set([...given, ...used.map((x) => x.courseSlug.slice(programKey("").length))]);
+  const programs = parsed.data.programs.map((p) => {
+    const id = p.id || unique(slugify(p.title.id), taken);
+    taken.add(id);
+    return { ...p, id };
+  });
+  await mergeSite({ programs, signer: parsed.data.signer });
+  refresh();
+  return { ok: true, data: { programs, signer: parsed.data.signer } };
+}
+
+const certCode = z.string().max(40);
+/** Takes a certificate back, or gives it back. Its number stays used. */
+export async function setCertificate(code: string, on: boolean) {
+  await requireAdmin();
+  await db().certificate.update({ where: { code: certCode.parse(code) }, data: { revokedAt: z.boolean().parse(on) ? null : new Date() } });
+  refresh();
+}
+export async function renameCertificate(code: string, name: string) {
+  await requireAdmin();
+  await db().certificate.update({ where: { code: certCode.parse(code) }, data: { name: z.string().trim().min(2).max(80).parse(name) } });
+  refresh();
+}
+
+export async function createTalk(l: string, form: FormData) {
+  await requireAdmin();
+  const title = titleShape.parse(form.get("title"));
+  const slug = await change(async (tx) => {
+    const made = unique(slugify(title), new Set((await tx.talk.findMany({ select: { slug: true } })).map((r) => r.slug)));
+    const data: Talk = { slug: made, kind: "webinar", title: { id: title, en: title }, summary: { id: "", en: "" }, about: { id: "", en: "" }, speaker: "", role: { id: "", en: "" }, color: "blue", start: "", minutes: 60, who: "member", join: "", youtubeId: "" };
+    await tx.talk.create({ data: { slug: made, data: json(data) } });
+    return made;
+  });
+  redirect(`/${locale(l)}/admin/webinars/${slug}`);
+}
+export async function saveTalk(slug: string, input: unknown, status: string): Promise<SaveResult<Talk>> {
+  await requireAdmin();
+  const next = statusShape.parse(status);
+  return change((tx) => storeTalk(tx, slug, input, next));
+}
+export async function setTalkLive(slug: string, on: boolean): Promise<SaveResult<Talk>> {
+  await requireAdmin();
+  const row = await db().talk.findUnique({ where: { slug } });
+  if (!row) return fail("gone");
+  const r = await saveTalk(slug, row.data, on ? "PUBLISHED" : "DRAFT");
+  if (r.ok) refresh();
+  return r;
+}
+export async function deleteTalk(slug: string): Promise<SaveResult<null>> {
+  await requireAdmin();
+  await change((tx) => tx.talk.update({ where: { slug }, data: { status: "DELETED" } }));
+  return { ok: true, data: null };
 }
 
 /** Looks at the real product, so a typing mistake shows before learners meet it. */

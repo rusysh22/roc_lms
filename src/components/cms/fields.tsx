@@ -3,7 +3,7 @@ import { ArrowDown, ArrowLeft, ArrowUp, Check, ExternalLink, GripVertical, Penci
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { locales, type L, type Locale } from "@/content/types";
+import { audiences, covers, locales, type Audience, type Cover, type L, type Locale } from "@/content/types";
 import { cms, type Cms } from "@/i18n/cms";
 import { fill } from "@/i18n/messages";
 import { cn } from "@/lib/cn";
@@ -72,6 +72,19 @@ export function Move({ at, count, onMove, onRemove, name }: { at: number; count:
       {onRemove && <Act danger icon={Trash2} label={c.editor.remove} name={name} onClick={onRemove} />}
     </span>
   );
+}
+
+export function CoverPick({ label, name, value, onChange }: { label: string; name: string; value: Cover; onChange: (v: Cover) => void }) {
+  return (
+    <fieldset><legend className="mb-1.5 font-semibold">{label}</legend><div className="flex flex-wrap gap-2">
+      {covers.map((k) => <label key={k} className="cursor-pointer"><input type="radio" name={name} value={k} checked={value === k} onChange={() => onChange(k)} aria-label={k} className="peer sr-only" /><span data-color={k} className="cover block size-10 rounded-md outline-offset-2 peer-checked:outline-3 peer-checked:outline-foreground peer-focus-visible:outline-3 peer-focus-visible:outline-primary" /></label>)}
+    </div></fieldset>
+  );
+}
+/** Who may open something: everyone, members, or full access. */
+export function WhoPick({ value, onChange }: { value: Audience; onChange: (v: Audience) => void }) {
+  const { c } = useCms();
+  return <div><p className="mb-1.5 font-semibold">{c.who.label}</p><Segmented label={c.who.label} value={value} onChange={onChange} className="w-fit" options={audiences.map((v) => ({ value: v, label: c.who[v] }))} /></div>;
 }
 
 /** List helpers that never mutate. */
@@ -157,7 +170,7 @@ export function EditorBar<T>({ title, back, preview, status: first, value, save,
   );
 }
 
-export function NewItem({ label, eg, action }: { label: string; eg: "title" | "case" | "exercise"; action: (form: FormData) => Promise<void> }) {
+export function NewItem({ label, eg, action }: { label: string; eg: "title" | "case" | "exercise" | "talk"; action: (form: FormData) => Promise<void> }) {
   const { c } = useCms();
   const [pending, start] = useTransition();
   return (

@@ -308,6 +308,62 @@
 .glass-dialog::backdrop { background: rgb(2 12 6 / 0.5); backdrop-filter: blur(10px) saturate(1.2); animation: fade 200ms ease-out; }
 .glass { background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(24px); border: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent); }
 
+/* Certificates. The same three fonts are inside the PDF, see src/server/certificate.ts. */
+@font-face { font-family: "Certificate Display"; src: url("../assets/certificate/display.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Certificate Text"; src: url("../assets/certificate/text.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Certificate Sans"; src: url("../assets/certificate/sans.woff2") format("woff2"); font-display: swap; }
+[data-font="display"] { font-family: "Certificate Display", serif; }
+[data-font="text"] { font-family: "Certificate Text", serif; }
+[data-font="sans"] { font-family: "Certificate Sans", sans-serif; }
+/* The vault keeps its night and gold in both themes. */
+.vault {
+  --v-gold: #e3b552; --v-soft: #cfd6cf; --v-line: rgb(227 181 82 / 0.28);
+  color: #f7f5ec; background-color: #0a120d; border: 1px solid #6d5521;
+  background-image: repeating-radial-gradient(ellipse 60% 90% at 100% 0%, transparent 0 17px, rgb(227 181 82 / 0.09) 17px 18px), linear-gradient(160deg, #10251a, #080d0a 62%);
+}
+.vault .link, .vault-gold { color: var(--v-gold); }
+.vault-soft { color: var(--v-soft); }
+.vault [role="progressbar"] { background: rgb(255 255 255 / 0.14); }
+.vault [role="progressbar"] > div { background: var(--v-gold); }
+.vault :focus-visible { outline-color: var(--v-gold); }
+.vault nav button { color: inherit; background: none; border-color: rgb(255 255 255 / 0.35); }
+.vault nav button:hover { background: rgb(255 255 255 / 0.1); }
+.vault nav button[aria-current="page"] { background: var(--v-gold); color: #1c1403; }
+.vault-row { border-color: var(--v-line); }
+[data-cert="emerald"] { --c1: #0b5c30; --c2: #c39a3b; }
+[data-cert="silver"] { --c1: #3d4e5e; --c2: #c3ced7; }
+[data-cert="gold"] { --c1: #8a6212; --c2: #ffd977; }
+[data-cert="black"] { --c1: #17181b; --c2: #e3b552; }
+.cert-seal { color: var(--c2); }
+.cert-seal .cert-core { fill: var(--c1); }
+/* A certificate lies on the table and catches the light once. */
+.cert-sheet { position: relative; display: block; overflow: hidden; border-radius: 4px; box-shadow: 0 24px 50px -22px rgb(0 0 0 / 0.75), 0 2px 6px rgb(0 0 0 / 0.25); transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+a.cert-sheet:hover { transform: translateY(-4px); }
+.cert-sheet::after { content: ""; position: absolute; inset: 0 auto 0 -45%; width: 32%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent); transform: skewX(-18deg); animation: cert-shine 1500ms ease-out 500ms both; pointer-events: none; }
+@keyframes cert-shine { to { left: 130%; } }
+.cert-sheet[data-dim] svg { filter: brightness(0.8) saturate(0.7); }
+.cert-sheet[data-dim]::after { content: none; }
+@media print { .cert-sheet { box-shadow: none; border-radius: 0; } @page { size: A4 landscape; margin: 0; } }
+
+/* Places to meet. Dark enough for white letters. */
+[data-channel="whatsapp"] { --cover: #0e7a3f; }
+[data-channel="telegram"] { --cover: #17699b; }
+[data-channel="discord"] { --cover: #4752c4; }
+[data-channel="instagram"] { --cover: #b02463; }
+[data-channel="facebook"] { --cover: #155ec2; }
+[data-channel="youtube"] { --cover: #bd1219; }
+[data-channel="tiktok"], [data-channel="threads"], [data-channel="x"] { --cover: #16181c; }
+[data-channel="link"] { --cover: var(--cover-teal); }
+/* A row of ninjas that peek over the edge. */
+.crowd { display: flex; align-items: flex-end; }
+.crowd > * { flex-shrink: 0; width: 4.75rem; margin-right: -1.1rem; transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+@media (min-width: 1024px) { .crowd > * { width: 7.75rem; margin-right: -1.9rem; } }
+.crowd > *:hover, .crowd > *:focus-visible { transform: translateY(-10px); z-index: 1; }
+/* Calendar leaf of a session. */
+.leaf { display: flex; flex-direction: column; overflow: hidden; border-radius: 8px; background: #fff; color: #0d1410; text-align: center; font-weight: 700; }
+.leaf > :first-child { background: #c4301a; color: #fff; }
+.live-dot { width: 0.6rem; height: 0.6rem; background: currentColor; border-radius: 50%; animation: caret 1.4s steps(1) infinite; }
+
 /* Whatever appears slides up a little, one after another. Zero specificity, so named animations win. */
 :where(#content .wrap > *, .stagger > *) { animation: rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
 :where(#content .wrap > *, .stagger > *):where(:nth-child(2)) { animation-delay: 45ms; }

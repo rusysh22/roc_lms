@@ -74,7 +74,7 @@ export async function WebShell({ locale, children }: { locale: Locale; children:
   // Unknown addresses such as /favicon.png land here before the root layout can answer.
   if (!isLocale(locale)) notFound();
   const t = messages[locale];
-  const links = [["courses", t.nav.courses], ["cases", t.nav.cases], ["functions", t.nav.functions], ["pricing", t.nav.pricing], ["privacy", t.nav.privacy], ["terms", t.nav.terms]];
+  const links = [["courses", t.nav.courses], ["cases", t.nav.cases], ["webinars", t.nav.webinars], ["community", t.nav.community], ["functions", t.nav.functions], ["pricing", t.nav.pricing], ["privacy", t.nav.privacy], ["terms", t.nav.terms]];
   return (
     <div className="flex min-h-dvh flex-col">
       <Skip label={t.skip} />

@@ -1,6 +1,6 @@
 "use client";
 import {
-  ArrowLeft, BookOpen, BriefcaseBusiness, ChevronsUpDown, ClipboardList, FileSpreadsheet, House, IdCard, Keyboard, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen,
+  ArrowLeft, Award, BookOpen, BriefcaseBusiness, ChevronsUpDown, ClipboardList, FileSpreadsheet, House, IdCard, Keyboard, LayoutGrid, LogOut, Menu, MessagesSquare, MonitorPlay, PanelLeftClose, PanelLeftOpen,
   ReceiptText, Settings, SlidersHorizontal, Sigma, Table2, Tag, TrendingUp, Trophy, UsersRound, UserRound, X,
 } from "lucide-react";
 import Link from "next/link";
@@ -36,7 +36,7 @@ export function useMenu(area: Area, user: NavUser) {
     return {
       main: at([
         ["admin", c.nav.home, House, "ink"], ["admin/orders", c.nav.orders, ReceiptText, "ink"], ["admin/courses", c.nav.courses, BookOpen, "ink"],
-        ["admin/cases", c.nav.cases, BriefcaseBusiness, "ink"], ["admin/exercises", c.nav.exercises, ClipboardList, "ink"], ["admin/learners", c.nav.learners, UsersRound, "ink"], ["admin/data", c.nav.data, FileSpreadsheet, "ink"], ["admin/settings", c.nav.settings, SlidersHorizontal, "ink"],
+        ["admin/cases", c.nav.cases, BriefcaseBusiness, "ink"], ["admin/exercises", c.nav.exercises, ClipboardList, "ink"], ["admin/webinars", c.nav.webinars, MonitorPlay, "ink"], ["admin/community", c.nav.community, MessagesSquare, "ink"], ["admin/learners", c.nav.learners, UsersRound, "ink"], ["admin/certificates", c.nav.certificates, Award, "ink"], ["admin/data", c.nav.data, FileSpreadsheet, "ink"], ["admin/settings", c.nav.settings, SlidersHorizontal, "ink"],
       ]),
       extra: at([["dashboard", c.nav.back, ArrowLeft, "green"]]),
     };
@@ -44,7 +44,7 @@ export function useMenu(area: Area, user: NavUser) {
     main: at([
       ...(user ? [["dashboard", t.nav.home, House, "forest"] as [string, string, typeof House, Cover]] : []),
       ["courses", t.nav.courses, BookOpen, "green"], ["cases", t.nav.cases, BriefcaseBusiness, "blue"], ["practice", t.nav.practice, Table2, "red"],
-      ["functions", t.nav.functions, Sigma, "teal"], ["shortcuts", t.nav.shortcuts, Keyboard, "blue"], ["leaderboard", t.nav.leaderboard, Trophy, "amber"],
+      ["webinars", t.nav.webinars, MonitorPlay, "amber"], ["functions", t.nav.functions, Sigma, "teal"], ["shortcuts", t.nav.shortcuts, Keyboard, "blue"], ["community", t.nav.community, MessagesSquare, "forest"], ["leaderboard", t.nav.leaderboard, Trophy, "amber"],
       ...(user ? [["progress", t.user.progress, TrendingUp, "green"] as [string, string, typeof House, Cover]] : []),
     ]),
     extra: at([

@@ -2,7 +2,8 @@ import { z } from "zod";
 import { charms, tiers } from "@/content/crests";
 import { looks } from "@/content/seasons";
 import { shortcutGroups } from "@/content/shortcuts";
-import { locales, covers, topicIds } from "@/content/types";
+import { certMetrics, certTiers } from "@/content/certificates";
+import { audiences, channelKinds, locales, covers, talkKinds, topicIds } from "@/content/types";
 import { cleanState, labKinds } from "@/lib/lab";
 import { periods, providers } from "@/lib/billing";
 import { ALL_FUNCTIONS } from "@/lib/sheet/functions";
@@ -64,6 +65,24 @@ export const siteShape = z.object({
   }).refine((b) => (b.provider !== "berlanggan" || b.slug !== "") && (b.provider !== "link" || b.link !== "")).optional(),
   seller: z.object({ name: z.string().trim().max(80), address: z.string().trim().max(300), email: z.union([z.literal(""), z.email().max(120)]), tax: z.string().trim().max(40) }).optional(),
   instructions: z.string().trim().max(2000), privacy: text(20_000), terms: text(20_000),
+});
+
+/** Secure addresses only, never scripts. */
+const secure = z.string().trim().max(400).regex(/^https:\/\/[^\s/]+\S*$/);
+export const talkShape = z.object({
+  kind: z.enum(talkKinds), title: text(120), summary: text(240), about: text(4000), speaker: z.string().trim().max(80), role: text(120), color: z.enum(covers),
+  start: z.union([z.literal(""), z.iso.datetime()]), minutes: z.number().int().min(1).max(600), who: z.enum(audiences),
+  join: z.union([z.literal(""), secure]), youtubeId: z.string().regex(/^([\w-]{11})?$/),
+});
+const named = (max: number) => text(max).refine((v) => v.id !== "");
+export const communityShape = z.array(z.object({ kind: z.enum(channelKinds), name: named(60), text: text(160), href: secure, who: z.enum(audiences) })).max(12);
+export const certShape = z.object({
+  programs: z.array(z.object({
+    id: z.union([slugShape, z.literal("")]), on: z.boolean(), tier: z.enum(certTiers), title: named(60), about: text(200),
+    needs: z.array(z.object({ metric: z.enum(certMetrics), goal: z.number().int().min(1).max(9999) })).max(certMetrics.length).refine((l) => new Set(l.map((n) => n.metric)).size === l.length),
+    courses: z.array(slugShape).max(30),
+  }).refine((p) => p.needs.length + p.courses.length > 0, { path: ["needs"] })).max(12),
+  signer: z.object({ name: z.string().trim().max(60), role: text(80), sign: z.string().max(9000).regex(/^[ML\d .]*$/) }),
 });
 
 export const slugify = (s: string) => s.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 56).replace(/-+$/, "") || "baru";

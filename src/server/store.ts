@@ -1,10 +1,10 @@
 import "server-only";
-import { lessonsOf, type Course, type Exercise } from "@/content/types";
+import { lessonsOf, type Course, type Exercise, type Talk } from "@/content/types";
 import type { Prisma } from "@/generated/prisma/client";
 import { labReady } from "@/lib/lab";
 import { unfair } from "@/lib/sheet/fair";
 import { functionsIn } from "@/lib/sheet/parser";
-import { courseShape, exerciseShape, slugify, unique } from "./content-schema";
+import { courseShape, exerciseShape, slugify, talkShape, unique } from "./content-schema";
 import { db, type Tx } from "./db";
 import type { z } from "zod";
 
@@ -63,6 +63,18 @@ export async function storeCourse(tx: Tx, slug: string, input: unknown, next: Li
   }
   await tx.course.update({ where: { slug }, data: { data: json(course), status: next } });
   return { ok: true, data: course };
+}
+
+export async function storeTalk(tx: Tx, slug: string, input: unknown, next: Live): Promise<SaveResult<Talk>> {
+  const parsed = talkShape.safeParse(input);
+  if (!parsed.success) return issue(parsed.error);
+  const talk: Talk = { ...parsed.data, slug };
+  if (!talk.title.id) return fail("title");
+  if (next === "PUBLISHED" && !talk.start && !talk.youtubeId) return fail("talk");
+  const row = await tx.talk.findUnique({ where: { slug } });
+  if (!row || row.status === "DELETED") return fail("gone");
+  await tx.talk.update({ where: { slug }, data: { data: json(talk), status: next } });
+  return { ok: true, data: talk };
 }
 
 /** Courses that would break without this exercise. */

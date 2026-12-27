@@ -18,7 +18,7 @@ import { db } from "./db";
 import { connect, recheck } from "./license";
 import { mailInvoice } from "./invoice";
 import { openOrder } from "./orders";
-import { reward, snapshot } from "./progress";
+import { issueCertificates, reward, snapshot, snapshotOf } from "./progress";
 import { getUser } from "./user";
 
 const localeSchema = z.enum(locales);
@@ -118,6 +118,16 @@ export async function checkQuiz(courseSlug: string, slug: string, answers: numbe
   }));
   const passed = marks.every((m) => m.ok);
   return { marks, reward: passed ? await finishLesson(open.user, open.key, 10) : null };
+}
+
+/** Issues what was already reached, for example before a new certificate was added. New milestones are issued by reward(). */
+export async function claimCertificates() {
+  const user = await getUser();
+  if (!user) return [];
+  const catalog = await getCatalog();
+  const codes = await db().$transaction(async (tx) => issueCertificates(tx, catalog, user, await snapshotOf(user.id, catalog, tx)));
+  refresh();
+  return codes;
 }
 
 export async function chooseStart(locale: string, courseSlug: string) {

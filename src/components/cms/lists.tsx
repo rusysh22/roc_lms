@@ -14,7 +14,7 @@ import { Move, useCms, useProblem, type Status } from "./fields";
 
 type Saved = { ok: true } | { ok: false; code: string; where?: string };
 /** Live or hidden, switched right in the list. */
-function LiveSwitch({ status, name, save }: { status: Status; name: string; save: (on: boolean) => Promise<Saved> }) {
+export function LiveSwitch({ status, name, save }: { status: Status; name: string; save: (on: boolean) => Promise<Saved> }) {
   const { c } = useCms();
   const problem = useProblem();
   const [pending, start] = useTransition();

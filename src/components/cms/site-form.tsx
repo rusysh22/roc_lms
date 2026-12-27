@@ -1,10 +1,9 @@
 "use client";
 import { Plus } from "lucide-react";
 import { useState, useTransition } from "react";
-import { covers, locales, type Locale, type Promo, type Seller, type SiteData } from "@/content/types";
+import { locales, type Locale, type Promo, type Seller, type SiteData } from "@/content/types";
 import { seasonOf } from "@/content/seasons";
 import { fill } from "@/i18n/messages";
-import { cn } from "@/lib/cn";
 import { billingOf } from "@/lib/billing";
 import { rupiah } from "@/lib/pricing";
 import { saveSite } from "@/server/cms-actions";
@@ -15,7 +14,7 @@ import { Button } from "../ui";
 import { Flow, shift } from "../flow";
 import { PayForm, type Hookup } from "./pay-form";
 import { SeasonForm, type Runs } from "./season-form";
-import { drop, LangSwitch, Move, put, TextL, useCms } from "./fields";
+import { CoverPick, drop, LangSwitch, Move, put, TextL, useCms } from "./fields";
 
 export function SiteForm({ site: first, hookup, today, runs }: { site: SiteData; hookup: Hookup; today: string; runs: Runs }) {
   const { c } = useCms();
@@ -78,9 +77,7 @@ export function SiteForm({ site: first, hookup, today, runs }: { site: SiteData;
                 <TextL eg="promoButton" label={s.promoButton} lang={lang} max={40} value={p.button} onChange={(button) => setPromo(i, { button })} />
                 <label className="block"><span className="mb-1.5 block font-semibold">{s.promoLink}</span><input className="field" maxLength={300} placeholder={c.eg.promoLink} value={p.href} onChange={(e) => setPromo(i, { href: e.target.value })} /></label>
               </div>
-              <fieldset><legend className="mb-1.5 font-semibold">{s.promoColor}</legend><div className="flex flex-wrap gap-2">
-                {covers.map((k) => <label key={k} className="cursor-pointer"><input type="radio" name={`promo-${keys[i] ?? i}`} value={k} checked={p.color === k} onChange={() => setPromo(i, { color: k })} aria-label={k} className="peer sr-only" /><span data-color={k} className={cn("cover block size-10 rounded-md outline-offset-2 peer-checked:outline-3 peer-checked:outline-foreground peer-focus-visible:outline-3 peer-focus-visible:outline-primary")} /></label>)}
-              </div></fieldset>
+              <CoverPick label={s.promoColor} name={`promo-${keys[i] ?? i}`} value={p.color} onChange={(color) => setPromo(i, { color })} />
             </div>
           ))}
         </Flow>

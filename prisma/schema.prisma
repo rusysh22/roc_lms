@@ -185,13 +185,21 @@ model UserBadge {
 model Certificate {
   code       String   @id
   userId     String
+  /// The course, or `program:` and the id of a program in src/content/certificates.ts.
   courseSlug String
+  /// Running number. The printed form comes from certNo() in src/lib/certificate.ts.
+  number     Int       @unique @default(autoincrement())
   /// Name printed on the certificate at the time it was issued.
   name       String
-  issuedAt   DateTime @default(now()) @db.Timestamptz(3)
+  /// What it said on that day, so later edits of a course never change it. Null on the oldest ones.
+  data       Json?
+  issuedAt   DateTime  @default(now()) @db.Timestamptz(3)
+  /// Set when the owner takes it back.
+  revokedAt  DateTime? @db.Timestamptz(3)
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, courseSlug])
+  @@index([issuedAt])
 }
 
 /// What happened to an order, oldest first. Never edited.
@@ -260,6 +268,15 @@ model Exercise {
   position  Int
   status    ContentStatus @default(DRAFT)
   data      Json
+  updatedAt DateTime      @updatedAt @db.Timestamptz(3)
+}
+
+/// Webinars, sharing sessions, and single videos. `data` follows the Talk type in src/content/types.ts.
+model Talk {
+  slug      String        @id
+  status    ContentStatus @default(DRAFT)
+  data      Json
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt DateTime      @updatedAt @db.Timestamptz(3)
 }
 

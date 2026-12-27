@@ -1,13 +1,14 @@
 import "server-only";
 import { cache } from "react";
-import { lessonsOf, type Course, type Exercise, type SiteData } from "@/content/types";
+import { basePrograms } from "@/content/certificates";
+import { lessonsOf, type Course, type Exercise, type SiteData, type Talk } from "@/content/types";
 import type { ContentStatus } from "@/generated/prisma/enums";
 import { db } from "./db";
 
 type Viewer = { role: string } | null | undefined;
 type Entry<T> = { item: T; status: ContentStatus };
 
-function build(version: number, site: SiteData, courseRows: Entry<Course>[], exerciseRows: Entry<Exercise>[]) {
+function build(version: number, site: SiteData, courseRows: Entry<Course>[], exerciseRows: Entry<Exercise>[], talks: Talk[]) {
   const live = courseRows.filter((r) => r.status === "PUBLISHED").map((r) => r.item);
   // Exercises inside a free stage are free, whatever their own switch says.
   const free = new Set<string>();
@@ -25,12 +26,18 @@ function build(version: number, site: SiteData, courseRows: Entry<Course>[], exe
   return {
     version,
     site,
+    /** Published webinars and videos. What a visitor may open is decided in src/server/talks.ts. */
+    talks,
+    programs: site.programs ?? basePrograms,
+    signer: site.signer ?? null,
     /** Published courses and case studies, in the owner's order. */
     all: live,
     courses: live.filter((c) => c.kind === "course"),
     cases: live.filter((c) => c.kind === "case"),
     /** Practice library. Stages of a case study are only listed in their case. */
     exercises: [...exercises.values()].filter((r) => r.status === "PUBLISHED" && !staged.has(r.item.id)).map((r) => r.item),
+    /** Everything that can be solved, the stages of case studies included. */
+    solvable: [...exercises.values()].filter((r) => r.status === "PUBLISHED").length,
     /** Published entries, plus drafts when an admin is looking. */
     course: (slug: string, viewer?: Viewer) => {
       const r = courseMap.get(slug);
@@ -55,15 +62,17 @@ export const getCatalog = cache(async (): Promise<Catalog> => {
   const site = await db().site.findUnique({ where: { id: 1 } });
   if (!site) throw new Error("No content yet. Run: npm run db:seed");
   if (store.catalog?.version === site.version) return store.catalog;
-  const [courses, exercises] = await Promise.all([
+  const [courses, exercises, talks] = await Promise.all([
     db().course.findMany({ orderBy: [{ position: "asc" }, { slug: "asc" }] }),
     db().exercise.findMany({ orderBy: [{ position: "asc" }, { id: "asc" }] }),
+    db().talk.findMany({ where: { status: "PUBLISHED" }, orderBy: [{ createdAt: "desc" }, { slug: "asc" }] }),
   ]);
   // Rows are only written through validated CMS actions and the seed.
   store.catalog = build(
     site.version, site.data as unknown as SiteData,
     courses.map((r) => ({ item: r.data as unknown as Course, status: r.status })),
     exercises.map((r) => ({ item: r.data as unknown as Exercise, status: r.status })),
+    talks.map((r) => r.data as unknown as Talk),
   );
   return store.catalog;
 });
