@@ -19,6 +19,7 @@
     "db:generate": "prisma generate",
     "db:deploy": "prisma migrate deploy && tsx scripts/seed.ts",
     "db:seed": "tsx scripts/seed.ts",
+    "db:demo": "tsx scripts/demo.ts",
     "admin:grant": "tsx scripts/grant-admin.ts"
   },
   "dependencies": {

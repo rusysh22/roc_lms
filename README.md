@@ -29,6 +29,10 @@ Di server produksi, jalankan `npm run db:deploy` setiap rilis. Perintah ini menj
 2. Isi Authorized redirect URI dengan `http://localhost:3400/api/auth/callback/google`, dan alamat produksi dengan pola yang sama.
 3. Isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` di `.env`, lalu jalankan ulang.
 
+## Data dummy
+
+`npm run db:demo` mengisi database lokal dengan 93 peserta, puluhan pesanan dalam berbagai keadaan, dan draf untuk studio. Daftar akunnya tampil setelah selesai. `npm run db:demo -- clear` menghapus semuanya tanpa menyentuh akun lain. Perintah ini menolak database yang bukan di komputer sendiri.
+
 ## Pemeriksaan
 
 | Perintah | Isi |
