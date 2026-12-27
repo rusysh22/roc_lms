@@ -9,11 +9,13 @@ import { hashPassword } from "better-auth/crypto";
 import pg from "pg";
 import { askKeys, asks, type About } from "../src/content/about";
 import { badges, type Metric } from "../src/content/badges";
+import { basePrograms, programKey, type Signer } from "../src/content/certificates";
 import { crestId } from "../src/content/crests";
 import { defaultNinja, packNinja } from "../src/content/ninja";
-import { lessonKey, lessonsOf, levelPoints, type Course, type Exercise, type SiteData } from "../src/content/types";
+import { courseMinutes, lessonKey, lessonsOf, levelPoints, type Course, type Exercise, type SiteData, type Talk } from "../src/content/types";
 import type { Period } from "../src/lib/billing";
 import type { Method } from "../src/lib/invoice";
+import { reached, stepsOf, type CertData } from "../src/lib/certificate";
 import { addDays, jakartaDay, levelFor, practicePoints, streaks } from "../src/lib/progress";
 
 const url = process.env.DATABASE_URL ?? "";
@@ -57,7 +59,14 @@ const site = {
     { title: { id: "Kelas langsung Pivot Table", en: "Live Pivot Table class" }, text: { id: "Sabtu pukul 10.00, 30 kursi, latihan bersama.", en: "Saturday at 10.00, 30 seats, hands-on practice." }, button: { id: "Lihat materinya", en: "See the course" }, href: "/courses/pivot-table", color: "amber" },
     { title: { id: "Tantangan minggu ini", en: "Challenge of the week" }, text: { id: "Bantu Kafe Senja menemukan menu paling untung.", en: "Help Kafe Senja find its most profitable menu." }, button: { id: "Mulai kasus", en: "Start the case" }, href: "/cases/kafe-senja", color: "teal" },
   ],
+  // Harmless addresses, so nobody lands in a stranger's group.
+  community: [
+    { kind: "whatsapp", name: { id: "Grup Belajar Excel", en: "Excel Study Group" }, text: { id: "Tanya jawab harian dan bantuan saat rumus macet.", en: "Daily questions, and help when a formula is stuck." }, href: "https://example.com/contoh-whatsapp", who: "member" },
+    { kind: "telegram", name: { id: "Kanal Trik Harian", en: "Daily Tricks Channel" }, text: { id: "Satu trik singkat setiap pagi, tanpa obrolan.", en: "One short trick every morning, without the chatter." }, href: "https://example.com/contoh-telegram", who: "all" },
+    { kind: "discord", name: { id: "Ruang Studi Kasus", en: "Case Study Room" }, text: { id: "Diskusi kasus dan file bersama mentor.", en: "Discuss cases and files with a mentor." }, href: "https://example.com/contoh-discord", who: "full" },
+  ],
 } satisfies Partial<SiteData>;
+const signer: Signer = { name: "Rina Lestari", role: { id: "Direktur Akademik", en: "Academic Director" }, sign: "M42 74L46 58L54 34L63 18L72 16L76 26L70 40L58 48L50 50L64 52L76 62L88 70L98 64L104 54L106 62L110 68L118 60L122 54L124 64L132 66L140 56L146 52L142 62L148 66L158 58L170 60L184 52L200 56L222 46L250 50M96 40L98 38M36 84L120 78L214 74" };
 
 const client = new pg.Client(url);
 await client.connect();
@@ -72,8 +81,9 @@ async function insert(table: string, rows: Record<string, unknown>[]) {
 await client.query(`DELETE FROM "User" WHERE id LIKE 'demo-%'`);
 await client.query(`DELETE FROM "Course" WHERE slug = ANY($1)`, [SLUGS]);
 await client.query(`DELETE FROM "Exercise" WHERE id = ANY($1)`, [EXERCISES]);
-// The next real order continues after the last one that is left.
-const resetNumbers = () => client.query(`SELECT setval(pg_get_serial_sequence('"Order"', 'number'), GREATEST(1, (SELECT COALESCE(MAX(number), 0) FROM "Order")), EXISTS (SELECT 1 FROM "Order"))`);
+await client.query(`DELETE FROM "Talk" WHERE slug LIKE 'demo-%'`);
+// The next real order or certificate continues after the last one that is left.
+const resetNumbers = async () => { for (const t of ["Order", "Certificate"]) await client.query(`SELECT setval(pg_get_serial_sequence('"${t}"', 'number'), GREATEST(1, (SELECT COALESCE(MAX(number), 0) FROM "${t}")), EXISTS (SELECT 1 FROM "${t}"))`); };
 await resetNumbers();
 const [{ data: live }] = (await client.query(`SELECT data FROM "Site" WHERE id = 1`)).rows as { data: SiteData }[];
 const same = (a: unknown, b: unknown) => JSON.stringify(Object.entries(a ?? {}).sort()) === JSON.stringify(Object.entries(b ?? {}).sort());
@@ -85,6 +95,8 @@ if (clearing) {
   if (live.instructions === site.instructions) live.instructions = "";
   if (same(live.seller, site.seller)) delete live.seller;
   if (live.promos?.length === site.promos.length && live.promos.every((p, i) => p.href === site.promos[i].href && p.title.id === site.promos[i].title.id)) delete live.promos;
+  if (live.community?.length && live.community.every((c) => site.community.some((x) => x.href === c.href))) delete live.community;
+  if (live.signer?.name === signer.name && live.signer.sign === signer.sign) delete live.signer;
   await saveSite(live);
   await client.query("COMMIT");
   await client.end();
@@ -99,6 +111,8 @@ const cases = courses.filter((c) => c.kind === "case");
 const [admin] = (await client.query(`SELECT id, name FROM "User" WHERE role = 'ADMIN' ORDER BY "createdAt" LIMIT 1`)).rows as { id: string; name: string }[];
 
 const rows: Record<"User" | "Account" | "LessonProgress" | "PracticeProgress" | "PointEntry" | "ActivityDay" | "UserBadge" | "Certificate", Record<string, unknown>[]> = { User: [], Account: [], LessonProgress: [], PracticeProgress: [], PointEntry: [], ActivityDay: [], UserBadge: [], Certificate: [] };
+const programs = (live.programs ?? basePrograms).filter((p) => p.on);
+const signs = live.signer ?? (home ? signer : null);
 type Deal = { day: string; amount?: number; period?: Period; status: "PENDING" | "PAID" | "REJECTED"; method?: Method; after?: number; reason?: string; note?: string; mail?: "mailed" | "failed" | "setup"; by?: boolean; locale?: "id" | "en" };
 const orders: (Record<string, unknown> & { createdAt: Date })[] = [];
 const events: Record<string, unknown>[] = [];
@@ -116,6 +130,7 @@ const code = (length: number): string => { const out = Array.from({ length }, ()
 function simulate(p: Person) {
   const open = (d: string) => Boolean(p.access && d >= p.access.from && (!p.access.until || d <= p.access.until));
   const done = new Set<string>(), solved = new Set<string>(), finished = new Set<string>();
+  const held = new Set<string>();
   const won = new Map<string, Date>(), counts = new Map<string, number>();
   const practice = new Map<string, Record<string, unknown>>();
   let points = 0;
@@ -162,13 +177,20 @@ function simulate(p: Person) {
         finished.add(c.slug);
         give(`course:${c.slug}`, 100, at);
         won.set(crestId(c.slug), at);
-        if (c.kind === "course") rows.Certificate.push({ code: `DEMO${code(6)}`, userId: p.id, courseSlug: c.slug, name: p.name, issuedAt: at });
+        if (c.kind === "course") rows.Certificate.push({ code: `DEMO${code(6)}`, userId: p.id, courseSlug: c.slug, name: p.name, issuedAt: at, data: null });
       }
       const metrics: Record<Metric, number> = {
         solved: solved.size, cases: [...solved].filter((id) => bank.get(id)?.level === "case").length, lessons: done.size,
         courses: [...finished].filter((s) => main.some((x) => x.slug === s)).length, studies: [...finished].filter((s) => cases.some((x) => x.slug === s)).length,
         streak: streaks(counts.keys(), d).longest, level: levelFor(points).level,
       };
+      for (const g of programs) {
+        const key = programKey(g.id);
+        if (held.has(key) || !reached(stepsOf(g, { metrics, finished: [...finished] }, courses))) continue;
+        held.add(key);
+        const data: CertData = { kind: "program", tier: g.tier, title: g.title, about: g.about, skills: [], lessons: done.size, practices: solved.size, minutes: courses.filter((x) => finished.has(x.slug)).reduce((n, x) => n + courseMinutes(x), 0), signer: signs };
+        rows.Certificate.push({ code: `DEMO${code(6)}`, userId: p.id, courseSlug: key, name: p.name, issuedAt: at, data });
+      }
       for (const b of badges) if (metrics[b.metric] >= b.goal && !won.has(b.id)) won.set(b.id, at);
     }
   }
@@ -265,6 +287,7 @@ for (let n = 1; n <= COUNT; n++) {
   });
 }
 
+rows.Certificate.sort((a, b) => (a.issuedAt as Date).getTime() - (b.issuedAt as Date).getTime());
 await insert("User", rows.User);
 for (const table of ["Account", "LessonProgress", "PracticeProgress", "PointEntry", "ActivityDay", "UserBadge", "Certificate"] as const) await insert(table, rows[table]);
 // Invoice numbers follow the calendar.
@@ -290,8 +313,30 @@ await insert("Exercise", [
   { ...template, id: EXERCISES[0], title: l("Soal yang belum siap terbit", "An exercise that is not ready"), solution: {}, hints: [] },
   { ...template, id: EXERCISES[1], title: l("Soal draf yang siap terbit", "A draft that is ready to publish") },
 ].map((e, i) => ({ id: e.id, position: place.e + 1 + i, status: "DRAFT", data: e, updatedAt: new Date() })));
+// Webinars in every state. The film is a free one, only there to show the player.
+const FILM = "aqz-KE-bpKQ";
+const at = (ago: number, time: string) => new Date(`${day(ago)}T${time}:00+07:00`).toISOString();
+const talk = (slug: string, title: [string, string], summary: [string, string], more: Partial<Talk>): Talk => ({
+  slug: `demo-${slug}`, kind: "webinar", title: l(...title), summary: l(...summary), about: l(`${summary[0]}\nSiapkan Excel di laptopmu supaya bisa ikut mencoba. Ada waktu tanya jawab di akhir sesi.`, `${summary[1]}\nKeep Excel open on your laptop so you can follow along. There is time for questions at the end.`),
+  speaker: "Rina Lestari", role: l("Analis data", "Data analyst"), color: "blue", start: "", minutes: 60, who: "member", join: "", youtubeId: "", ...more,
+});
+const room = "https://example.com/contoh-ruang-webinar";
+const talks: [Talk, "PUBLISHED" | "DRAFT"][] = [
+  [talk("bedah-laporan", ["Bedah laporan penjualan dari nol", "A sales report, from raw data"], ["Dari data mentah sampai dashboard siap rapat dalam satu sesi.", "From raw data to a dashboard ready for the meeting, in one session."], { start: at(-3, "19:30"), minutes: 90, join: room, color: "forest" }), "PUBLISHED"],
+  [talk("karier-analis", ["Cerita pindah karier ke analis data", "Changing careers to data analysis"], ["Sharing session tentang portofolio, wawancara, dan bulan pertama kerja.", "A sharing session on portfolios, interviews, and the first month at work."], { kind: "sharing", start: at(-10, "20:00"), join: room, color: "amber", speaker: "Bayu Nugroho", role: l("Analis di perusahaan logistik", "Analyst at a logistics company"), who: "all" }), "PUBLISHED"],
+  [talk("klinik-rumus", ["Klinik rumus: bawa file kerjamu", "Formula clinic: bring your own file"], ["Kita perbaiki rumus peserta satu per satu.", "We fix the formulas of participants one by one."], { start: at(-24, "10:00"), join: room, color: "teal", who: "full" }), "PUBLISHED"],
+  [talk("pivot-cepat", ["Pivot Table untuk laporan mingguan", "Pivot Tables for weekly reports"], ["Rekaman kelas langsung bersama 40 peserta.", "Recording of a live class with 40 participants."], { start: at(12, "19:30"), minutes: 72, youtubeId: FILM, color: "green" }), "PUBLISHED"],
+  [talk("lima-trik", ["5 trik rapikan data berantakan", "5 tricks to tidy messy data"], ["Spasi ganda, tanggal terbalik, dan nama ganda selesai dalam hitungan menit.", "Double spaces, swapped dates, and duplicates solved in minutes."], { kind: "tips", minutes: 9, youtubeId: FILM, color: "red", who: "all" }), "PUBLISHED"],
+  [talk("excel-ai", ["Excel dan AI untuk kerja harian", "Excel and AI in daily work"], ["Kapan AI membantu, dan kapan rumus biasa lebih cepat.", "When AI helps, and when a plain formula is faster."], { start: at(33, "20:00"), minutes: 58, youtubeId: FILM, color: "blue", speaker: "Dewi Anggraini", role: l("Konsultan produktivitas", "Productivity consultant"), who: "full" }), "PUBLISHED"],
+  [talk("umkm", ["Pembukuan toko kecil yang tahan lama", "Bookkeeping that lasts for small shops"], ["Pemilik warung kopi berbagi lembar kerja yang ia pakai tiga tahun.", "A coffee shop owner shares the workbook used for three years."], { kind: "sharing", start: at(47, "19:00"), minutes: 45, youtubeId: FILM, color: "amber", speaker: "Joko Santoso", role: l("Pemilik warung kopi", "Coffee shop owner"), who: "all" }), "PUBLISHED"],
+  [talk("tombol-pintas", ["10 tombol pintas yang paling sering dipakai", "The 10 shortcuts used most"], ["Latihan jari selama tujuh menit.", "Seven minutes of finger practice."], { kind: "tips", minutes: 7, youtubeId: FILM, color: "teal", who: "all" }), "PUBLISHED"],
+  [talk("grafik", ["Memilih grafik yang tepat", "Choosing the right chart"], ["Grafik mana untuk pertanyaan mana.", "Which chart answers which question."], { start: at(61, "19:30"), youtubeId: FILM, color: "forest" }), "PUBLISHED"],
+  [talk("menunggu-rekaman", ["Tanya jawab bulanan", "Monthly questions and answers"], ["Sesi sudah selesai, rekamannya belum ditempel.", "The session is over, and its recording is still missing."], { start: at(2, "20:00"), join: room, color: "green" }), "PUBLISHED"],
+  [talk("draf", ["Webinar yang masih draf", "A webinar that is still a draft"], ["", ""], { color: "red", speaker: "" }), "DRAFT"],
+];
+await insert("Talk", talks.map(([t, status], i) => ({ slug: t.slug, status, data: t, createdAt: new Date(now - i * 60_000), updatedAt: new Date() })));
 // On a site that visitors can open, a made-up bank account and phone number would mislead them.
-await saveSite({ ...live, ...(home && { whatsapp: live.whatsapp || site.whatsapp, instructions: live.instructions || site.instructions, seller: live.seller ?? site.seller }), promos: live.promos?.length ? live.promos : (site.promos as SiteData["promos"]) });
+await saveSite({ ...live, ...(home && { whatsapp: live.whatsapp || site.whatsapp, instructions: live.instructions || site.instructions, seller: live.seller ?? site.seller, signer: live.signer ?? signer }), community: live.community?.length ? live.community : (site.community as SiteData["community"]), promos: live.promos?.length ? live.promos : (site.promos as SiteData["promos"]) });
 
 await client.query("COMMIT");
 await client.end();
