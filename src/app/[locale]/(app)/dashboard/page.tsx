@@ -5,6 +5,7 @@ import { AboutAsk } from "@/components/about-form";
 import { CourseGrid } from "@/components/course-grid";
 import { Coach, Offers, type Offer } from "@/components/home";
 import { Tour } from "@/components/tour";
+import { Leaf, LiveBadge } from "@/components/talks";
 import { Trail, type Stop } from "@/components/trail";
 import { NinjaCardButton } from "@/components/ninja-card";
 import { Rank } from "@/components/rank";
@@ -17,12 +18,13 @@ import { badges } from "@/content/badges";
 import { lessonKey, lessonsOf, levelPoints, type Locale } from "@/content/types";
 import { fill, messages } from "@/i18n/messages";
 import { billingOf, hasAccess } from "@/lib/billing";
-import { formatDay } from "@/lib/day";
+import { clock, formatDay, when } from "@/lib/day";
 import { rupiah } from "@/lib/pricing";
 import { addDays, jakartaDay, levelFor } from "@/lib/progress";
 import { canPractice, lessonGate } from "@/server/access";
 import { getCatalog } from "@/server/catalog";
 import { snapshot } from "@/server/progress";
+import { talksFor } from "@/server/talks";
 import { requireUser } from "@/server/user";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -50,6 +52,10 @@ export default async function Page({ params }: Props) {
   const count = next ? lessons.filter((l) => s.done.has(lessonKey(next.course.slug, l.lesson.slug))).length : 0;
   const finished = (list: typeof catalog.all) => `${list.filter((c) => s.finished.includes(c.slug)).length} / ${list.length}`;
   const started = catalog.all.filter((c) => c.slug !== next?.course.slug && !s.finished.includes(c.slug) && lessonsOf(c).some((l) => s.done.has(lessonKey(c.slug, l.lesson.slug)))).slice(0, 3);
+
+  // A session within a week is worth a place here.
+  const [soon] = (await talksFor(locale)).next;
+  const talk = soon && Date.parse(soon.start) - new Date().getTime() < 7 * 86400_000 ? soon : null;
 
   // The road: the step just finished, the current one, three more, and the goal.
   const h = t.home;
@@ -144,6 +150,14 @@ export default async function Page({ params }: Props) {
           </div>
         </section>
       </div>
+
+      {talk && (
+        <Link href={`/${locale}/webinars/${talk.slug}`} className="panel group mt-5 flex items-center gap-4 p-4 hover:border-primary sm:px-6">
+          <Leaf start={talk.start} locale={locale} className="w-16 border shadow-none [&>:nth-child(2)]:text-2xl" />
+          <span className="min-w-0 flex-1"><span className="block text-lg leading-snug font-bold group-hover:text-primary-text">{talk.title}</span><span className="block font-medium text-muted-foreground">{when(talk.start, locale)}, {clock(talk.start, locale)} {t.talks.zone}</span></span>
+          {talk.phase === "live" ? <LiveBadge /> : <ArrowRight aria-hidden="true" className="size-5 shrink-0 transition-transform group-hover:translate-x-1" />}
+        </Link>
+      )}
 
       {user.role !== "ADMIN" && <AboutAsk about={aboutOf(user.about)} look={ninjaOf(user)} />}
 

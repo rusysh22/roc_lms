@@ -13,6 +13,7 @@ import { deleteCourse, saveCourse } from "@/server/cms-actions";
 import { Cover } from "../cover";
 import { coursePath } from "../course-path";
 import { Sheet } from "../sheet";
+import { youtubeId } from "@/lib/talks";
 import { Combo, Segmented, Switch } from "../controls";
 import { LabTool } from "../lab";
 import { Medal } from "../medal";
@@ -33,7 +34,6 @@ const withKeys = (c: Course): Course => ({
   modules: c.modules.map((m) => uid({ ...m, lessons: m.lessons.map((l) => uid(l.type === "read" ? { ...l, blocks: l.blocks.map(uid) } : l.type === "quiz" ? { ...l, questions: l.questions.map(uid) } : l)) as Lesson[] })),
 });
 const blank = () => ({ id: "", en: "" });
-const youtube = (s: string) => /(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/.exec(s)?.[1] ?? (/^[\w-]{11}$/.test(s.trim()) ? s.trim() : "");
 const add = "flex min-h-11 items-center gap-2 rounded-md border border-dashed border-border-strong px-3.5 font-semibold hover:border-foreground hover:bg-muted [&_svg]:size-4.5";
 
 function VideoField({ block, onChange, lang }: { block: Extract<Block, { k: "video" }>; onChange: (b: Block) => void; lang: Locale }) {
@@ -42,7 +42,7 @@ function VideoField({ block, onChange, lang }: { block: Extract<Block, { k: "vid
   return (
     <div className="space-y-4">
       <label className="block"><span className="mb-1.5 block font-semibold">{c.editor.youtube}</span>
-        <input className="field" value={link} placeholder={c.eg.youtube} onChange={(e) => { setLink(e.target.value); onChange({ ...block, youtubeId: youtube(e.target.value) }); }} />
+        <input className="field" value={link} placeholder={c.eg.youtube} onChange={(e) => { setLink(e.target.value); onChange({ ...block, youtubeId: youtubeId(e.target.value) }); }} />
         {link && !block.youtubeId && <span className="mt-1 block text-sm font-semibold text-danger">{c.editor.youtubeBad}</span>}
       </label>
       <TextL eg="video" label={c.editor.videoTitle} lang={lang} max={160} value={block.title} onChange={(title) => onChange({ ...block, title })} />

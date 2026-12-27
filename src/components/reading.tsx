@@ -1,5 +1,5 @@
 "use client";
-import { ArrowRight, Check, Lightbulb, Play } from "lucide-react";
+import { ArrowRight, Check, Lightbulb } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -16,21 +16,7 @@ import { Party } from "./party";
 import { RewardLines } from "./reward";
 import { Sheet } from "./sheet";
 import { Badge, Button, Rich } from "./ui";
-
-function Video({ id, title }: { id: string; title: string }) {
-  const { t } = useLocale();
-  const [on, setOn] = useState(false);
-  // YouTube loads only after a click, which keeps the page light and private.
-  return (
-    <div className="mt-6 aspect-video overflow-hidden rounded-lg bg-navbar">
-      {on ? (
-        <iframe className="size-full" src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1`} title={title} allow="autoplay; encrypted-media; fullscreen" />
-      ) : (
-        <button type="button" onClick={() => setOn(true)} aria-label={`${t.lesson.video}: ${title}`} className="flex size-full flex-col items-center justify-center gap-3 font-semibold text-navbar-foreground hover:bg-navbar-hover"><Play aria-hidden="true" className="size-10" />{title}</button>
-      )}
-    </div>
-  );
-}
+import { Video } from "./video";
 
 /** `keys` holds the shortcuts of this lesson only. */
 export function Reading({ blocks, locale, keys = {} }: { blocks: Block[]; locale: Locale; keys?: Partial<Record<ShortcutGroup, ShortcutRow[]>> }) {
@@ -39,7 +25,7 @@ export function Reading({ blocks, locale, keys = {} }: { blocks: Block[]; locale
       {blocks.map((b, i) => {
         if (b.k === "h") return <h2 key={i} className="mt-9 text-2xl">{b.text[locale]}</h2>;
         if (b.k === "p") return <Rich key={i} className="mt-4" text={b.text[locale]} />;
-        if (b.k === "video") return <Video key={i} id={b.youtubeId} title={b.title[locale]} />;
+        if (b.k === "video") return <Video key={i} className="mt-6" id={b.youtubeId} title={b.title[locale]} />;
         if (b.k === "tip") return <div key={i} className="mt-6 flex gap-3 rounded-md bg-points-soft p-4"><Lightbulb aria-hidden="true" className="mt-1.5 size-5 shrink-0 text-points" /><Rich text={b.text[locale]} /></div>;
         if (b.k === "lab") return <Lab key={i} block={b} />;
         if (b.k === "keys") return isGroup(b.group) ? <div key={i} className="mt-7"><KeyTrainer group={b.group} rows={keys[b.group] ?? []} /></div> : null;
