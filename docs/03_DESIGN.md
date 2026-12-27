@@ -112,6 +112,11 @@ Semua memakai CSS `transform` dan `opacity`. Saat `prefers-reduced-motion` aktif
 - Salju dan hiasan lain menumpuk pada setiap bingkai bertanda `data-ledge`, satu tumpukan per bingkai.
 - Status kosong selalu berisi satu kalimat dan satu tombol.
 
+- Bagian Sertifikasi (`.vault`) selalu gelap dan emas di kedua tema. Logam segel menandai tingkat: hijau, perak, emas, hitam emas.
+- Sertifikat digambar dari satu daftar bentuk di `src/lib/certificate.ts` untuk layar dan PDF. Hurufnya Libre Caslon dan Schibsted Grotesk.
+- Sampul video digambar sendiri dengan ninja, tanpa gambar dari YouTube. Alat ninja menandai jenisnya.
+- Kartu grup memakai warna dan logo tempatnya melalui `data-channel`.
+
 ## 8. Ponsel
 
 - Peserta memakai bar bawah berisi lima ikon dengan label: Beranda, Kursus, Studi kasus, Latihan, Menu. Menu membuka menu grid.

@@ -14,7 +14,7 @@ Semua kuncian diperiksa di server melalui `src/server/access.ts`. Ikon gembok di
 | Petunjuk | Dibuka satu per satu, minus 2 poin | Biaya disebut sebelum dibuka |
 | Solusi | Latihan berhasil, atau sudah 3 percobaan gagal | Sisa percobaan sebelum terbuka |
 | Poin | Aktivitas belum pernah diberi poin | Mengerjakan ulang tetap bisa, tanpa poin |
-| Sertifikat | Semua pelajaran kursus selesai | Jumlah pelajaran yang tersisa |
+| Sertifikat | Semua pelajaran kursus selesai, atau semua syarat kompetensi terpenuhi | Jumlah yang tersisa untuk setiap syarat |
 | Admin | Peran admin di database | Halaman tidak ditemukan |
 
 ### Batas gratis dan akses penuh
@@ -75,6 +75,10 @@ Semua kuncian diperiksa di server melalui `src/server/access.ts`. Ikon gembok di
 | D42 | Invoice PDF dibuat setiap diminta, tidak disimpan | Selalu cocok dengan status terakhir |
 | D43 | Data dummy hanya berjalan di database lokal atau situs preview yang disebut namanya, berkode `demo-`, dan bisa dihapus sekaligus | Tidak pernah tercampur dengan akun sungguhan |
 | D44 | Akun yang dibuat pemilik dianggap emailnya sudah benar, dan perannya selalu peserta | Peserta langsung bisa masuk. Peran pemilik tidak bisa diberikan dari halaman ini |
+| D45 | Webinar dan video lepas punya menu sendiri, terpisah dari kursus | Tidak punya pelajaran, urutan, atau poin, jadi tidak mengacaukan kemajuan |
+| D46 | Tautan sesi, kode video, dan tautan grup hanya dikirim ke orang yang boleh membukanya | Tautan tidak bisa dibaca dari sumber halaman |
+| D47 | Nomor sertifikat naik terus dan tidak dipakai ulang, juga setelah dicabut | Satu nomor selalu berarti satu sertifikat |
+| D48 | Poin dan hari beruntun tidak bisa menjadi syarat sertifikat | Sertifikat berbicara tentang kemampuan |
 
 ## 3. Batas mesin rumus
 

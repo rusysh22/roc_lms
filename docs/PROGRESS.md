@@ -16,6 +16,9 @@ Diperbarui 27 Desember 2026.
 | Poin, level, hari beruntun, lencana, sertifikat | Selesai | Uji E2E, termasuk dua tab yang mengirim bersamaan |
 | Pesanan, invoice PDF, email otomatis, rincian transaksi, dan pesanan yang dicatat pemilik | Selesai | `invoice.test.ts` mengirim ke server email tiruan, `orders.spec.ts` |
 | Pemilik membuat akun peserta dengan undangan atau kata sandi | Selesai | `learners.spec.ts` |
+| Sertifikat kelulusan dan kompetensi: PDF, QR, nomor, penanda tangan, cabut | Selesai | `certificate.test.ts`, `round9.spec.ts` |
+| Webinar, sharing session, video lepas, kalender | Selesai | `talks.test.ts`, `round9.spec.ts` |
+| Komunitas: grup, saluran, peserta paling rajin | Selesai | `round9.spec.ts` |
 | Data dummy untuk academy dan studio, `npm run db:demo` | Selesai | Tangkapan layar |
 | Sidebar, menu grid, beranda, footer hanya di halaman publik | Selesai | `flow.spec.ts` dan tangkapan layar terang, gelap, ponsel |
 | Panah saat mengetik rumus, pesta saat selesai, gulir dan tombol berdetak, timer baca | Selesai | `flow.spec.ts` |
@@ -48,12 +51,14 @@ Diperbarui 27 Desember 2026.
 - [ ] Teks privasi dan ketentuan ditinjau pemilik. Drafnya sudah tayang
 - [ ] Bila berlangganan: produk Berlanggan, rahasia webhook, dan teks Ketentuan yang masih menyebut sekali bayar
 - [ ] Halaman Privasi yang tayang ditambah penjelasan pertanyaan profil dan nomor WhatsApp. Teks barunya ada di `src/content/seed.ts`
+- [ ] Tautan grup, penanda tangan sertifikat, dan webinar pertama di studio
 - [ ] Materi contoh ditinjau pemilik
 - [ ] Logo SVG asli dan foto pengajar resolusi penuh
 - [ ] Pemindahan pembeli lama
 
 ## Rilis 2
 
+- [ ] Pendaftaran dan pengingat email untuk webinar
 - [ ] Pemindahan 47 video ke blok video, bisa lewat CMS
 - [ ] Payment gateway lain, lewat `settleOrder()`
 - [ ] Pengingat email untuk hari beruntun
@@ -61,6 +66,6 @@ Diperbarui 27 Desember 2026.
 ## Rilis 3
 
 - [ ] Dataset untuk diunduh
-- [ ] Kelas live dan blog
+- [ ] Blog
 - [ ] Portofolio publik
 - [ ] Papan Pivot Table dan grafik sebagai soal berpoin di menu Latihan, dinilai di server

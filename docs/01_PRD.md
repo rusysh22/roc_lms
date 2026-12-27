@@ -108,7 +108,15 @@ Umpan balik menyebut sel mana yang salah dan apa penyebabnya.
 
 ### 5.7 Lencana dan sertifikat
 - Lencana diberikan otomatis dan progresnya terlihat sebelum didapat.
-- Sertifikat terbit saat semua pelajaran kursus selesai. Tiap sertifikat punya kode dan halaman verifikasi publik, bisa dicetak atau disimpan sebagai PDF.
+- Sertifikat kelulusan terbit saat semua pelajaran satu kursus selesai. Sertifikat kompetensi (Praktisi, Analis Data, Master) terbit saat semua syaratnya terpenuhi. Pemilik bisa mengubah syarat dan menambah yang baru.
+- Tiap sertifikat punya nomor resmi (`EHA/2026/12/00042`), kode, QR ke halaman verifikasi publik, dan PDF A4. Pemilik bisa memperbaiki nama, mencabut, dan memulihkannya.
+- Bagian Sertifikasi di Kemajuan menampilkan sertifikat yang dimiliki dan semua cara mendapatkan yang berikutnya.
+
+### 5.7a Webinar dan komunitas
+
+- Menu Webinar memuat jadwal sesi, sharing session, dan video lepas yang tidak terkait kursus. Satu entri untuk satu sesi: terjadwal, berlangsung, lalu menjadi rekaman.
+- Menu Komunitas memuat tautan grup dan saluran, peserta paling rajin minggu ini, dan sesi berikutnya.
+- Setiap sesi, video, dan grup bisa dibuka untuk semua orang, yang sudah masuk, atau akses penuh.
 
 ### 5.8 Akses penuh
 - Harga Rp99.000 sekali bayar, sama dengan penawaran yang sedang berjalan.

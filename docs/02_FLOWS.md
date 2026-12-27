@@ -160,6 +160,18 @@ flowchart LR
 
 Setiap berkas berisi sheet Panduan (cara mengisi, arti kolom, teks siap pakai untuk AI), sheet data, dan sheet Pilihan (semua nilai yang boleh dipakai). Impor soal dulu, baru kursusnya. Baris berkode `contoh-soal` dan `contoh-kursus` dilewati. Berkas peserta dan pesanan tidak menyertakan teks AI karena berisi data pribadi.
 
+### Webinar
+
+1. Pemilik membuat entri di studio, menu Webinar, lalu mengisi jadwal dan tautan sesi.
+2. Sebelum mulai: hitung mundur dan tombol simpan ke kalender (`/api/talks/[slug]`). Saat berlangsung: tombol gabung.
+3. Setelah selesai, entri menunggu rekaman dan tidak tampil di daftar. Pemilik menempel tautan YouTube, lalu entri pindah ke daftar video.
+
+### Sertifikat
+
+1. `reward()` memanggil `issueCertificates()` setiap ada kegiatan yang selesai, di transaksi yang sama.
+2. Milestone yang sudah tercapai sebelum sertifikatnya dibuat bisa diterbitkan lewat tombol di Kemajuan.
+3. Isi sertifikat disalin saat terbit, jadi perubahan kursus atau penanda tangan tidak mengubah sertifikat lama.
+
 ## 8. Peta halaman
 
 | Alamat (diawali `/id` atau `/en`) | Isi | Siapa |
@@ -174,7 +186,9 @@ Setiap berkas berisi sheet Panduan (cara mengisi, arti kolom, teks siap pakai un
 | `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` | Akun | Tamu |
 | `/welcome` | Pilih tujuan | Peserta baru |
 | `/dashboard` | Beranda peserta | Peserta |
-| `/progress` | Statistik, lencana, sertifikat | Peserta |
+| `/progress` | Statistik, sertifikasi, lencana | Peserta |
+| `/webinars`, `/webinars/[slug]` | Jadwal, hitung mundur, rekaman, video | Semua, isi mengikuti akses |
+| `/community` | Grup dan saluran, peserta paling rajin | Semua, tautan mengikuti akses |
 | `/settings` | Ninja, akun, akses, tentang kamu | Peserta |
 | `/orders/[id]` | Instruksi pembayaran dan invoice | Pembeli |
 | `/certificate/[code]` | Verifikasi sertifikat | Semua |

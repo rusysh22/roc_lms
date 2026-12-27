@@ -34,3 +34,6 @@ Read `docs/PROGRESS.md` first, then the document for the area you touch.
 - Export and import: columns in `src/lib/workbook.ts`, guide and AI prompts in `src/content/data-guide.ts`, xlsx in `src/server/workbook.ts`, writing in `src/server/transfer.ts`. A new content field needs a column there, or the round trip test fails. Column names never change.
 - Answers about learners are described in `src/content/about.ts`. Phone numbers are kept only with consent.
 - `Site.languages` may hold one language. Never link to a fixed `/en` or `/id`.
+- Certificates are issued only by `issueCertificates()` (`src/server/progress.ts`). One shape list in `src/lib/certificate.ts` draws the page and the PDF. Program ids never change.
+- Webinars and loose videos are `Talk` rows. Rooms, video codes, and group links reach the browser only through `talkView()` and `channelView()` (`src/server/talks.ts`).
+- `Site.data` is edited on several pages. Each one saves only its part through `mergeSite()` in `src/server/cms-actions.ts`.
