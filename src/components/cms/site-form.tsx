@@ -1,14 +1,16 @@
 "use client";
 import { Plus } from "lucide-react";
 import { useState, useTransition } from "react";
-import { covers, type Locale, type Promo, type SiteData } from "@/content/types";
+import { covers, locales, type Locale, type Promo, type SiteData } from "@/content/types";
 import { seasonOf } from "@/content/seasons";
 import { fill } from "@/i18n/messages";
 import { cn } from "@/lib/cn";
 import { billingOf } from "@/lib/billing";
 import { rupiah } from "@/lib/pricing";
 import { saveSite } from "@/server/cms-actions";
+import { Segmented } from "../controls";
 import { toast } from "../feedback";
+import { Flag } from "../flag";
 import { Button } from "../ui";
 import { Flow, shift } from "../flow";
 import { PayForm, type Hookup } from "./pay-form";
@@ -35,6 +37,8 @@ export function SiteForm({ site: first, hookup, today, runs }: { site: SiteData;
       start(async () => {
         const r = await saveSite(site).catch(() => null);
         if (r?.ok) setSite(r.data);
+        // Another choice of languages changes every page, this one included.
+        if (r?.ok && String(r.data.languages ?? locales) !== String(first.languages ?? locales)) return location.reload();
         toast(r?.ok ? "success" : "error", r ? (r.ok ? c.editor.saved : r.where?.startsWith("billing") ? s.badPay : r.where?.startsWith("season") ? s.badMoment : s.bad) : c.editor.failed);
       });
     }}>
@@ -45,6 +49,10 @@ export function SiteForm({ site: first, hookup, today, runs }: { site: SiteData;
         <label className="block"><span className="mb-1.5 block font-semibold">{s.whatsapp}</span><input inputMode="tel" maxLength={24} placeholder={c.eg.whatsapp} className="field" value={site.whatsapp} onChange={(e) => set({ whatsapp: e.target.value })} /><span className="mt-1 block text-sm text-muted-foreground">{s.whatsappHint}</span></label>
         <label className="block"><span className="mb-1.5 block font-semibold">{s.instructions}</span><textarea rows={5} maxLength={2000} placeholder={c.eg.instructions} className="field py-2.5" value={site.instructions} onChange={(e) => set({ instructions: e.target.value })} /><span className="mt-1 block text-sm text-muted-foreground">{s.instructionsHint}</span></label>
         </PayForm>
+      </section>
+      <section id="languages" className="panel scroll-mt-24 space-y-4 p-5 sm:p-6">
+        <div><h2 className="text-2xl">{s.languages}</h2><p className="mt-1 text-muted-foreground">{s.languagesHint}</p></div>
+        <Segmented label={s.languages} value={site.languages?.length === 1 ? site.languages[0] : "both"} onChange={(v) => set({ languages: v === "both" ? [...locales] : [v as Locale] })} options={[{ value: "both", label: <><Flag locale="id" /><Flag locale="en" />{s.bothLanguages}</>, name: s.bothLanguages }, { value: "id", label: <><Flag locale="id" />Indonesia</>, name: "Indonesia" }, { value: "en", label: <><Flag locale="en" />English</>, name: "English" }]} />
       </section>
       <LangSwitch lang={lang} onChange={setLang} />
       <section id="season" className="panel scroll-mt-24 space-y-6 p-5 sm:p-6">

@@ -16,18 +16,20 @@ import { shift } from "../flow";
 import { Badge, Button } from "../ui";
 
 export function useCms() {
-  const { locale, t } = useLocale();
-  return { locale, t, c: cms[locale] };
+  const { locale, languages, t } = useLocale();
+  return { locale, languages, t, c: cms[locale] };
 }
 
 /** One text in two languages. The switch above the form picks which one is edited. */
 export function TextL({ label, value, onChange, lang, rows, max = 600, hint, eg }: { eg: keyof Cms["eg"]; label: string; value: L; onChange: (v: L) => void; lang: Locale; rows?: number; max?: number; hint?: string }) {
+  const { languages } = useLocale();
   const props = {
     value: value[lang], maxLength: max, placeholder: (lang === "en" && value.id) || cms[lang].eg[eg], className: cn("field", rows && "py-2.5 leading-6"),
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       const text = e.target.value;
       // English that merely mirrors the Indonesian text keeps following it.
-      onChange(lang === "id" && value.en === value.id ? { id: text, en: text } : { ...value, [lang]: text });
+      const mirrors = value.en === value.id || (languages.length === 1 && !value[lang === "id" ? "en" : "id"]);
+      onChange((lang === "id" || languages.length === 1) && mirrors ? { id: text, en: text } : { ...value, [lang]: text });
     },
   };
   return (
@@ -40,7 +42,11 @@ export function TextL({ label, value, onChange, lang, rows, max = 600, hint, eg 
 }
 
 export function LangSwitch({ lang, onChange }: { lang: Locale; onChange: (l: Locale) => void }) {
-  const { c } = useCms();
+  const { c, languages } = useCms();
+  // With one language there is nothing to choose, and the texts show that one.
+  const only = languages.length === 1 ? languages[0] : null;
+  useEffect(() => { if (only && only !== lang) onChange(only); }, [only, lang, onChange]);
+  if (only) return null;
   return (
     <div data-tour="lang" className="flex w-fit flex-wrap items-center gap-x-4 gap-y-2">
       <Segmented label={c.editor.language} value={lang} onChange={onChange} options={locales.map((l) => ({ value: l, label: <><Flag locale={l} />{l === "id" ? "Indonesia" : "English"}</> }))} />

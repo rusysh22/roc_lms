@@ -88,6 +88,8 @@ export type Course = {
 /** A card on the learner's Home, written by the owner. */
 export type Promo = { title: L; text: L; button: L; href: string; color: Cover };
 export type SiteData = {
+  /** Languages learners can use. Without it, both. */
+  languages?: Locale[];
   promos?: Promo[];
   season?: SeasonData;
   billing?: Billing;

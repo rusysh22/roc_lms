@@ -2,7 +2,7 @@ import { z } from "zod";
 import { charms, tiers } from "@/content/crests";
 import { looks } from "@/content/seasons";
 import { shortcutGroups } from "@/content/shortcuts";
-import { covers, topicIds } from "@/content/types";
+import { locales, covers, topicIds } from "@/content/types";
 import { cleanState, labKinds } from "@/lib/lab";
 import { periods, providers } from "@/lib/billing";
 import { ALL_FUNCTIONS } from "@/lib/sheet/functions";
@@ -44,6 +44,7 @@ export const exerciseShape = z.object({
   hints: z.array(text(400)).max(6).transform((list) => list.filter((h) => h.id)),
 });
 export const siteShape = z.object({
+  languages: z.array(z.enum(locales)).min(1).max(locales.length).refine((l) => new Set(l).size === l.length).optional(),
   price: z.number().int().min(1000).max(100_000_000), priceBefore: z.number().int().min(0).max(100_000_000),
   whatsapp: z.string().transform((v) => v.replace(/\D/g, "").replace(/^0/, "62")).refine((v) => v === "" || /^\d{9,15}$/.test(v)),
   promos: z.array(z.object({
