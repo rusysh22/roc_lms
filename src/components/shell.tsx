@@ -48,7 +48,7 @@ export async function AppShell({ locale, area = "app", focus, children }: { loca
         )}
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header data-bar="" data-season={festive?.look} className="no-print sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between bg-navbar px-4 text-navbar-foreground lg:hidden">
+        <header data-season={festive?.look} className="no-print sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between bg-navbar px-4 text-navbar-foreground lg:hidden">
           <Link href={`/${locale}${area === "cms" ? "/admin" : user ? "/dashboard" : ""}`} aria-label="ExcelHack Academy"><Logo sub={area === "cms" ? "studio" : undefined} /></Link>
           <div className="flex items-center gap-2">
             {focus && <Languages />}
@@ -75,7 +75,7 @@ export async function WebShell({ locale, children }: { locale: Locale; children:
   return (
     <div className="flex min-h-dvh flex-col">
       <Skip label={t.skip} />
-      <header data-bar="" className="no-print sticky top-0 z-40 bg-navbar text-navbar-foreground">
+      <header className="no-print sticky top-0 z-40 bg-navbar text-navbar-foreground">
         <div className="wrap flex h-16 items-center justify-between gap-3"><Link href={`/${locale}`} aria-label="ExcelHack Academy"><Logo /></Link><WebNav user={await navUser()} /></div>
       </header>
       <main id="content" tabIndex={-1} className="flex flex-1 flex-col outline-none">{children}</main>

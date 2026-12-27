@@ -135,7 +135,7 @@ export function Practice({ exercise: ex, saved, signedIn, points, next, top }: {
           marks={marks ?? undefined} minCols={9} minRows={16}
           onChange={(c) => { setCells(c); setResult(null); }}
         />
-        <div className="panel flex flex-wrap items-start justify-between gap-4 p-4 max-lg:sticky max-lg:bottom-2 max-lg:z-20 max-lg:shadow-lg">
+        <div data-dock="" className="panel flex flex-wrap items-start justify-between gap-4 p-4 max-lg:sticky max-lg:bottom-2 max-lg:z-20 max-lg:shadow-lg">
           <div className="min-w-0 flex-1 basis-60" aria-live="polite" data-testid="feedback">
             {!result && <Rich className="text-muted-foreground" text={ex.task[locale]} />}
             {result?.result.ok && (

@@ -221,7 +221,7 @@ export function TabBar({ area, user, caseSlugs }: { area: Area; user: NavUser; c
   const active = useActive(caseSlugs);
   const cell = "flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-center text-xs leading-tight font-semibold text-muted-foreground aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary-text";
   return (
-    <nav data-tour="menu" aria-label={t.nav.main} className="no-print sticky bottom-0 z-30 grid grid-cols-5 border-t border-border-strong bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav data-dock="" data-tour="menu" aria-label={t.nav.main} className="no-print sticky bottom-0 z-30 grid grid-cols-5 border-t border-border-strong bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
       {main.slice(0, 4).map(({ href, label, icon: Icon }) => {
         const on = active(href);
         return <Link key={href} href={href} aria-current={on} className={cn(cell, on && "cell-active")} style={{ "--cell": "var(--primary)", "--cell-gap": "var(--surface)" } as React.CSSProperties}><Icon aria-hidden="true" className="size-5.5" />{label}</Link>;

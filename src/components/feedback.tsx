@@ -102,9 +102,11 @@ export function Feedback() {
     if (!el) return;
     if (el.matches(":popover-open")) el.hidePopover();
     if (!list.length) return;
-    // Always below the bar at the top, so its buttons stay free.
-    const edge = Math.max(8, ...[...document.querySelectorAll("[data-bar]")].map((b) => b.getBoundingClientRect()).filter((r) => r.height && r.top < 160).map((r) => r.bottom));
-    el.style.top = `${edge + 12}px`;
+    // One place everywhere: the bottom middle of the page, above whatever is docked there. Titles, Save, and Create sit at the top.
+    const docks = [...document.querySelectorAll("[data-dock]")].map((b) => b.getBoundingClientRect()).filter((r) => r.height && r.top < innerHeight && r.bottom > innerHeight - 90).map((r) => r.top);
+    const room = document.getElementById("content")?.getBoundingClientRect();
+    el.style.bottom = `${innerHeight - Math.max(innerHeight * 0.35, Math.min(innerHeight, ...docks)) + 12}px`;
+    el.style.left = `${room ? room.left + room.width / 2 : innerWidth / 2}px`;
     el.showPopover();
   }, [list]);
   const answer = (ok: boolean) => { q?.done(ok); question.set(null); };
@@ -121,7 +123,7 @@ export function Feedback() {
           </div>
         </Modal>
       )}
-      <ul ref={host} popover="manual" aria-label={t.ui.notices} className="pointer-events-none fixed inset-auto top-3 right-3 left-3 m-0 w-auto space-y-2.5 overflow-visible border-0 bg-transparent p-0 sm:top-5 sm:right-5 sm:left-auto sm:w-96">
+      <ul ref={host} popover="manual" aria-label={t.ui.notices} className="pointer-events-none fixed inset-auto m-0 w-[min(26rem,calc(100vw-1.5rem))] -translate-x-1/2 space-y-2.5 overflow-visible border-0 bg-transparent p-0">
         {list.map((x) => <ToastCard key={x.id} toast={x} />)}
       </ul>
     </>

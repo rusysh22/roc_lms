@@ -90,7 +90,7 @@ export function ReadBar({ course, lesson, next, done, minutes }: { course: strin
   });
   const share = total ? left / total : 0;
   return (
-    <div className="sticky bottom-0 z-20 border-t border-border-strong bg-surface">
+    <div data-dock="" className="sticky bottom-0 z-20 border-t border-border-strong bg-surface">
       <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         {done && !reward ? <Badge tone="ok" icon={Check}>{t.done}</Badge> : (
           <div className="flex items-center gap-3" role="timer" aria-label={running ? t.timer.left : t.timer.up}>
