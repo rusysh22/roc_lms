@@ -41,8 +41,8 @@ export function AuthForm({ mode, google, next, failed }: { mode: "signIn" | "sig
   useEffect(() => {
     if (failed) toast("error", a.errors.OTHER);
   }, [failed, a]);
-  // The dashboard sends newcomers to the welcome screen by itself.
-  const target = next ?? `/${locale}/dashboard`;
+  // New people choose a course first, everyone else goes Home.
+  const target = next ?? `/${locale}/${up ? "welcome" : "dashboard"}`;
   const go = () => location.assign(target);
   const query = next ? `?next=${encodeURIComponent(next)}` : "";
   function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -71,9 +71,9 @@ export function AuthForm({ mode, google, next, failed }: { mode: "signIn" | "sig
         </>
       )}
       <form onSubmit={submit} className={google ? "space-y-4" : "mt-7 space-y-4"}>
-        {up && <Field label={a.name} name="name" autoComplete="name" minLength={2} maxLength={60} />}
-        <Field label={a.email} name="email" type="email" autoComplete="email" />
-        <Field label={a.password} name="password" type="password" minLength={up ? 10 : undefined} maxLength={128} autoComplete={up ? "new-password" : "current-password"} hint={up ? a.passwordHint : undefined} />
+        {up && <Field label={a.name} name="name" placeholder={a.eg.name} autoComplete="name" minLength={2} maxLength={60} />}
+        <Field label={a.email} placeholder={a.eg.email} name="email" type="email" autoComplete="email" />
+        <Field label={a.password} placeholder={up ? a.eg.newPassword : a.eg.password} name="password" type="password" minLength={up ? 10 : undefined} maxLength={128} autoComplete={up ? "new-password" : "current-password"} hint={up ? a.passwordHint : undefined} />
         <Button size="lg" className="w-full" busy={busy}>{up ? a.signUp : a.signIn}</Button>
       </form>
       <p className="mt-6 text-muted-foreground">{up ? a.haveAccount : a.noAccount} <Link className="link" href={`/${locale}/${up ? "sign-in" : "sign-up"}${query}`}>{up ? a.signIn : t.user.start}</Link></p>
@@ -92,7 +92,7 @@ export function ForgotForm() {
       <p className="mt-2 text-muted-foreground">{sent ? t.auth.sent : t.auth.forgotLead}</p>
       {!sent && (
         <form className="mt-6 space-y-4" onSubmit={(e) => { e.preventDefault(); const email = value(e.currentTarget, "email"); run(() => client.requestPasswordReset({ email, redirectTo: `/${locale}/reset-password` }), () => setSent(true)); }}>
-          <Field label={t.auth.email} name="email" type="email" autoComplete="email" />
+          <Field label={t.auth.email} placeholder={t.auth.eg.email} name="email" type="email" autoComplete="email" />
           <Button size="lg" className="w-full" busy={busy}>{t.auth.send}</Button>
         </form>
       )}
@@ -111,7 +111,7 @@ export function ResetForm({ token }: { token: string }) {
     <div className="w-full">
       <h1 className="text-3xl">{t.auth.newTitle}</h1>
       <form className="mt-6 space-y-4" onSubmit={(e) => { e.preventDefault(); const newPassword = value(e.currentTarget, "password"); run(() => client.resetPassword({ newPassword, token }), () => { toast("success", t.settings.saved); setTimeout(() => location.assign(`/${locale}/sign-in`), 900); }); }}>
-        <Field label={t.auth.password} name="password" type="password" minLength={10} maxLength={128} autoComplete="new-password" hint={t.auth.passwordHint} />
+        <Field label={t.auth.password} placeholder={t.auth.eg.newPassword} name="password" type="password" minLength={10} maxLength={128} autoComplete="new-password" hint={t.auth.passwordHint} />
         <Button size="lg" className="w-full" busy={busy} disabled={!token}>{t.auth.save}</Button>
       </form>
     </div>

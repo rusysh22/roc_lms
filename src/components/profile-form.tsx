@@ -62,7 +62,7 @@ export function ProfileForm({ user, look: first, level }: { user: { id: string; 
           </div>
         </section>
         <section className="panel space-y-5 p-5 sm:p-6">
-          <label className="block"><span className="mb-1.5 block font-semibold">{s.name}</span><input value={name} onChange={(e) => setName(e.target.value)} minLength={2} maxLength={60} required autoComplete="name" className="field" /><span className="mt-1 block text-sm text-muted-foreground">{s.nameHint}</span></label>
+          <label className="block"><span className="mb-1.5 block font-semibold">{s.name}</span><input value={name} onChange={(e) => setName(e.target.value)} minLength={2} maxLength={60} required autoComplete="name" placeholder={t.auth.eg.name} className="field" /><span className="mt-1 block text-sm text-muted-foreground">{s.nameHint}</span></label>
           <Switch checked={board} onChange={setBoard} label={s.board} />
           <dl className="grid gap-4 border-t pt-5 sm:grid-cols-2">
             <div><dt className="mb-1 text-sm text-muted-foreground">{s.email}</dt><dd className="font-semibold break-all">{user.email}</dd></div>

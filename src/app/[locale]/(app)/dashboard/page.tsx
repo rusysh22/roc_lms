@@ -1,9 +1,10 @@
 import { ArrowRight, Check, Flame, Trophy } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { CourseGrid } from "@/components/course-grid";
-import { Ninja } from "@/components/ninja";
+import { Coach, Offers, type Offer } from "@/components/home";
+import { Tour } from "@/components/tour";
+import { Trail, type Stop } from "@/components/trail";
 import { NinjaCardButton } from "@/components/ninja-card";
 import { TileGrid } from "@/components/nav";
 import { navUser } from "@/components/shell";
@@ -12,6 +13,7 @@ import { ninjaOf, rankAt } from "@/content/ninja";
 import { badges } from "@/content/badges";
 import { lessonKey, lessonsOf, levelPoints, type Locale } from "@/content/types";
 import { fill, messages } from "@/i18n/messages";
+import { rupiah } from "@/lib/pricing";
 import { addDays, jakartaDay, levelFor } from "@/lib/progress";
 import { canPractice, lessonGate } from "@/server/access";
 import { getCatalog } from "@/server/catalog";
@@ -25,7 +27,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const locale = (await params).locale as Locale;
   const user = await requireUser(locale, "/dashboard");
-  if (!user.startCourse) redirect(`/${locale}/welcome`);
   const t = messages[locale];
   const [catalog, s] = [await getCatalog(), await snapshot(user.id)];
   const level = levelFor(s.points);
@@ -45,14 +46,44 @@ export default async function Page({ params }: Props) {
   const finished = (list: typeof catalog.all) => `${list.filter((c) => s.finished.includes(c.slug)).length} / ${list.length}`;
   const started = catalog.all.filter((c) => c.slug !== next?.course.slug && !s.finished.includes(c.slug) && lessonsOf(c).some((l) => s.done.has(lessonKey(c.slug, l.lesson.slug)))).slice(0, 3);
 
+  // The road: the step just finished, the current one, three more, and the goal.
+  const h = t.home;
+  const full = Boolean(user.premiumAt) || user.role === "ADMIN";
+  const now = lessons.findIndex((l) => l.lesson.slug === next?.x?.lesson.slug);
+  const first = Math.max(0, now - 1);
+  const shown = lessons.slice(first, first + 5);
+  const stops: Stop[] = shown.map(({ lesson, module }, i) => {
+    const state = s.done.has(lessonKey(next!.course.slug, lesson.slug)) ? "done" : first + i === now ? "now" : module.free || full ? "later" : "paid";
+    return {
+      key: lesson.slug, title: lesson.title[locale], type: lesson.type, state,
+      note: state === "now" ? h.now : state === "done" ? h.doneNote : state === "paid" ? t.paid : `${t.lesson.types[lesson.type]}, ${fill(h.minutes, { n: lesson.minutes })}`,
+      href: state === "paid" ? `/${locale}/pricing` : state === "later" ? undefined : `/${locale}/learn/${next!.course.slug}/${lesson.slug}`,
+    };
+  });
+  const rest = lessons.length - first - shown.length;
+  if (stops.length) stops.push({ key: "goal", title: h.goal, note: rest > 0 ? fill(h.moreSteps, { n: rest }) : h.goalNote, type: "goal", state: "later" });
+
+  // Offers: what the owner wrote, the real price, and a case that is still open.
+  const story = catalog.cases.find((c) => !s.finished.includes(c.slug) && c.slug !== next?.course.slug);
+  const { site } = catalog;
+  const offers: Offer[] = (site.promos ?? []).map((p, i) => ({ id: `promo-${i}`, color: p.color, title: p.title[locale], text: p.text[locale], button: p.button[locale], href: p.href.startsWith("/") ? `/${locale}${p.href}` : p.href }));
+  if (!full) offers.push({ id: "price", color: "amber", title: h.priceTitle, text: h.priceText, button: t.practice.lockedCta, href: `/${locale}/pricing`, price: rupiah(site.price), before: site.priceBefore > site.price ? rupiah(site.priceBefore) : undefined });
+  if (user.role === "ADMIN" && !offers.length) offers.push({ id: "owner", color: "forest", title: h.ownerTitle, text: h.ownerText, button: h.ownerButton, href: `/${locale}/admin/settings#promo` });
+  if (story) offers.push({ id: "case", color: story.color, title: story.title[locale], text: h.caseText, button: h.caseButton, href: `/${locale}/cases/${story.slug}` });
+
+  const lines = [s.days.has(today) ? h.lines.active : h.lines.idle, fill(h.lines.level, { n: level.remaining, level: level.level + 1 })];
+  if (closest[0]) lines.push(fill(h.lines.badge, { name: closest[0].title[locale], now: s.metrics[closest[0].metric], goal: closest[0].goal }));
+  lines.push(...h.lines.tips);
+
   return (
     <div className="wrap pt-6 sm:pt-10">
-      <div className="flex items-center gap-4">
-        <NinjaCardButton id={user.id} label={t.ninja.card} className="rounded-lg transition-transform hover:-translate-y-0.5"><Ninja look={ninjaOf(user)} alive className="size-16 rounded-lg sm:size-20" /></NinjaCardButton>
-        <div><h1 className="text-3xl sm:text-4xl">{fill(t.dash.hello, { name: user.name.split(" ")[0] })}</h1><p className="mt-1 text-lg font-bold text-primary-text">{t.ninja.ranks[rankAt(level.level)]}</p></div>
-      </div>
+      <Tour name="home" />
+      <Coach look={ninjaOf(user)} title={fill(t.dash.hello, { name: user.name.split(" ")[0] })} rank={t.ninja.ranks[rankAt(level.level)]} lines={lines}>
+        <NinjaCardButton id={user.id} className="link min-h-11">{t.ninja.card}</NinjaCardButton>
+        <Link href={`/${locale}/welcome`} className="link flex min-h-11 items-center">{h.change}</Link>
+      </Coach>
       <div className="mt-5 grid gap-5 xl:grid-cols-[1.7fr_1fr]">
-        <section data-color={next?.course.color ?? "forest"} className="cover flex min-h-64 flex-col justify-between gap-8 rounded-lg p-6 sm:p-8">
+        <section data-tour="next" data-color={next?.course.color ?? "forest"} className="cover flex min-h-64 flex-col justify-between gap-8 rounded-lg p-6 sm:p-8">
           {next?.x ? (
             <>
               <div>
@@ -74,7 +105,7 @@ export default async function Page({ params }: Props) {
             </>
           )}
         </section>
-        <section className="panel flex flex-col justify-between gap-6 p-6">
+        <section data-tour="week" className="panel flex flex-col justify-between gap-6 p-6">
           <div>
             <div className="flex items-center justify-between"><h2 className="text-xl">{t.dash.week}</h2><p className="flex items-center gap-1.5 font-bold text-points"><Flame aria-hidden="true" className="size-5" />{s.streak.current} {t.dash.streak}</p></div>
             <ol className="mt-4 grid grid-cols-7 gap-1.5">
@@ -96,16 +127,22 @@ export default async function Page({ params }: Props) {
         </section>
       </div>
 
-      <h2 className="mt-10 mb-4 text-2xl">{t.dash.menu}</h2>
-      <TileGrid area="app" user={await navUser()} skip="dashboard" notes={{ courses: finished(catalog.courses), cases: finished(catalog.cases), practice: `${catalog.exercises.filter((e) => s.solved.has(e.id)).length} / ${catalog.exercises.length}` }} />
+      {stops.length > 0 && <section data-tour="trail" className="panel mt-5 p-5 sm:p-6"><h2 className="mb-2 text-xl">{h.trail}</h2><Trail stops={stops} look={ninjaOf(user)} /></section>}
 
-      <div className="mt-10 grid gap-5 lg:grid-cols-2">
+      <div className={`mt-5 grid gap-5 ${daily && offers.length ? "lg:grid-cols-2" : ""}`}>
+        {offers.length > 0 && <Offers items={offers} />}
         {daily && (
           <section className="flex flex-col justify-between gap-6 rounded-lg border-2 border-points bg-points-soft p-6">
             <div><h2 className="text-xl">{t.dash.today}</h2><p className="mt-1 text-lg font-medium">{daily.title[locale]}</p></div>
             <Button asChild className="self-start"><Link href={`/${locale}/practice/${daily.id}`}>+{levelPoints[daily.level]} {t.points}<ArrowRight aria-hidden="true" /></Link></Button>
           </section>
         )}
+      </div>
+
+      <h2 className="mt-10 mb-4 text-2xl">{t.dash.menu}</h2>
+      <TileGrid area="app" user={await navUser()} skip="dashboard" notes={{ courses: finished(catalog.courses), cases: finished(catalog.cases), practice: `${catalog.exercises.filter((e) => s.solved.has(e.id)).length} / ${catalog.exercises.length}` }} />
+
+      <div className="mt-10">
         {closest.length > 0 && (
           <section className="panel p-6">
             <div className="flex items-baseline justify-between"><h2 className="text-xl">{t.dash.closest}</h2><Link href={`/${locale}/progress`} className="link">{t.dash.all}</Link></div>
