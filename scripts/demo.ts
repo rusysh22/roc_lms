@@ -1,6 +1,8 @@
 // Fills a local database with made-up learners, orders, and studio content, so every screen has something to show.
 // npm run db:demo          removes the old made-up data and writes it again
 // npm run db:demo -- clear only removes it
+// A preview site on a server has to be named, and needs a password of its own because this file is public:
+// DEMO_PASSWORD=... npm run db:demo -- --site=preview.example.com
 // Real accounts are never touched: everything here has an id that starts with "demo-".
 import "dotenv/config";
 import { hashPassword } from "better-auth/crypto";
@@ -17,11 +19,21 @@ import { addDays, jakartaDay, levelFor, practicePoints, streaks } from "../src/l
 const url = process.env.DATABASE_URL ?? "";
 // On a server the database is often local too, so the address of the site has to be local as well.
 const local = (u = "") => ["127.0.0.1", "localhost"].includes(URL.canParse(u) ? new URL(u).hostname : "");
-if (process.env.NODE_ENV === "production" || !local(url) || !local(process.env.BETTER_AUTH_URL)) {
-  console.error("Data dummy hanya untuk database di komputer sendiri.");
-  process.exit(1);
+const home = process.env.NODE_ENV !== "production" && local(url) && local(process.env.BETTER_AUTH_URL);
+const clearing = process.argv.includes("clear");
+const PASSWORD = process.env.DEMO_PASSWORD || (home ? "belajar-demo-1" : "");
+if (!home) {
+  const named = process.argv.find((a) => a.startsWith("--site="))?.slice(7);
+  const host = URL.canParse(process.env.BETTER_AUTH_URL ?? "") ? new URL(process.env.BETTER_AUTH_URL!).hostname : "";
+  if (!named || named !== host) {
+    console.error(`Ini bukan komputer sendiri. Untuk situs preview, tambahkan --site=${host || "alamat-situs"} di akhir perintah.`);
+    process.exit(1);
+  }
+  if (!clearing && PASSWORD.length < 10) {
+    console.error("Isi DEMO_PASSWORD, minimal 10 karakter. Kata sandi bawaan bisa dibaca siapa saja di repo.");
+    process.exit(1);
+  }
 }
-const PASSWORD = "belajar-demo-1";
 const SLUGS = ["demo-excel-untuk-guru", "demo-kursus-kosong"];
 const EXERCISES = ["demo-soal-belum-siap", "demo-soal-siap-terbit"];
 
@@ -67,7 +79,7 @@ const [{ data: live }] = (await client.query(`SELECT data FROM "Site" WHERE id =
 const same = (a: unknown, b: unknown) => JSON.stringify(Object.entries(a ?? {}).sort()) === JSON.stringify(Object.entries(b ?? {}).sort());
 const saveSite = (data: SiteData) => client.query(`UPDATE "Site" SET data = $1, version = version + 1 WHERE id = 1`, [JSON.stringify(data)]);
 
-if (process.argv.includes("clear")) {
+if (clearing) {
   // Settings go back to empty only where they still hold the made-up text.
   if (live.whatsapp === site.whatsapp) live.whatsapp = "";
   if (live.instructions === site.instructions) live.instructions = "";
@@ -278,7 +290,8 @@ await insert("Exercise", [
   { ...template, id: EXERCISES[0], title: l("Soal yang belum siap terbit", "An exercise that is not ready"), solution: {}, hints: [] },
   { ...template, id: EXERCISES[1], title: l("Soal draf yang siap terbit", "A draft that is ready to publish") },
 ].map((e, i) => ({ id: e.id, position: place.e + 1 + i, status: "DRAFT", data: e, updatedAt: new Date() })));
-await saveSite({ ...live, whatsapp: live.whatsapp || site.whatsapp, instructions: live.instructions || site.instructions, seller: live.seller ?? site.seller, promos: live.promos?.length ? live.promos : (site.promos as SiteData["promos"]) });
+// On a site that visitors can open, a made-up bank account and phone number would mislead them.
+await saveSite({ ...live, ...(home && { whatsapp: live.whatsapp || site.whatsapp, instructions: live.instructions || site.instructions, seller: live.seller ?? site.seller }), promos: live.promos?.length ? live.promos : (site.promos as SiteData["promos"]) });
 
 await client.query("COMMIT");
 await client.end();

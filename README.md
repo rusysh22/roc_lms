@@ -31,7 +31,14 @@ Di server produksi, jalankan `npm run db:deploy` setiap rilis. Perintah ini menj
 
 ## Data dummy
 
-`npm run db:demo` mengisi database lokal dengan 93 peserta, puluhan pesanan dalam berbagai keadaan, dan draf untuk studio. Daftar akunnya tampil setelah selesai. `npm run db:demo -- clear` menghapus semuanya tanpa menyentuh akun lain. Perintah ini menolak database yang bukan di komputer sendiri.
+`npm run db:demo` mengisi database lokal dengan 93 peserta, puluhan pesanan dalam berbagai keadaan, dan draf untuk studio. Daftar akunnya tampil setelah selesai. `npm run db:demo -- clear` menghapus semuanya tanpa menyentuh akun lain. Di server perintah ini menolak jalan, kecuali untuk situs preview yang disebut namanya:
+
+```bash
+DEMO_PASSWORD='kata-sandi-sendiri' npm run db:demo -- --site=preview.contoh.com
+npm run db:demo -- clear --site=preview.contoh.com
+```
+
+Nomor WhatsApp, rekening, dan identitas invoice tidak diisi di server.
 
 ## Pemeriksaan
 

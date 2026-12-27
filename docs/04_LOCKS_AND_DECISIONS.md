@@ -73,7 +73,7 @@ Semua kuncian diperiksa di server melalui `src/server/access.ts`. Ikon gembok di
 | D40 | Nama dan email pembeli disalin ke pesanan | Invoice lama tidak berubah saat akun berubah |
 | D41 | Email dikirim setelah jawaban ke pembeli, dan kegagalannya hanya dicatat | Pembayaran tidak boleh gagal karena server email |
 | D42 | Invoice PDF dibuat setiap diminta, tidak disimpan | Selalu cocok dengan status terakhir |
-| D43 | Data dummy hanya berjalan di database lokal, berkode `demo-`, dan bisa dihapus sekaligus | Tidak pernah tercampur dengan akun sungguhan |
+| D43 | Data dummy hanya berjalan di database lokal atau situs preview yang disebut namanya, berkode `demo-`, dan bisa dihapus sekaligus | Tidak pernah tercampur dengan akun sungguhan |
 | D44 | Akun yang dibuat pemilik dianggap emailnya sudah benar, dan perannya selalu peserta | Peserta langsung bisa masuk. Peran pemilik tidak bisa diberikan dari halaman ini |
 
 ## 3. Batas mesin rumus
