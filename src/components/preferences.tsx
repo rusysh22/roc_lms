@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { locales } from "@/content/types";
 import { setTheme } from "@/lib/theme";
 import { cn } from "@/lib/cn";
+import { Flag } from "./flag";
 import { useLocale } from "./locale";
 
 const frame = "flex rounded-md border border-current/30 p-0.5";
@@ -33,14 +34,14 @@ export function Languages({ className, stacked }: { className?: string; stacked?
         const href = `/${l}${bare(path)}`;
         // A full load switches <html lang> and keeps the query string. Unfinished answers survive through useDraft.
         return l === locale
-          ? <span key={l} aria-current="true" className={cn(part, on)}>{l.toUpperCase()}</span>
-          : <a key={l} href={href} hrefLang={l} lang={l} title={t.language} aria-label={t.language} className={cn(part, "opacity-75 hover:bg-current/10 hover:opacity-100")}
+          ? <span key={l} aria-current="true" className={cn(part, on, "gap-1.5")}><Flag locale={l} />{l.toUpperCase()}</span>
+          : <a key={l} href={href} hrefLang={l} lang={l} title={t.language} aria-label={t.language} className={cn(part, "gap-1.5 opacity-75 hover:bg-current/10 hover:opacity-100")}
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey) return;
                 e.preventDefault();
                 try { sessionStorage.setItem(SPOT, JSON.stringify({ path: bare(path), page: scrollY, inner: scroller()?.scrollTop ?? 0 })); } catch { /* See above. */ }
                 location.assign(href + location.search + location.hash);
-              }}>{l.toUpperCase()}</a>;
+              }}><Flag locale={l} />{l.toUpperCase()}</a>;
       })}
     </div>
   );

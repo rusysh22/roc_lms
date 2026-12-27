@@ -1,5 +1,5 @@
 "use client";
-import { ArrowDown, ArrowLeft, ArrowUp, Check, ExternalLink, GripVertical, PencilLine, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ExternalLink, GripVertical, PencilLine, Plus, Trash2, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -8,6 +8,7 @@ import { cms, type Cms } from "@/i18n/cms";
 import { fill } from "@/i18n/messages";
 import { cn } from "@/lib/cn";
 import type { SaveResult } from "@/server/cms-actions";
+import { Flag } from "../flag";
 import { useLocale } from "../locale";
 import { Segmented, Switch } from "../controls";
 import { ask, toast } from "../feedback";
@@ -42,12 +43,18 @@ export function LangSwitch({ lang, onChange }: { lang: Locale; onChange: (l: Loc
   const { c } = useCms();
   return (
     <div data-tour="lang" className="flex w-fit flex-wrap items-center gap-x-4 gap-y-2">
-      <Segmented label={c.editor.language} value={lang} onChange={onChange} options={locales.map((l) => ({ value: l, label: l === "id" ? "Indonesia" : "English" }))} />
+      <Segmented label={c.editor.language} value={lang} onChange={onChange} options={locales.map((l) => ({ value: l, label: <><Flag locale={l} />{l === "id" ? "Indonesia" : "English"}</> }))} />
       {lang === "en" && <p className="text-sm text-muted-foreground">{c.editor.languageHint}</p>}
     </div>
   );
 }
 
+/** Icon first, label on hover or focus. Deleting turns solid red. */
+export function Act({ icon: Icon, label, name, danger, href, className, ...props }: { icon: LucideIcon; label: string; name?: string; danger?: boolean; href?: string } & Omit<React.ComponentProps<"button">, "name">) {
+  const shared = { className: cn("act [&_svg]:size-4.5 [&_svg]:shrink-0", className), "aria-label": name ? `${label}: ${name}` : label, "data-danger": danger ? "" : undefined };
+  const body = <><Icon aria-hidden="true" /><span aria-hidden="true">{label}</span></>;
+  return href ? <a href={href} target="_blank" rel="noopener" {...shared}>{body}</a> : <button type="button" {...shared} {...props}>{body}</button>;
+}
 const small = "flex size-10 items-center justify-center rounded-md hover:bg-muted disabled:opacity-30 [&_svg]:size-4.5";
 export function Move({ at, count, onMove, onRemove, name }: { at: number; count: number; onMove: (by: 1 | -1) => void; onRemove?: () => void; name: string }) {
   const { c } = useCms();
@@ -56,7 +63,7 @@ export function Move({ at, count, onMove, onRemove, name }: { at: number; count:
       {count > 1 && <span data-grip="" title={c.list.drag} className={cn(small, "cursor-grab touch-none text-muted-foreground max-sm:hidden")}><GripVertical aria-hidden="true" /></span>}
       <button type="button" className={small} disabled={!at} onClick={() => onMove(-1)} aria-label={`${c.list.up}: ${name}`} title={c.list.up}><ArrowUp aria-hidden="true" /></button>
       <button type="button" className={small} disabled={at === count - 1} onClick={() => onMove(1)} aria-label={`${c.list.down}: ${name}`} title={c.list.down}><ArrowDown aria-hidden="true" /></button>
-      {onRemove && <button type="button" className={cn(small, "text-danger hover:bg-danger-soft")} onClick={onRemove} aria-label={`${c.editor.remove}: ${name}`} title={c.editor.remove}><Trash2 aria-hidden="true" /></button>}
+      {onRemove && <Act danger icon={Trash2} label={c.editor.remove} name={name} onClick={onRemove} />}
     </span>
   );
 }
@@ -126,7 +133,7 @@ export function EditorBar<T>({ title, back, preview, status: first, value, save,
     });
   };
   return (
-    <div data-bar="" data-tour="bar" className="sticky top-16 z-20 border-b border-border-strong bg-surface lg:top-0">
+    <div data-tour="bar" className="sticky top-16 z-20 border-b border-border-strong bg-surface lg:top-0">
       <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
         <div className="flex min-w-0 items-center gap-3">
           <Link href={back} aria-label={e.back} title={e.back} className={small}><ArrowLeft aria-hidden="true" /></Link>
@@ -134,8 +141,8 @@ export function EditorBar<T>({ title, back, preview, status: first, value, save,
           {dirty && <Badge tone="wait" icon={PencilLine}>{e.dirty}</Badge>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <a href={preview} target="_blank" rel="noopener" className={small} aria-label={e.preview} title={e.preview}><ExternalLink aria-hidden="true" /></a>
-          <button type="button" className={cn(small, "text-danger hover:bg-danger-soft")} aria-label={e.remove} title={e.remove} disabled={pending} onClick={destroy}><Trash2 aria-hidden="true" /></button>
+          <Act icon={ExternalLink} label={e.preview} href={preview} />
+          <Act danger icon={Trash2} label={e.remove} disabled={pending} onClick={destroy} />
           <Switch checked={live} disabled={pending} onChange={(on) => run(on ? "PUBLISHED" : "DRAFT")} label={c.status.PUBLISHED} className="mx-2" />
           <Button busy={pending} onClick={() => run(status)}><Check aria-hidden="true" />{e.save}</Button>
         </div>
