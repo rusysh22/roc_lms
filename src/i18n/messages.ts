@@ -3,7 +3,7 @@ import type { Level, Locale, TopicId } from "@/content/types";
 const id = {
   meta: "Belajar Excel langsung di browser. Kerjakan soal, dapat koreksi per sel, kumpulkan poin, dan raih sertifikat.",
   skip: "Langsung ke isi",
-  ui: { yes: "Ya, lanjutkan", cancel: "Batal", close: "Tutup", loading: "Memuat", notices: "Notifikasi", find: "Ketik untuk mencari", nothing: "Tidak ditemukan", choose: "Pilih", light: "Tema terang", dark: "Tema gelap", signOutAsk: "Keluar dari akun ini?", signOutBody: "Kemajuanmu sudah tersimpan." },
+  ui: { pages: "Halaman", pageOf: "Halaman {n} dari {total}", prevPage: "Halaman sebelumnya", nextPage: "Halaman berikutnya", yes: "Ya, lanjutkan", cancel: "Batal", close: "Tutup", loading: "Memuat", notices: "Notifikasi", find: "Ketik untuk mencari", nothing: "Tidak ditemukan", choose: "Pilih", light: "Tema terang", dark: "Tema gelap", signOutAsk: "Keluar dari akun ini?", signOutBody: "Kemajuanmu sudah tersimpan." },
   party: { titles: ["Mantap!", "Tepat sekali!", "Rumus jitu!", "Tanpa error!"], quiz: "Kuis tuntas!", lesson: "Naik tingkat!", stay: "Tetap di sini" },
   tour: {
     label: "Tutorial", skip: "Lewati tutorial", next: "Lanjut", back: "Kembali", finish: "Siap, mulai!", again: "Tutorial",
@@ -140,7 +140,7 @@ export type Messages = typeof id;
 const en: Messages = {
   meta: "Learn Excel right in your browser. Solve exercises, get feedback per cell, collect points, and earn certificates.",
   skip: "Skip to content",
-  ui: { yes: "Yes, continue", cancel: "Cancel", close: "Close", loading: "Loading", notices: "Notifications", find: "Type to search", nothing: "Nothing found", choose: "Choose", light: "Light theme", dark: "Dark theme", signOutAsk: "Sign out of this account?", signOutBody: "Your progress is saved." },
+  ui: { pages: "Pages", pageOf: "Page {n} of {total}", prevPage: "Previous page", nextPage: "Next page", yes: "Yes, continue", cancel: "Cancel", close: "Close", loading: "Loading", notices: "Notifications", find: "Type to search", nothing: "Nothing found", choose: "Choose", light: "Light theme", dark: "Dark theme", signOutAsk: "Sign out of this account?", signOutBody: "Your progress is saved." },
   party: { titles: ["Great work!", "Spot on!", "Sharp formula!", "Zero errors!"], quiz: "Quiz complete!", lesson: "Moving up!", stay: "Stay here" },
   tour: {
     label: "Tutorial", skip: "Skip tutorial", next: "Next", back: "Back", finish: "Ready, let's go!", again: "Tutorial",

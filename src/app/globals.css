@@ -257,6 +257,16 @@
 
   .wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
   .panel { @apply rounded-lg border bg-surface; }
+  /* A long list keeps its own scroll, so the page head never leaves the screen. */
+  .scroll-box { max-height: max(20rem, calc(100dvh - 22rem)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  @media (width >= 64rem) { .scroll-box { max-height: max(22rem, calc(100dvh - 17.5rem)); } }
+  /* An icon button that opens its label when it is pointed at. */
+  .act { @apply inline-flex h-10 min-w-10 items-center justify-center rounded-md font-semibold whitespace-nowrap transition-colors disabled:opacity-30; }
+  .act > span { max-width: 0; overflow: hidden; opacity: 0; transition: max-width 260ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 180ms, padding 260ms; }
+  .act:is(:hover, :focus-visible):not(:disabled) > span { max-width: 12rem; opacity: 1; padding-inline: 0.5rem 0.25rem; }
+  .act:is(:hover, :focus-visible):not(:disabled) { @apply bg-muted px-2.5; }
+  .act[data-danger] { color: var(--danger); }
+  .act[data-danger]:is(:hover, :focus-visible):not(:disabled) { background: #c4301a; color: #fff; }
   .mono { font-family: var(--font-mono); font-stretch: 87%; }
   .field {
     @apply block min-h-11 w-full rounded-md border border-border-strong bg-surface px-3 text-[0.9375rem] placeholder:text-muted-foreground;
@@ -354,7 +364,7 @@
 .anim-deny { animation: shake 130ms ease-in-out 3; }
 .anim-throw { animation: throw 420ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
 @keyframes throw { from { opacity: 0; transform: translateX(60px) rotate(540deg) scale(0.5); } }
-.toast-leave { opacity: 0; transform: translateX(28px); transition: opacity 190ms ease-in, transform 190ms ease-in; }
+.toast-leave { opacity: 0; transform: translateY(20px); transition: opacity 190ms ease-in, transform 190ms ease-in; }
 .anim-ref { animation: ref 900ms ease-in-out infinite alternate; }
 @keyframes ref { to { opacity: 0.45; } }
 
@@ -371,7 +381,7 @@
   30% { transform: scale(1.05); }
   70% { box-shadow: 0 0 0 14px transparent; }
 }
-@keyframes toast-in { from { opacity: 0; transform: translateX(24px); } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(24px); } }
 @keyframes drain { to { transform: scaleX(0); } }
 @keyframes bob { 50% { transform: translateY(-3px); } }
 @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }

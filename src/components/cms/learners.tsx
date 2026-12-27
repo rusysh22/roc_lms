@@ -13,6 +13,7 @@ import { ask, toast } from "../feedback";
 import { Ninja } from "../ninja";
 import { NinjaCardButton } from "../ninja-card";
 import { Flow } from "../flow";
+import { ScrollBox } from "../pager";
 import { Badge, Button } from "../ui";
 import { useCms } from "./fields";
 import { AccessSwitch } from "./lists";
@@ -93,9 +94,9 @@ export function Learners({ rows, counts, total, pages, filters: f }: { rows: Lea
       </div>
 
       {rows.length > 0 && (
-        <div aria-busy={loading} className={cn("panel overflow-hidden transition-opacity", loading && "opacity-60")}>
+        <ScrollBox aria-busy={loading} className={cn("panel transition-opacity", loading && "opacity-60")}>
           <table className="w-full text-left max-lg:block">
-            <thead className="border-b border-border-strong bg-surface-2 max-lg:block">
+            <thead className="sticky top-0 z-10 bg-surface-2 shadow-[0_1px_0_var(--border-strong)] max-lg:block">
               <tr className="max-lg:flex max-lg:items-center">
                 <th scope="col" className="w-14 p-0 pl-2"><label className={tick}><input type="checkbox" checked={allHere} disabled={!here.length} ref={(el) => { if (el) el.indeterminate = !allHere && here.some((id) => picked.has(id)); }} onChange={(e) => toggle(here, e.target.checked)} aria-label={l.pickPage} className={box} /></label></th>
                 <td aria-hidden="true" className="font-bold text-muted-foreground lg:hidden">{l.pickPage}</td>
@@ -128,7 +129,7 @@ export function Learners({ rows, counts, total, pages, filters: f }: { rows: Lea
               })}
             </Flow>
           </table>
-        </div>
+        </ScrollBox>
       )}
 
       {total > sizes[0] && (
@@ -143,7 +144,7 @@ export function Learners({ rows, counts, total, pages, filters: f }: { rows: Lea
       )}
 
       {amount > 0 && (
-        <div role="region" aria-label={l.bulk} className="anim-pop sticky bottom-18 z-20 mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-border-strong bg-surface p-3 shadow-xl lg:bottom-4">
+        <div data-dock="" role="region" aria-label={l.bulk} className="anim-pop sticky bottom-18 z-20 mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-border-strong bg-surface p-3 shadow-xl lg:bottom-4">
           <Button variant="ghost" size="icon" aria-label={l.unpick} disabled={saving} onClick={clear}><X aria-hidden="true" /></Button>
           <p className="pr-1 font-bold tabular-nums" aria-live="polite">{fill(l.chosen, { n: num(amount) })}</p>
           {!everyone && allHere && reachable > picked.size && <button type="button" onClick={() => setEveryone(true)} className="link min-h-11 px-1">{fill(l.pickAll, { n: num(reachable) })}</button>}

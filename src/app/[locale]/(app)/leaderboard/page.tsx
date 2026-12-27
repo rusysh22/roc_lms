@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Ninja } from "@/components/ninja";
 import { NinjaCardButton } from "@/components/ninja-card";
+import { ScrollBox } from "@/components/pager";
 import { PageHead } from "@/components/ui";
 import { ninjaOf } from "@/content/ninja";
 import type { Locale } from "@/content/types";
@@ -47,8 +48,9 @@ export default async function Page({ params, searchParams }: Props) {
       </nav>
       {user && !user.showOnLeaderboard && <p className="mt-4 text-muted-foreground">{t.board.hidden} <Link className="link" href={`/${locale}/settings`}>{t.user.settings}</Link></p>}
       {rows.length ? (
-        <table className="panel mt-6 w-full border-separate border-spacing-0 overflow-hidden tabular-nums">
-          <thead className="text-left text-sm text-muted-foreground">
+        <ScrollBox className="panel mt-6">
+        <table className="w-full border-separate border-spacing-0 tabular-nums">
+          <thead className="sticky top-0 z-10 bg-surface text-left text-sm text-muted-foreground">
             <tr className="[&>th]:border-b [&>th]:px-4 [&>th]:py-3 [&>th]:font-medium"><th scope="col" className="w-20">{t.board.rank}</th><th scope="col">{t.board.name}</th><th scope="col" className="text-right">{t.dash.level}</th><th scope="col" className="text-right first-letter:uppercase">{t.points}</th></tr>
           </thead>
           <tbody>
@@ -62,6 +64,7 @@ export default async function Page({ params, searchParams }: Props) {
             ))}
           </tbody>
         </table>
+        </ScrollBox>
       ) : <p className="mt-8 text-muted-foreground">{t.board.empty} <Link className="link" href={`/${locale}/practice`}>{t.practice.title}</Link></p>}
     </div>
   );

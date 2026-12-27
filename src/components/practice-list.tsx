@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import { Combo, Segmented, Switch } from "./controls";
 import { Flow } from "./flow";
 import { useLocale } from "./locale";
+import { Pager, usePages } from "./pager";
 import { Button } from "./ui";
 
 type Item = { id: string; fn: string; topic: TopicId; level: Level; title: string; names: string[]; points: number; solved: boolean; locked: boolean };
@@ -21,6 +22,8 @@ export function PracticeList({ items }: { items: Item[] }) {
   const p = t.practice;
   const q = query.trim().toLowerCase();
   const found = items.filter((i) => (!topic || i.topic === topic) && (level === "all" || i.level === level) && (!open || !i.solved) && (!q || `${i.title} ${i.fn} ${i.names.join(" ")}`.toLowerCase().includes(q)));
+  const pages = usePages(found.length, 12);
+  const first = <T,>(set: (v: T) => void) => (v: T) => { set(v); pages.go(0); };
   const count = (list: Item[]) => `${list.filter((i) => i.solved).length} / ${list.length}`;
   const topics = [{ value: "", label: p.allTopics, note: count(items) }, ...topicIds.map((k) => ({ value: k as string, label: t.topics[k], note: count(items.filter((i) => i.topic === k)) }))];
   return (
@@ -29,16 +32,16 @@ export function PracticeList({ items }: { items: Item[] }) {
         <label className="relative block">
           <span className="sr-only">{p.search}</span>
           <Search aria-hidden="true" className="absolute top-3 left-3 size-5" />
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={p.search} className="field pl-10" />
+          <input type="search" value={query} onChange={(e) => first(setQuery)(e.target.value)} placeholder={p.search} className="field pl-10" />
         </label>
-        <Combo hideLabel label={p.topic} value={topic} onChange={setTopic} options={topics} />
-        <Segmented label={p.level} value={level} onChange={setLevel} className="md:justify-self-start" options={[{ value: "all", label: p.everything }, ...(Object.keys(t.levels) as Level[]).map((l) => ({ value: l, label: t.levels[l] }))]} />
-        <Switch checked={open} onChange={setOpen} label={p.open} className="px-1 md:justify-self-end" />
+        <Combo hideLabel label={p.topic} value={topic} onChange={first(setTopic)} options={topics} />
+        <Segmented label={p.level} value={level} onChange={first(setLevel)} className="md:justify-self-start" options={[{ value: "all", label: p.everything }, ...(Object.keys(t.levels) as Level[]).map((l) => ({ value: l, label: t.levels[l] }))]} />
+        <Switch checked={open} onChange={first(setOpen)} label={p.open} className="px-1 md:justify-self-end" />
       </div>
       <p aria-live="polite" className="mt-5 font-bold">{fill(p.found, { n: found.length })}</p>
       {!found.length && <div className="mt-8"><p>{t.practice.none}</p><Button variant="outline" className="mt-3" onClick={() => { setQuery(""); setTopic(""); setLevel("all"); setOpen(false); }}>{t.practice.reset}</Button></div>}
       <Flow as="ul" className="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {found.map((i) => (
+        {found.slice(pages.from, pages.to).map((i) => (
           <li key={i.id} className="flex">
             <Link href={`/${locale}/practice/${i.id}`} className={cn("panel flex w-full gap-4 p-4 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-foreground", i.solved && "border-primary bg-primary-soft")}>
               <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-sm", i.solved ? "bg-primary text-primary-foreground" : i.locked ? "bg-muted" : "border-2 border-border-strong")}>
@@ -52,6 +55,7 @@ export function PracticeList({ items }: { items: Item[] }) {
           </li>
         ))}
       </Flow>
+      <Pager {...pages} className="mt-6" />
     </>
   );
 }

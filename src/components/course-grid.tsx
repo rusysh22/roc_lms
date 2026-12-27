@@ -5,12 +5,13 @@ import { messages } from "@/i18n/messages";
 import { cn } from "@/lib/cn";
 import { coursePath } from "./course-path";
 import { Cover } from "./cover";
+import { Paged } from "./pager";
 import { Bar } from "./ui";
 
 export function CourseGrid({ locale, courses, done, className }: { locale: Locale; courses: Course[]; done?: Set<string>; className?: string }) {
   const t = messages[locale];
   return (
-    <ul className={cn("grid gap-5 sm:grid-cols-2 xl:grid-cols-3", className)}>
+    <Paged size={9} className={cn("grid gap-5 sm:grid-cols-2 xl:grid-cols-3", className)}>
       {courses.map((c) => {
         const list = lessonsOf(c);
         const marks = list.map((x) => Boolean(done?.has(lessonKey(c.slug, x.lesson.slug))));
@@ -38,6 +39,6 @@ export function CourseGrid({ locale, courses, done, className }: { locale: Local
           </li>
         );
       })}
-    </ul>
+    </Paged>
   );
 }

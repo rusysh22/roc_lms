@@ -2,6 +2,7 @@ import { Award, Lock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Heatmap } from "@/components/heatmap";
+import { ScrollBox } from "@/components/pager";
 import { Bar, formatDay, PageHead } from "@/components/ui";
 import { badges } from "@/content/badges";
 import { topicIds, type Locale } from "@/content/types";
@@ -58,7 +59,7 @@ export default async function Page({ params }: Props) {
         </div>
         <section>
           <h2 className="text-2xl">{p.badges}</h2>
-          <ul className="panel mt-4 grid overflow-hidden sm:grid-cols-2">
+          <ScrollBox className="panel mt-4"><ul className="grid sm:grid-cols-2">
             {badges.map((b) => {
               const when = got.get(b.id);
               return (
@@ -72,7 +73,7 @@ export default async function Page({ params }: Props) {
                 </li>
               );
             })}
-          </ul>
+          </ul></ScrollBox>
         </section>
       </div>
     </div>

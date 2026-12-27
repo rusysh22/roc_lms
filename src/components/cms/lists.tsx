@@ -9,6 +9,7 @@ import { Cover } from "../cover";
 import { Switch } from "../controls";
 import { ask, toast } from "../feedback";
 import { Flow, shift } from "../flow";
+import { Pager, ScrollBox, usePages } from "../pager";
 import { Move, useCms, useProblem, type Status } from "./fields";
 
 type Saved = { ok: true } | { ok: false; code: string; where?: string };
@@ -36,7 +37,8 @@ export function CourseRows({ items: saved }: { items: { slug: string; title: L; 
   });
   if (!items.length) return <p className="mt-6">{c.list.empty}</p>;
   return (
-    <Flow as="ul" onMove={move} className="panel mt-6 divide-y">
+    <ScrollBox className="panel mt-6">
+    <Flow as="ul" onMove={move} className="divide-y">
       {items.map((i, n) => (
         <li key={i.slug} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-3 sm:flex-nowrap">
           <Link href={`/${locale}/admin/${i.kind === "case" ? "cases" : "courses"}/${i.slug}`} className="group flex min-w-0 flex-1 basis-full items-center gap-4 sm:basis-auto">
@@ -48,6 +50,7 @@ export function CourseRows({ items: saved }: { items: { slug: string; title: L; 
         </li>
       ))}
     </Flow>
+    </ScrollBox>
   );
 }
 
@@ -56,11 +59,13 @@ export function ExerciseRows({ items }: { items: { id: string; title: string; fn
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
   const found = items.filter((i) => `${i.title} ${i.fn} ${i.topic} ${i.used}`.toLowerCase().includes(q));
+  const pages = usePages(found.length, 25);
   return (
     <>
-      <label className="relative block max-w-md"><span className="sr-only">{c.list.search}</span><Search aria-hidden="true" className="absolute top-3 left-3 size-5" /><input type="search" className="field pl-10" value={query} placeholder={c.list.search} onChange={(e) => setQuery(e.target.value)} /></label>
-      <Flow as="ul" className="panel mt-5 divide-y">
-        {found.map((i) => (
+      <label className="relative block max-w-md"><span className="sr-only">{c.list.search}</span><Search aria-hidden="true" className="absolute top-3 left-3 size-5" /><input type="search" className="field pl-10" value={query} placeholder={c.list.search} onChange={(e) => { setQuery(e.target.value); pages.go(0); }} /></label>
+      <ScrollBox key={pages.page} className="panel mt-5">
+      <Flow as="ul" className="divide-y">
+        {found.slice(pages.from, pages.to).map((i) => (
           <li key={i.id} className="flex items-center gap-3 pr-4 hover:bg-primary-soft">
             <Link href={`/${locale}/admin/exercises/${i.id}`} className="flex min-h-16 min-w-0 flex-1 items-center gap-4 py-2 pl-4">
               <span className="min-w-0 flex-1"><span className="block font-bold">{i.title}</span><span className="block truncate text-sm font-medium text-muted-foreground">{i.topic}, {i.level.toLowerCase()}{i.used && `. ${fill(c.list.used, { name: i.used })}`}</span></span>
@@ -70,6 +75,8 @@ export function ExerciseRows({ items }: { items: { id: string; title: string; fn
           </li>
         ))}
       </Flow>
+      </ScrollBox>
+      <Pager {...pages} className="mt-4" />
     </>
   );
 }

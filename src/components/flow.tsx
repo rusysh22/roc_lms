@@ -69,9 +69,15 @@ export function Flow({ as: Tag = "div", onMove, className, children, ...props }:
     e.preventDefault();
     const boxes = items.map((el) => el.getBoundingClientRect());
     const el = items[from];
+    // Inside a scrolling frame the frame moves, otherwise the page does.
+    const frameBox = host.closest<HTMLElement>("[data-scroll-box]");
+    const shifted = () => scrollY + (frameBox?.scrollTop ?? 0);
+    const area = frameBox?.getBoundingClientRect();
+    const [upper, lower] = area ? [area.top + 40, area.bottom - 40] : [110, innerHeight - 110];
+    const slide = (by: number) => (frameBox ?? window).scrollBy(0, by);
     const d: Drag = {
-      el, items, from, to: from, tops: boxes.map((b) => b.top + scrollY), heights: boxes.map((b) => b.height), gap: Math.max(0, boxes[1].top - boxes[0].bottom),
-      startY: e.clientY + scrollY, y: e.clientY, frame: 0, stop: () => {},
+      el, items, from, to: from, tops: boxes.map((b) => b.top + shifted()), heights: boxes.map((b) => b.height), gap: Math.max(0, boxes[1].top - boxes[0].bottom),
+      startY: e.clientY + shifted(), y: e.clientY, frame: 0, stop: () => {},
     };
     drag.current = d;
     items.forEach((x) => { if (x !== el) x.style.transition = `transform 200ms ${ease}`; });
@@ -80,9 +86,9 @@ export function Flow({ as: Tag = "div", onMove, className, children, ...props }:
     const offset = (i: number) => (i > d.from && i <= d.to ? -1 : i < d.from && i >= d.to ? 1 : 0) * (d.heights[d.from] + d.gap);
     const frame = () => {
       // Near the edge of the screen the page scrolls along.
-      if (d.y < 110) scrollBy(0, -9);
-      else if (d.y > innerHeight - 110) scrollBy(0, 9);
-      const by = d.y + scrollY - d.startY;
+      if (d.y < upper) slide(-9);
+      else if (d.y > lower) slide(9);
+      const by = d.y + shifted() - d.startY;
       const [top, bottom] = [d.tops[from] + by, d.tops[from] + d.heights[from] + by];
       d.to = from;
       items.forEach((_, i) => {
@@ -97,7 +103,7 @@ export function Flow({ as: Tag = "div", onMove, className, children, ...props }:
     const onMovePointer = (ev: PointerEvent) => { d.y = ev.clientY; };
     const finish = (keep: boolean) => {
       cancelAnimationFrame(d.frame);
-      const by = d.y + scrollY - d.startY;
+      const by = d.y + shifted() - d.startY;
       const seen = new Map(items.map((x, i) => [x, { x: x.offsetLeft, y: x.offsetTop + (i === from ? by : keep ? offset(i) : 0) }]));
       d.stop();
       if (keep && d.to !== from) {
