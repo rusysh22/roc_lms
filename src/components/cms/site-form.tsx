@@ -2,16 +2,20 @@
 import { Plus } from "lucide-react";
 import { useState, useTransition } from "react";
 import { covers, type Locale, type Promo, type SiteData } from "@/content/types";
+import { seasonOf } from "@/content/seasons";
 import { fill } from "@/i18n/messages";
 import { cn } from "@/lib/cn";
+import { billingOf } from "@/lib/billing";
 import { rupiah } from "@/lib/pricing";
 import { saveSite } from "@/server/cms-actions";
 import { toast } from "../feedback";
 import { Button } from "../ui";
 import { Flow, shift } from "../flow";
+import { PayForm, type Hookup } from "./pay-form";
+import { SeasonForm, type Runs } from "./season-form";
 import { drop, LangSwitch, Move, put, TextL, useCms } from "./fields";
 
-export function SiteForm({ site: first }: { site: SiteData }) {
+export function SiteForm({ site: first, hookup, today, runs }: { site: SiteData; hookup: Hookup; today: string; runs: Runs }) {
   const { c } = useCms();
   const s = c.site;
   const [site, setSite] = useState(first);
@@ -31,16 +35,21 @@ export function SiteForm({ site: first }: { site: SiteData }) {
       start(async () => {
         const r = await saveSite(site).catch(() => null);
         if (r?.ok) setSite(r.data);
-        toast(r?.ok ? "success" : "error", r ? (r.ok ? c.editor.saved : s.bad) : c.editor.failed);
+        toast(r?.ok ? "success" : "error", r ? (r.ok ? c.editor.saved : r.where?.startsWith("billing") ? s.badPay : r.where?.startsWith("season") ? s.badMoment : s.bad) : c.editor.failed);
       });
     }}>
       <section className="panel space-y-5 p-5 sm:p-6">
         <h2 className="text-2xl">{s.payment}</h2>
+        <PayForm billing={billingOf(site)} onChange={(billing) => set({ billing })} hookup={hookup}>
         <div className="grid gap-5 sm:grid-cols-2">{money("price", s.price, rupiah(site.price))}{money("priceBefore", s.before, site.priceBefore ? rupiah(site.priceBefore) : s.beforeHint)}</div>
         <label className="block"><span className="mb-1.5 block font-semibold">{s.whatsapp}</span><input inputMode="tel" maxLength={24} placeholder={c.eg.whatsapp} className="field" value={site.whatsapp} onChange={(e) => set({ whatsapp: e.target.value })} /><span className="mt-1 block text-sm text-muted-foreground">{s.whatsappHint}</span></label>
         <label className="block"><span className="mb-1.5 block font-semibold">{s.instructions}</span><textarea rows={5} maxLength={2000} placeholder={c.eg.instructions} className="field py-2.5" value={site.instructions} onChange={(e) => set({ instructions: e.target.value })} /><span className="mt-1 block text-sm text-muted-foreground">{s.instructionsHint}</span></label>
+        </PayForm>
       </section>
       <LangSwitch lang={lang} onChange={setLang} />
+      <section id="season" className="panel scroll-mt-24 space-y-6 p-5 sm:p-6">
+        <SeasonForm season={seasonOf(site)} onChange={(season) => set({ season })} lang={lang} today={today} runs={runs} />
+      </section>
       <section id="promo" className="panel scroll-mt-24 space-y-5 p-5 sm:p-6">
         <div><h2 className="text-2xl">{s.promos}</h2><p className="mt-1 text-muted-foreground">{s.promosHint}</p></div>
         <Flow className="space-y-4" onMove={move}>

@@ -3,6 +3,7 @@ import { formatDay, PageHead } from "@/components/ui";
 import { ninjaOf } from "@/content/ninja";
 import type { Locale } from "@/content/types";
 import { cms } from "@/i18n/cms";
+import { hasAccess } from "@/lib/billing";
 import { readFilters } from "@/lib/learner-filters";
 import { jakartaDay, levelFor } from "@/lib/progress";
 import { listLearners } from "@/server/learners";
@@ -28,7 +29,7 @@ export default async function Page({ params, searchParams }: Props) {
     <div className="wrap">
       <PageHead title={nav.learners} />
       <Learners counts={counts} total={total} pages={pages} filters={{ ...asked, page }} rows={rows.map((u) => ({
-        id: u.id, name: u.name, email: u.email, owner: u.role === "ADMIN", paid: Boolean(u.premiumAt), waiting: u.waiting, look: ninjaOf(u),
+        id: u.id, name: u.name, email: u.email, owner: u.role === "ADMIN", paid: hasAccess(u), until: hasAccess(u) && u.premiumUntil ? formatDay(u.premiumUntil, locale) : undefined, waiting: u.waiting, look: ninjaOf(u),
         points: u.points, level: levelFor(u.points).level, last: since(u.last), joined: formatDay(u.createdAt, locale),
       }))} />
     </div>

@@ -17,7 +17,7 @@ import { Badge, Button } from "../ui";
 import { useCms } from "./fields";
 import { AccessSwitch } from "./lists";
 
-export type LearnerRow = { id: string; name: string; email: string; owner: boolean; paid: boolean; waiting: boolean; look: NinjaLook; points: number; level: number; last: string; joined: string };
+export type LearnerRow = { id: string; name: string; email: string; owner: boolean; paid: boolean; until?: string; waiting: boolean; look: NinjaLook; points: number; level: number; last: string; joined: string };
 const box = "size-5 shrink-0 cursor-pointer accent-primary";
 const tick = "flex size-11 cursor-pointer items-center justify-center";
 
@@ -100,7 +100,7 @@ export function Learners({ rows, counts, total, pages, filters: f }: { rows: Lea
                 <th scope="col" className="w-14 p-0 pl-2"><label className={tick}><input type="checkbox" checked={allHere} disabled={!here.length} ref={(el) => { if (el) el.indeterminate = !allHere && here.some((id) => picked.has(id)); }} onChange={(e) => toggle(here, e.target.checked)} aria-label={l.pickPage} className={box} /></label></th>
                 <td aria-hidden="true" className="font-bold text-muted-foreground lg:hidden">{l.pickPage}</td>
                 {head("name", "max-lg:hidden")}{head("points", "w-28 max-lg:hidden")}{head("active", "w-40 max-lg:hidden")}{head("joined", "w-44 max-xl:hidden")}
-                <th scope="col" className="w-32 px-3 font-bold text-muted-foreground max-lg:hidden">{t.settings.fullAccess}</th>
+                <th scope="col" className="w-40 px-3 font-bold text-muted-foreground max-lg:hidden">{t.settings.fullAccess}</th>
               </tr>
             </thead>
             <Flow as="tbody" className="divide-y max-lg:block">
@@ -122,7 +122,7 @@ export function Learners({ rows, counts, total, pages, filters: f }: { rows: Lea
                     <td className="px-3 max-lg:hidden"><span className="font-bold tabular-nums">{num(r.points)}</span><span className="block text-sm text-muted-foreground">{t.dash.level} {r.level}</span></td>
                     <td className="px-3 font-medium max-lg:hidden">{r.last}</td>
                     <td className="px-3 font-medium max-xl:hidden">{r.joined}</td>
-                    <td className="px-3">{!r.owner && <AccessSwitch id={r.id} name={r.name} on={r.paid} />}</td>
+                    <td className="px-3">{!r.owner && <AccessSwitch id={r.id} name={r.name} on={r.paid} />}{r.until && <span className="block pb-2 text-sm font-medium text-muted-foreground">{fill(t.pricing.until, { date: r.until })}</span>}</td>
                   </tr>
                 );
               })}

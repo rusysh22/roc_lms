@@ -8,10 +8,12 @@ import { Badge, Button, PageHead } from "@/components/ui";
 import type { Locale } from "@/content/types";
 import { cms } from "@/i18n/cms";
 import { fill, messages } from "@/i18n/messages";
+import { billingOf } from "@/lib/billing";
 import { rupiah } from "@/lib/pricing";
 import { addDays, jakartaDay } from "@/lib/progress";
 import { getCatalog } from "@/server/catalog";
 import { db } from "@/server/db";
+import { openNow } from "@/server/learners";
 import { requireAdmin } from "@/server/user";
 
 export const metadata: Metadata = { title: "CMS" };
@@ -21,7 +23,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const c = cms[locale];
   const [learners, paid, active, waiting, income, { site }] = await Promise.all([
     db().user.count(),
-    db().user.count({ where: { premiumAt: { not: null } } }),
+    db().user.count({ where: openNow() }),
     db().activityDay.findMany({ where: { day: { gt: addDays(jakartaDay(), -7) } }, distinct: ["userId"], select: { userId: true } }),
     db().order.count({ where: { status: "PENDING" } }),
     db().order.aggregate({ where: { status: "PAID" }, _sum: { amount: true } }),
@@ -29,8 +31,11 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   ]);
   const facts: [string, string | number][] = [[c.home.income, rupiah(income._sum.amount ?? 0)], [c.home.learners, learners], [c.home.paid, paid], [c.home.active, active.length]];
   const settings = `/${locale}/admin/settings`;
+  const billing = billingOf(site);
   const steps: [string, boolean, string | null][] = [
-    [c.home.steps.whatsapp, Boolean(site.whatsapp), settings], [c.home.steps.instructions, Boolean(site.instructions), settings],
+    ...(billing.provider === "berlanggan"
+      ? [[c.home.steps.product, Boolean(billing.slug), settings], [c.home.steps.hook, Boolean(process.env.BERLANGGAN_WEBHOOK_SECRET), null]] as [string, boolean, string | null][]
+      : [[c.home.steps.whatsapp, Boolean(site.whatsapp), settings], billing.provider === "link" ? [c.home.steps.link, Boolean(billing.link), settings] : [c.home.steps.instructions, Boolean(site.instructions), settings]] as [string, boolean, string | null][]),
     [c.home.steps.google, Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET), null], [c.home.steps.mail, Boolean(process.env.SMTP_HOST && process.env.SMTP_FROM), null],
   ];
   return (
