@@ -75,7 +75,10 @@ export type Course = {
 };
 
 /** What the owner manages in the CMS besides content. */
+/** A card on the learner's Home, written by the owner. */
+export type Promo = { title: L; text: L; button: L; href: string; color: Cover };
 export type SiteData = {
+  promos?: Promo[];
   price: number;
   priceBefore: number;
   whatsapp: string;

@@ -6,6 +6,7 @@ import { topicIds, type Level, type TopicId } from "@/content/types";
 import { fill } from "@/i18n/messages";
 import { cn } from "@/lib/cn";
 import { Combo, Segmented, Switch } from "./controls";
+import { Flow } from "./flow";
 import { useLocale } from "./locale";
 import { Button } from "./ui";
 
@@ -36,7 +37,7 @@ export function PracticeList({ items }: { items: Item[] }) {
       </div>
       <p aria-live="polite" className="mt-5 font-bold">{fill(p.found, { n: found.length })}</p>
       {!found.length && <div className="mt-8"><p>{t.practice.none}</p><Button variant="outline" className="mt-3" onClick={() => { setQuery(""); setTopic(""); setLevel("all"); setOpen(false); }}>{t.practice.reset}</Button></div>}
-      <ul className="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <Flow as="ul" className="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {found.map((i) => (
           <li key={i.id} className="flex">
             <Link href={`/${locale}/practice/${i.id}`} className={cn("panel flex w-full gap-4 p-4 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-foreground", i.solved && "border-primary bg-primary-soft")}>
@@ -50,7 +51,7 @@ export function PracticeList({ items }: { items: Item[] }) {
             </Link>
           </li>
         ))}
-      </ul>
+      </Flow>
     </>
   );
 }

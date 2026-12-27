@@ -8,7 +8,7 @@ const id = {
     learners: "Peserta", paid: "Akses penuh", active: "Aktif 7 hari", income: "Pemasukan", waiting: "{n} pesanan menunggu", none: "Tidak ada pesanan menunggu", open: "Buka pesanan",
     setup: "Persiapan situs", ready: "Siap", todo: "Belum", steps: { whatsapp: "Nomor WhatsApp", instructions: "Cara pembayaran", google: "Masuk dengan Google", mail: "Pengiriman email" }, env: "Diatur di server",
   },
-  list: { newCourse: "Kursus baru", newCase: "Studi kasus baru", newExercise: "Soal baru", title: "Judul", create: "Buat", up: "Naikkan", down: "Turunkan", edit: "Ubah", lessons: "{n} pelajaran", stages: "{n} tahap", empty: "Belum ada isi. Buat yang pertama.", search: "Cari judul", used: "Dipakai di {name}" },
+  list: { newCourse: "Kursus baru", newCase: "Studi kasus baru", newExercise: "Soal baru", title: "Judul", create: "Buat", drag: "Geser untuk memindahkan", up: "Naikkan", down: "Turunkan", edit: "Ubah", lessons: "{n} pelajaran", stages: "{n} tahap", empty: "Belum ada isi. Buat yang pertama.", search: "Cari judul", used: "Dipakai di {name}" },
   editor: {
     back: "Kembali", preview: "Lihat hasil", saveDraft: "Simpan draf", publish: "Terbitkan", save: "Simpan", hide: "Sembunyikan", remove: "Hapus", removeAsk: "Hapus {name}?", removeBody: "Peserta tidak bisa membukanya lagi.", removePart: "Bagian ini baru hilang setelah kamu menekan Simpan.", saved: "Tersimpan", saving: "Menyimpan", dirty: "Belum disimpan", leave: "Tinggalkan halaman ini?", leaveBody: "Perubahan yang belum disimpan akan hilang.", removed: "{name} dihapus", live: "{name} sekarang tayang", hidden: "{name} disembunyikan", failed: "Gagal menyimpan. Periksa koneksi lalu coba lagi.",
     language: "Bahasa yang diisi", languageHint: "Bahasa Inggris boleh kosong. Teks Indonesia akan dipakai.", info: "Informasi", title: "Judul", summary: "Ringkasan satu kalimat", color: "Warna sampul", cover: "Rumus di sampul", outcomes: "Yang akan dikuasai", addOutcome: "Tambah poin",
@@ -16,6 +16,14 @@ const id = {
     types: { read: "Bacaan", video: "Video", practice: "Latihan", quiz: "Kuis" },
     blocks: { p: "Teks", h: "Judul", tip: "Tips", sheet: "Tabel", video: "Video" }, caption: "Keterangan tabel", youtube: "Tautan YouTube", youtubeBad: "Tautan belum dikenali. Tempel alamat video dari YouTube.", videoTitle: "Judul video",
     exercise: "Pilih soal", noExercise: "Belum dipilih", question: "Pertanyaan", option: "Pilihan {n}", right: "Jawaban benar", why: "Penjelasan", addQuestion: "Tambah pertanyaan", addOption: "Tambah pilihan", code: "Apit rumus dengan tanda ` supaya tampil sebagai kode.",
+  },
+  eg: {
+    title: "Contoh: Excel untuk Admin Toko", exercise: "Contoh: Hitung total belanja", case: "Contoh: Laporan kafe bulan Mei", summary: "Contoh: Rekap penjualan harian dengan SUM dan IF.", outcome: "Contoh: Membuat laporan stok otomatis", group: "Contoh: Rumus dasar", lesson: "Contoh: Mengenal SUM",
+    p: "Contoh: Fungsi `SUM` menjumlahkan semua angka dalam rentang.", h: "Contoh: Cara kerja SUM", tip: "Contoh: Tekan `F4` untuk mengunci alamat.", caption: "Contoh: Sel `B6` berisi total penjualan.", video: "Contoh: SUM dalam 5 menit", minutes: "Contoh: 5", cover: "Contoh: =SUM(A1:A9)", youtube: "Contoh: https://youtu.be/kode-video",
+    question: "Contoh: Rumus mana yang menjumlahkan B2 sampai B5?", option: "Contoh: =SUM(B2:B5)", why: "Contoh: Titik dua berarti dari sel awal sampai sel akhir.",
+    story: "Contoh: Toko Bu Rina mencatat penjualan empat produk hari ini.", task: "Contoh: Isi `B6` dengan total penjualan.", hint: "Contoh: Pakai `SUM` dari `B2` sampai `B5`.",
+    price: "Contoh: 99000", before: "Contoh: 299000", whatsapp: "Contoh: 6281234567890", instructions: "Contoh: Transfer ke Bank ABC nomor 123456 atas nama Toko Kamu, lalu kirim buktinya.", privacy: "# Contoh judul\nTulis data apa saja yang disimpan.", terms: "# Contoh judul\nTulis aturan pemakaian situs.",
+    promoTitle: "Contoh: Kelas langsung hari Sabtu", promoText: "Contoh: Belajar PivotTable bersama, 30 kursi.", promoButton: "Contoh: Daftar sekarang", promoLink: "Contoh: /pricing atau https://alamat.com",
   },
   ex: {
     story: "Cerita singkat", task: "Yang harus dikerjakan", level: "Tingkat", topic: "Topik", free: "Bisa dibuka gratis", tabs: { table: "1. Tabel soal", key: "2. Kunci jawaban", vary: "3. Data uji" },
@@ -32,7 +40,7 @@ const id = {
     pick: "Pilih {name}", pickPage: "Pilih semua di halaman ini", pickAll: "Pilih semua {n} peserta", unpick: "Batalkan pilihan", chosen: "{n} dipilih", bulk: "Aksi untuk peserta terpilih",
     grantMany: "Buka akses untuk {n} peserta?", grantBody: "Yang sudah punya akses penuh tidak berubah.", revokeMany: "Cabut akses {n} peserta?", grantedMany: "Akses {n} peserta dibuka", revokedMany: "Akses {n} peserta dicabut", unchanged: "Tidak ada yang berubah",
     pages: "Halaman", perPage: "Jumlah per halaman", sizeOf: "{n} per halaman", pageOf: "Halaman {n} dari {total}", prev: "Halaman sebelumnya", next: "Halaman berikutnya" },
-  site: { price: "Harga", before: "Harga coret", beforeHint: "Isi 0 untuk menyembunyikan.", whatsapp: "Nomor WhatsApp", whatsappHint: "Contoh: 6281234567890", instructions: "Cara pembayaran", instructionsHint: "Tampil di halaman pesanan. Tulis bank, nomor rekening, dan nama pemilik.", payment: "Harga dan pembayaran", legal: "Halaman hukum", privacy: "Privasi", terms: "Ketentuan", legalHint: "Baris yang diawali # menjadi judul.", bad: "Periksa lagi harga dan nomor WhatsApp." },
+  site: { price: "Harga", before: "Harga coret", beforeHint: "Isi 0 untuk menyembunyikan.", whatsapp: "Nomor WhatsApp", whatsappHint: "Bukti pembayaran dikirim ke nomor ini.", instructions: "Cara pembayaran", instructionsHint: "Tampil di halaman pesanan. Tulis bank, nomor rekening, dan nama pemilik.", payment: "Harga dan pembayaran", legal: "Halaman hukum", privacy: "Privasi", terms: "Ketentuan", legalHint: "Baris yang diawali # menjadi judul.", promos: "Promo di Beranda", promosHint: "Tampil sebagai kartu di Beranda peserta. Kosongkan bila tidak ada promo.", promo: "Promo {n}", promoTitle: "Judul promo", promoText: "Isi singkat", promoButton: "Tulisan tombol", promoLink: "Tautan tombol", promoColor: "Warna kartu", addPromo: "Tambah promo", bad: "Periksa lagi harga, nomor WhatsApp, dan isi promo. Tautan promo diawali / atau https://" },
 };
 export type Cms = typeof id;
 
@@ -43,7 +51,7 @@ const en: Cms = {
     learners: "Learners", paid: "Full access", active: "Active in 7 days", income: "Income", waiting: "{n} orders waiting", none: "No orders waiting", open: "Open orders",
     setup: "Site setup", ready: "Ready", todo: "To do", steps: { whatsapp: "WhatsApp number", instructions: "Payment instructions", google: "Sign in with Google", mail: "Email delivery" }, env: "Set on the server",
   },
-  list: { newCourse: "New course", newCase: "New case study", newExercise: "New exercise", title: "Title", create: "Create", up: "Move up", down: "Move down", edit: "Edit", lessons: "{n} lessons", stages: "{n} stages", empty: "Nothing here yet. Create the first one.", search: "Search titles", used: "Used in {name}" },
+  list: { newCourse: "New course", newCase: "New case study", newExercise: "New exercise", title: "Title", create: "Create", drag: "Drag to move", up: "Move up", down: "Move down", edit: "Edit", lessons: "{n} lessons", stages: "{n} stages", empty: "Nothing here yet. Create the first one.", search: "Search titles", used: "Used in {name}" },
   editor: {
     back: "Back", preview: "View result", saveDraft: "Save draft", publish: "Publish", save: "Save", hide: "Hide", remove: "Delete", removeAsk: "Delete {name}?", removeBody: "Learners will no longer be able to open it.", removePart: "This part only disappears after you press Save.", saved: "Saved", saving: "Saving", dirty: "Not saved yet", leave: "Leave this page?", leaveBody: "Changes you have not saved will be lost.", removed: "{name} was deleted", live: "{name} is live now", hidden: "{name} is hidden", failed: "Saving failed. Check your connection and try again.",
     language: "Language to fill in", languageHint: "English may stay empty. The Indonesian text is used instead.", info: "Details", title: "Title", summary: "One sentence summary", color: "Cover colour", cover: "Formula on the cover", outcomes: "What learners will master", addOutcome: "Add a point",
@@ -51,6 +59,14 @@ const en: Cms = {
     types: { read: "Reading", video: "Video", practice: "Practice", quiz: "Quiz" },
     blocks: { p: "Text", h: "Heading", tip: "Tip", sheet: "Table", video: "Video" }, caption: "Table caption", youtube: "YouTube link", youtubeBad: "Link not recognised. Paste a video address from YouTube.", videoTitle: "Video title",
     exercise: "Choose an exercise", noExercise: "Not chosen yet", question: "Question", option: "Option {n}", right: "Correct answer", why: "Explanation", addQuestion: "Add a question", addOption: "Add an option", code: "Put ` around formulas to show them as code.",
+  },
+  eg: {
+    title: "Example: Excel for Shop Admins", exercise: "Example: Add up the groceries", case: "Example: The cafe report for May", summary: "Example: Summarise daily sales with SUM and IF.", outcome: "Example: Build an automatic stock report", group: "Example: Basic formulas", lesson: "Example: Meet SUM",
+    p: "Example: `SUM` adds every number in a range.", h: "Example: How SUM works", tip: "Example: Press `F4` to lock an address.", caption: "Example: Cell `B6` holds the total sales.", video: "Example: SUM in 5 minutes", minutes: "Example: 5", cover: "Example: =SUM(A1:A9)", youtube: "Example: https://youtu.be/video-code",
+    question: "Example: Which formula adds B2 to B5?", option: "Example: =SUM(B2:B5)", why: "Example: A colon means from the first cell to the last.",
+    story: "Example: Rina's shop recorded the sales of four products today.", task: "Example: Fill `B6` with the total sales.", hint: "Example: Use `SUM` from `B2` to `B5`.",
+    price: "Example: 99000", before: "Example: 299000", whatsapp: "Example: 6281234567890", instructions: "Example: Transfer to ABC Bank, account 123456, in the name of Your Shop, then send the proof.", privacy: "# Example heading\nDescribe which data you keep.", terms: "# Example heading\nDescribe the rules of the site.",
+    promoTitle: "Example: Live class on Saturday", promoText: "Example: Learn PivotTable together, 30 seats.", promoButton: "Example: Sign up now", promoLink: "Example: /pricing or https://address.com",
   },
   ex: {
     story: "Short story", task: "What to do", level: "Level", topic: "Topic", free: "Open for free", tabs: { table: "1. Question table", key: "2. Answer key", vary: "3. Test data" },
@@ -67,6 +83,6 @@ const en: Cms = {
     pick: "Select {name}", pickPage: "Select everyone on this page", pickAll: "Select all {n} learners", unpick: "Clear selection", chosen: "{n} selected", bulk: "Actions for selected learners",
     grantMany: "Give access to {n} learners?", grantBody: "People who already have full access stay the same.", revokeMany: "Remove access from {n} learners?", grantedMany: "{n} learners now have access", revokedMany: "Access removed from {n} learners", unchanged: "Nothing changed",
     pages: "Pages", perPage: "Learners per page", sizeOf: "{n} per page", pageOf: "Page {n} of {total}", prev: "Previous page", next: "Next page" },
-  site: { price: "Price", before: "Crossed out price", beforeHint: "Enter 0 to hide it.", whatsapp: "WhatsApp number", whatsappHint: "Example: 6281234567890", instructions: "Payment instructions", instructionsHint: "Shown on the order page. Include the bank, account number, and account holder.", payment: "Price and payment", legal: "Legal pages", privacy: "Privacy", terms: "Terms", legalHint: "Lines starting with # become headings.", bad: "Check the prices and the WhatsApp number." },
+  site: { price: "Price", before: "Crossed out price", beforeHint: "Enter 0 to hide it.", whatsapp: "WhatsApp number", whatsappHint: "Payment proofs are sent to this number.", instructions: "Payment instructions", instructionsHint: "Shown on the order page. Include the bank, account number, and account holder.", payment: "Price and payment", legal: "Legal pages", privacy: "Privacy", terms: "Terms", legalHint: "Lines starting with # become headings.", promos: "Promos on Home", promosHint: "Shown as cards on the learner's Home. Leave empty when there is no promo.", promo: "Promo {n}", promoTitle: "Promo title", promoText: "Short text", promoButton: "Button text", promoLink: "Button link", promoColor: "Card colour", addPromo: "Add a promo", bad: "Check the prices, the WhatsApp number, and the promos. A promo link starts with / or https://" },
 };
 export const cms: Record<Locale, Cms> = { id, en };

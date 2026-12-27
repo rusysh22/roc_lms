@@ -33,6 +33,8 @@
   --on: #107c41;
   --on-soft: #d3efdd;
   --on-text: #075c2d;
+  /* Cells that wait for an answer. Never the colour of a selection. */
+  --task: #fff0c2;
   --info: #1747b5;
   --info-soft: #dce7ff;
   /* Cover and tile colours, the same in both themes. */
@@ -94,6 +96,7 @@
   --on: #33c481;
   --on-soft: #10402a;
   --on-text: #7ae6b1;
+  --task: #3b2c08;
   --info: #9dbdff;
   --info-soft: #14264d;
 }
@@ -138,6 +141,7 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-task: var(--task);
   --color-on: var(--on);
   --color-on-soft: var(--on-soft);
   --color-on-text: var(--on-text);
@@ -268,6 +272,68 @@
 .glass-dialog { background: transparent; max-width: none; max-height: none; width: 100dvw; height: 100dvh; margin: 0; padding: 0; overflow: hidden; }
 .glass-dialog::backdrop { background: rgb(2 12 6 / 0.5); backdrop-filter: blur(10px) saturate(1.2); animation: fade 200ms ease-out; }
 .glass { background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(24px); border: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent); }
+
+/* Whatever appears slides up a little, one after another. Zero specificity, so named animations win. */
+:where(#content .wrap > *, .stagger > *) { animation: rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+:where(#content .wrap > *, .stagger > *):where(:nth-child(2)) { animation-delay: 45ms; }
+:where(#content .wrap > *, .stagger > *):where(:nth-child(3)) { animation-delay: 90ms; }
+:where(#content .wrap > *, .stagger > *):where(:nth-child(4)) { animation-delay: 135ms; }
+:where(#content .wrap > *, .stagger > *):where(:nth-child(5)) { animation-delay: 180ms; }
+:where(#content .wrap > *, .stagger > *):where(:nth-child(n + 6)) { animation-delay: 225ms; }
+.grid-menu:popover-open { animation: rise 260ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.grid-menu::backdrop { animation: fade 200ms ease-out; }
+@media (width < 40rem) { .grid-menu:popover-open { animation-name: sheet-up; } }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+
+/* Tutorial: everything blurs except the part being explained. */
+.tour { position: fixed; inset: 0; width: 100dvw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; overflow: hidden; background: transparent; }
+.tour::backdrop { background: transparent; }
+.tour-blur { position: absolute; inset: 0; background: rgb(2 12 6 / 0.55); backdrop-filter: blur(7px); transition: clip-path 380ms cubic-bezier(0.2, 0.7, 0.2, 1); animation: fade 250ms ease-out; }
+.tour-ring { position: absolute; border: 3px solid var(--accent); border-radius: 10px; transition: all 380ms cubic-bezier(0.2, 0.7, 0.2, 1); animation: ring 1.6s ease-out infinite; }
+@keyframes ring { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 65%, transparent); } to { box-shadow: 0 0 0 16px transparent; } }
+.tour-bubble { position: absolute; transition: left 380ms cubic-bezier(0.2, 0.7, 0.2, 1), top 380ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.tour-tail { position: absolute; width: 16px; height: 16px; margin-left: -8px; rotate: 45deg; background: var(--surface); border-radius: 2px; }
+
+/* Home: a night scene for the ninja. */
+.night { min-height: 13rem; }
+.moon { position: absolute; top: 1.25rem; right: 2rem; width: 5.5rem; height: 5.5rem; border-radius: 50%; background: #f7e3a1; opacity: 0.9; }
+@media (width < 40rem) { .moon { top: 0.5rem; right: 0.75rem; width: 2.75rem; height: 2.75rem; } }
+.ninja-return { animation: ninja-return 520ms cubic-bezier(0.2, 0.8, 0.3, 1.2) backwards 90ms; }
+@keyframes ninja-return { from { opacity: 0; transform: translateY(24px) scale(0.7) rotate(-8deg); } }
+.smoke { position: absolute; inset: 0; pointer-events: none; }
+.smoke i { position: absolute; left: 50%; top: 60%; width: 42%; aspect-ratio: 1; border-radius: 50%; background: #e6eee9; animation: smoke 620ms ease-out forwards; }
+.smoke i:nth-child(1) { --x: -95%; --y: -20%; }
+.smoke i:nth-child(2) { --x: 10%; --y: -45%; }
+.smoke i:nth-child(3) { --x: -50%; --y: -95%; }
+.smoke i:nth-child(4) { --x: -110%; --y: -80%; }
+.smoke i:nth-child(5) { --x: 25%; --y: -100%; }
+@keyframes smoke { 0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.3); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.1); } }
+
+/* The road ahead: across on wide screens, down on phones. */
+.trail { display: grid; gap: 0; }
+.trail-stop { display: flex; gap: 1rem; align-items: center; min-height: 4.5rem; padding-block: 0.5rem; }
+.trail-mark { position: relative; flex-shrink: 0; }
+.trail-dot { position: relative; z-index: 1; display: flex; width: 2.75rem; height: 2.75rem; align-items: center; justify-content: center; border-radius: 6px; border: 2px solid var(--border-strong); background: var(--surface); color: var(--muted-foreground); }
+.trail li { position: relative; }
+.trail li:not(:last-child)::before { content: ""; position: absolute; left: calc(1.375rem - 1.5px); top: 50%; height: 100%; width: 3px; background: var(--border-strong); }
+.trail li[data-state="done"]::before { background: var(--primary); }
+.trail li[data-state="done"] .trail-dot { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.trail li[data-state="now"] .trail-dot { background: var(--accent); border-color: var(--foreground); color: var(--accent-foreground); }
+.trail li[data-state="paid"] .trail-dot { background: var(--points-soft); border-color: var(--points); color: var(--points); }
+.trail-ninja { position: absolute; bottom: calc(100% - 7px); left: 50%; width: 3.25rem; translate: -50% 0; }
+.trail li[data-state="now"] .trail-stop { padding-top: 2.75rem; }
+@media (width >= 64rem) {
+  .trail { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding-top: 2.75rem; }
+  .trail-stop, .trail li[data-state="now"] .trail-stop { flex-direction: column; align-items: flex-start; gap: 0.75rem; padding: 0 1rem 0 0; }
+  .trail li:not(:last-child)::before { left: 1.375rem; top: calc(1.375rem - 1.5px); height: 3px; width: 100%; }
+}
+/* A refused change: the line and the cell both say no. */
+.anim-deny { animation: shake 130ms ease-in-out 3; }
+.anim-throw { animation: throw 420ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+@keyframes throw { from { opacity: 0; transform: translateX(60px) rotate(540deg) scale(0.5); } }
+.toast-leave { opacity: 0; transform: translateX(28px); transition: opacity 190ms ease-in, transform 190ms ease-in; }
+.anim-ref { animation: ref 900ms ease-in-out infinite alternate; }
+@keyframes ref { to { opacity: 0.45; } }
 
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 @keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }

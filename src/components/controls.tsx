@@ -94,7 +94,7 @@ export function Combo({ label, value, onChange, options, hideLabel, className }:
       <button ref={trigger} type="button" popoverTarget={`${id}-p`} aria-haspopup="listbox" aria-expanded={open} aria-labelledby={`${id}-l ${id}-v`} className="field flex items-center justify-between gap-2 text-left font-medium hover:border-foreground">
         <span id={`${id}-v`} className="truncate">{current?.label ?? t.ui.choose}</span><ChevronDown aria-hidden="true" className={cn("size-5 shrink-0 transition-transform", open && "rotate-180")} />
       </button>
-      <div ref={panel} id={`${id}-p`} popover="auto" onBeforeToggle={place} onToggle={(e) => toggled(e.newState === "open")} className="fixed inset-auto m-0 flex-col overflow-hidden rounded-lg border border-border-strong bg-surface p-0 text-foreground shadow-2xl open:flex">
+      <div ref={panel} id={`${id}-p`} popover="auto" onBeforeToggle={place} onToggle={(e) => toggled(e.newState === "open")} className="anim-pop fixed inset-auto m-0 flex-col overflow-hidden rounded-lg border border-border-strong bg-surface p-0 text-foreground shadow-2xl open:flex">
         {open && (
           <>
             <label className="relative block shrink-0 border-b"><Search aria-hidden="true" className="absolute top-3.5 left-3.5 size-4.5" />
