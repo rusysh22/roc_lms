@@ -14,7 +14,9 @@ Diperbarui 27 Desember 2026.
 | Akun email, ganti kata sandi | Selesai | Pengiriman email belum diuji dengan SMTP sungguhan |
 | Google SSO | Kode siap | Menunggu kredensial Google dari pemilik |
 | Poin, level, hari beruntun, lencana, sertifikat | Selesai | Uji E2E, termasuk dua tab yang mengirim bersamaan |
-| Pesanan dan konfirmasi admin | Selesai | Uji E2E |
+| Pesanan, invoice PDF, email otomatis, rincian transaksi, dan pesanan yang dicatat pemilik | Selesai | `invoice.test.ts` mengirim ke server email tiruan, `orders.spec.ts` |
+| Pemilik membuat akun peserta dengan undangan atau kata sandi | Selesai | `learners.spec.ts` |
+| Data dummy untuk academy dan studio, `npm run db:demo` | Selesai | Tangkapan layar |
 | Sidebar, menu grid, beranda, footer hanya di halaman publik | Selesai | `flow.spec.ts` dan tangkapan layar terang, gelap, ponsel |
 | Panah saat mengetik rumus, pesta saat selesai, gulir dan tombol berdetak, timer baca | Selesai | `flow.spec.ts` |
 | Pesan, konfirmasi, dropdown, dan sakelar standar | Selesai | `copy.test.ts` menolak bawaan browser |
@@ -41,7 +43,7 @@ Diperbarui 27 Desember 2026.
 ## Sebelum dibuka untuk umum
 
 - [ ] Kredensial Google OAuth dan SMTP
-- [ ] Nomor WhatsApp dan cara pembayaran di CMS, menu Pengaturan
+- [ ] Nomor WhatsApp, cara pembayaran, dan identitas di invoice di CMS, menu Pengaturan
 - [ ] `AUTH_PROXY_IP_HEADER` sesuai proxy server
 - [ ] Teks privasi dan ketentuan ditinjau pemilik. Drafnya sudah tayang
 - [ ] Bila berlangganan: produk Berlanggan, rahasia webhook, dan teks Ketentuan yang masih menyebut sekali bayar

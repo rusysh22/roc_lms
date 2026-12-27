@@ -118,7 +118,7 @@ Umpan balik menyebut sel mana yang salah dan apa penyebabnya.
 - Ringkasan jumlah peserta, latihan selesai, pesanan menunggu.
 - Buat, ubah, urutkan, terbitkan, sembunyikan, dan hapus kursus, studi kasus, dan soal.
 - Atur harga, nomor WhatsApp, cara pembayaran, privasi, dan ketentuan.
-- Cari peserta, buka atau cabut akses penuh.
+- Cari dan tambah peserta, buka atau cabut akses penuh.
 - Konfirmasi atau tolak pesanan. Setiap keputusan mencatat admin dan waktunya.
 
 ## 6. Kebutuhan nonfungsional
@@ -146,7 +146,8 @@ Sama dengan roc_tax: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4
 | PointEntry | Buku besar poin, unik per pengguna dan sumber |
 | ActivityDay | Jumlah aktivitas per hari |
 | UserBadge, Certificate | Penghargaan |
-| Order | Pesanan akses penuh dan keputusan admin |
+| Order | Pesanan akses penuh, nomor invoice, data pembeli, dan keputusan admin |
+| OrderEvent | Riwayat pesanan: dibuat, email, diterima, ditolak |
 
 Isi kursus dan latihan ada di `src/content` pada rilis 1, lalu pindah ke database saat CMS dibuat.
 

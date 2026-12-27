@@ -20,6 +20,10 @@ Read `docs/PROGRESS.md` first, then the document for the area you touch.
 - Tour targets are `data-tour` attributes, texts are `tour.steps`, in the same order. E2E keeps tours closed through `storageState`.
 - The footer belongs to the public `(web)` pages only.
 - Full access is read only through `hasAccess()` (`src/lib/billing.ts`), never from `premiumAt` alone. Orders are settled through `settleOrder()` (`src/server/orders.ts`), licenses through `src/server/license.ts`.
+- Orders are created only through `openOrder()`. Every change to one writes an `OrderEvent`. Words on an invoice come from `invoiceOf()` (`src/server/invoice.ts`), and emails go out through `mailInvoice()`, which never throws.
+- Accounts made by the owner go through `createLearner()` (`src/server/new-learner.ts`) and are always learners.
+- Studio tables share `SortHead` and `TablePager` (`src/components/cms/table.tsx`) and keep their filters in the address.
+- `scripts/demo.ts` (`npm run db:demo`) is for the local database only. Never run it on the test database.
 - Payment secrets live in server environment variables, never in the CMS or the browser. No answer from Berlanggan never closes access.
 - Sidebar seasons: catalogue in `src/content/seasons.ts`, colours under `[data-season]` in `globals.css`, art in `src/components/season.tsx`. The CMS never wears them.
 - Lists never grow without end: `Paged` or `ScrollBox` (`src/components/pager.tsx`). Icon actions use `Act`.

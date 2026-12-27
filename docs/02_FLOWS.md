@@ -91,6 +91,25 @@ stateDiagram-v2
 
 Satu peserta hanya punya satu pesanan yang menunggu. Membuka halaman harga lagi akan membawa ke pesanan yang sama.
 
+### Invoice dan email
+
+1. Pesanan baru langsung punya nomor invoice, misalnya `INV/2026/12/00042`. Bulannya mengikuti waktu Jakarta, angka terakhirnya tidak pernah berulang.
+2. Pembeli menerima email berisi rincian dan invoice PDF. Email berikutnya terkirim saat pembayaran diterima atau ditolak, lengkap dengan alasannya.
+3. Pembeli membuka invoice di halaman pesanannya. PDF hanya bisa diunduh pembeli dan pemilik.
+4. Pemilik melihat semua pesanan di satu tabel: cari, saring status dan waktu, urutkan, dan atur jumlah baris. Rincian pesanan berisi invoice, pembeli, riwayat transaksi, dan catatan pribadi.
+5. Penjualan lewat chat dicatat di **Buat pesanan**. Bila sudah dibayar, akses langsung terbuka.
+
+Nama dan email pembeli disimpan di pesanan, jadi invoice lama tidak berubah saat pembeli mengganti namanya. Identitas penjual diatur di Pengaturan, bagian Identitas di invoice. Email memakai `SMTP_*` di server. Bila belum diatur atau gagal, pesanan tetap berjalan, riwayat mencatat "Email belum terkirim", dan pemilik bisa mengirim ulang.
+
+### Peserta yang dibuat pemilik
+
+Menu Peserta, tombol **Tambah peserta**. Pemilik memilih cara masuk pertama:
+
+- Tautan undangan: berlaku 7 hari, sekali pakai, peserta membuat kata sandinya sendiri. Dikirim lewat email bila SMTP siap, dan selalu bisa disalin.
+- Kata sandi: diketik atau dibuat acak, tampil sekali untuk disalin.
+
+Aksesnya bisa gratis, penuh selamanya, atau penuh sampai tanggal tertentu.
+
 ### Tiga cara menerima pembayaran
 
 Pemilik memilih di CMS, menu Pengaturan, bagian Harga dan pembayaran.
@@ -157,12 +176,15 @@ Setiap berkas berisi sheet Panduan (cara mengisi, arti kolom, teks siap pakai un
 | `/dashboard` | Beranda peserta | Peserta |
 | `/progress` | Statistik, lencana, sertifikat | Peserta |
 | `/settings` | Ninja, akun, akses, tentang kamu | Peserta |
-| `/orders/[id]` | Instruksi pembayaran | Pemilik pesanan |
+| `/orders/[id]` | Instruksi pembayaran dan invoice | Pembeli |
 | `/certificate/[code]` | Verifikasi sertifikat | Semua |
 | `/cases`, `/cases/[slug]` | Studi kasus dan tahapnya | Semua |
 | `/privacy`, `/terms` | Halaman hukum | Semua |
 | `/admin` | Ringkasan CMS | Admin |
 | `/admin/orders`, `/admin/learners` | Pesanan dan peserta | Admin |
+| `/admin/learners/new` | Membuat akun peserta | Admin |
+| `/admin/orders/new`, `/admin/orders/[id]` | Mencatat pesanan, rincian transaksi | Admin |
+| `/api/orders/[id]/invoice` | Invoice PDF | Pembeli dan admin |
 | `/admin/courses`, `/admin/cases`, `/admin/exercises` | Daftar dan editor isi | Admin |
 | `/admin/learners/[id]`, `/admin/learners/market` | Rincian peserta dan analisa pasar | Admin |
 | `/admin/data` | Ekspor dan impor | Admin |
