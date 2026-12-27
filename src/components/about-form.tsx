@@ -50,7 +50,7 @@ export function AboutForm({ about }: { about: About }) {
   const [pending, start] = useTransition();
   const badPhone = v.contact && v.phone !== "" && !cleanPhone(v.phone);
   return (
-    <form id="about" className="panel mt-5 scroll-mt-20 p-5 sm:p-6" onSubmit={(e) => {
+    <form className="panel p-5 sm:p-6" onSubmit={(e) => {
       e.preventDefault();
       if (badPhone) return toast("error", a.badPhone);
       start(async () => {

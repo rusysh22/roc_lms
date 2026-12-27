@@ -8,19 +8,20 @@ import { Heatmap } from "@/components/heatmap";
 import { Medal } from "@/components/medal";
 import { Ninja } from "@/components/ninja";
 import { Paged, ScrollBox } from "@/components/pager";
+import { Rank } from "@/components/rank";
 import { Plot } from "@/components/plot";
 import { Badge, Bar, Button, formatDay } from "@/components/ui";
 import { answerName, askKeys, asks } from "@/content/about";
 import { badges } from "@/content/badges";
 import { crestOf } from "@/content/crests";
-import { ninjaOf, rankAt } from "@/content/ninja";
+import { ninjaOf } from "@/content/ninja";
 import { lessonKey, lessonsOf, topicIds, type Locale } from "@/content/types";
 import { cms } from "@/i18n/cms";
 import { fill, messages } from "@/i18n/messages";
 import { hasAccess } from "@/lib/billing";
 import { cn } from "@/lib/cn";
 import { rupiah } from "@/lib/pricing";
-import { jakartaDay, levelFor } from "@/lib/progress";
+import { jakartaDay } from "@/lib/progress";
 import { getCatalog } from "@/server/catalog";
 import { learnerDetail, stages } from "@/server/insight";
 import { requireAdmin } from "@/server/user";
@@ -39,7 +40,6 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const [t, c] = [messages[locale], cms[locale]];
   const i = c.insight;
   const num = (n: number) => n.toLocaleString(locale === "id" ? "id-ID" : "en-GB");
-  const { level } = levelFor(s.points);
   const last = [...s.days.keys()].sort().at(-1);
   const full = hasAccess(user);
   const started = catalog.all.map((x) => { const list = lessonsOf(x); return { x, n: list.filter((y) => s.done.has(lessonKey(x.slug, y.lesson.slug))).length, all: list.length }; }).filter((x) => x.n > 0).sort((a, b) => b.n / b.all - a.n / a.all);
@@ -54,7 +54,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           <div className="min-w-0 flex-1 basis-60">
             <h1 className="text-3xl leading-tight break-words">{user.name}</h1>
             <p className="font-medium break-all text-muted-foreground">{user.email}</p>
-            <p className="mt-1 font-bold text-primary-text">{t.ninja.ranks[rankAt(level)]}, {t.dash.level.toLowerCase()} {level}</p>
+            <Rank points={s.points} look={ninjaOf(user)} className="mt-2 w-full max-w-72" />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button asChild variant="outline"><a href={`mailto:${user.email}`}><Mail aria-hidden="true" />{i.email}</a></Button>

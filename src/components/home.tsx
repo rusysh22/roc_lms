@@ -10,7 +10,7 @@ import { Ninja } from "./ninja";
 import { Button } from "./ui";
 
 /** The learner's ninja. A tap makes it vanish in smoke and return with another tip. */
-export function Coach({ look, title, rank, lines, children }: { look: NinjaLook; title: string; rank: string; lines: string[]; children?: React.ReactNode }) {
+export function Coach({ look, title, rank, lines, children }: { look: NinjaLook; title: string; rank: React.ReactNode; lines: string[]; children?: React.ReactNode }) {
   const { t } = useLocale();
   const [n, setN] = useState(0);
   return (
@@ -22,7 +22,7 @@ export function Coach({ look, title, rank, lines, children }: { look: NinjaLook;
       </button>
       <div className="relative mb-6 min-w-0 flex-1 rounded-lg rounded-bl-none bg-surface p-4 text-foreground shadow-lg sm:mb-8 sm:max-w-xl sm:p-5">
         <h1 className="text-2xl leading-tight sm:text-3xl">{title}</h1>
-        <p className="font-bold text-primary-text">{rank}</p>
+        <div className="mt-2">{rank}</div>
         <p key={n} aria-live="polite" className="anim-rise mt-2 min-h-12 text-[1.0625rem] font-medium">{lines[n % lines.length]}</p>
         {children && <div className="mt-2 flex flex-wrap gap-x-5">{children}</div>}
       </div>

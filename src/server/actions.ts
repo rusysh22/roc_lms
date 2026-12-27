@@ -128,15 +128,18 @@ export async function chooseStart(locale: string, courseSlug: string) {
   redirect(`/${l}/learn/${courseSlug}`);
 }
 
-const profileShape = z.object({ name: z.string().trim().min(2).max(60), board: z.boolean(), festive: z.boolean(), avatar: z.string().max(80) });
-export async function saveProfile(input: unknown) {
+const profileShape = z.object({ name: z.string().trim().min(2).max(60), board: z.boolean(), festive: z.boolean(), avatar: z.string().max(80) }).partial();
+/** Each tab of the settings sends its own part. */
+export async function saveProfile(input: z.input<typeof profileShape>) {
   const user = await getUser();
   const form = profileShape.safeParse(input);
-  const look = form.success ? parseNinja(form.data.avatar) : null;
-  if (!user || !form.success || !look) return { ok: false };
+  if (!user || !form.success) return { ok: false };
+  const { name, board, festive, avatar } = form.data;
+  const look = avatar === undefined ? null : parseNinja(avatar);
+  if (avatar !== undefined && !look) return { ok: false };
   // Gear is a reward, so the level is checked here as well.
-  if (user.role !== "ADMIN" && gearLevel[look.gear] > levelFor((await snapshot(user.id)).points).level) return { ok: false };
-  await db().user.update({ where: { id: user.id }, data: { name: form.data.name, showOnLeaderboard: form.data.board, festive: form.data.festive, avatar: packNinja(look) } });
+  if (look && user.role !== "ADMIN" && gearLevel[look.gear] > levelFor((await snapshot(user.id)).points).level) return { ok: false };
+  await db().user.update({ where: { id: user.id }, data: { name, showOnLeaderboard: board, festive, avatar: look ? packNinja(look) : undefined } });
   refresh();
   return { ok: true };
 }

@@ -7,11 +7,12 @@ import { Coach, Offers, type Offer } from "@/components/home";
 import { Tour } from "@/components/tour";
 import { Trail, type Stop } from "@/components/trail";
 import { NinjaCardButton } from "@/components/ninja-card";
+import { Rank } from "@/components/rank";
 import { TileGrid } from "@/components/nav";
 import { navUser } from "@/components/shell";
 import { Bar, Button } from "@/components/ui";
 import { aboutOf } from "@/content/about";
-import { ninjaOf, rankAt } from "@/content/ninja";
+import { ninjaOf } from "@/content/ninja";
 import { badges } from "@/content/badges";
 import { lessonKey, lessonsOf, levelPoints, type Locale } from "@/content/types";
 import { fill, messages } from "@/i18n/messages";
@@ -89,7 +90,7 @@ export default async function Page({ params }: Props) {
   return (
     <div className="wrap pt-6 sm:pt-10">
       <Tour name="home" />
-      <Coach look={ninjaOf(user)} title={fill(t.dash.hello, { name: user.name.split(" ")[0] })} rank={t.ninja.ranks[rankAt(level.level)]} lines={lines}>
+      <Coach look={ninjaOf(user)} title={fill(t.dash.hello, { name: user.name.split(" ")[0] })} rank={<Rank points={s.points} look={ninjaOf(user)} className="w-full max-w-72" />} lines={lines}>
         <NinjaCardButton id={user.id} className="link min-h-11">{t.ninja.card}</NinjaCardButton>
         <Link href={`/${locale}/welcome`} className="link flex min-h-11 items-center">{h.change}</Link>
       </Coach>

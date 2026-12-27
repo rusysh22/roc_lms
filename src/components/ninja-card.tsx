@@ -2,12 +2,12 @@
 import { Award, Flame, LoaderCircle, Table2, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { rankAt } from "@/content/ninja";
 import { fill } from "@/i18n/messages";
 import { ninjaCard } from "@/server/actions";
 import { Modal, toast } from "./feedback";
 import { useLocale } from "./locale";
 import { Ninja } from "./ninja";
+import { Rank } from "./rank";
 import { Bar, Button } from "./ui";
 
 type Card = NonNullable<Awaited<ReturnType<typeof ninjaCard>>>;
@@ -29,8 +29,8 @@ export function NinjaCardButton({ id, children, className, label }: { id: string
           <div className="px-6 pb-6">
             <Ninja look={card.look} alive className="-mt-16 size-32 rounded-lg border-4 border-surface shadow-lg" />
             <h2 className="mt-3 text-2xl leading-tight break-words">{card.name}</h2>
-            <p className="mt-0.5 font-bold text-primary-text">{n.ranks[rankAt(card.level)]}</p>
             <p className="text-sm text-muted-foreground">{fill(n.since, { day: card.since })}</p>
+            <Rank points={card.points} look={card.look} className="mt-3 w-full" />
             <div className="mt-4 flex items-center gap-3 font-bold"><span className="shrink-0">{t.dash.level} {card.level}</span><Bar value={card.ratio} label={t.dash.level} className="h-3 flex-1" /></div>
             <dl className="mt-5 grid grid-cols-4 overflow-hidden rounded-md border border-border-strong text-center">
               {([[Trophy, card.points, n.facts.points], [Table2, card.solved, n.facts.solved], [Award, card.badges, n.facts.badges], [Flame, card.streak, n.facts.streak]] as const).map(([Icon, v, l], i) => (

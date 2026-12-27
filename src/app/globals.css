@@ -369,6 +369,28 @@
 .medal-won > svg { animation: struck 1100ms cubic-bezier(0.2, 0.8, 0.3, 1.15) backwards 250ms; }
 @keyframes struck { from { opacity: 0; transform: rotateY(-900deg) scale(0.2); } 70% { opacity: 1; } }
 
+/* Ninja ranks. Every step uses a finer material: cloth, bronze, steel, gold, jade, and obsidian with moving light. */
+[data-rank="0"] { --r1: #8fb7a0; --r2: #4f7d64; --r3: #2b4a3a; --rg: #dbe9e0; --rp1: #2f5a45; --rp2: #1d3a2c; --rt: #f1f8f4; }
+[data-rank="1"] { --r1: #ffd9b3; --r2: #cf8246; --r3: #74401b; --rg: #fff0dd; --rp1: #8a4d22; --rp2: #4d2810; --rt: #fff3e6; }
+[data-rank="2"] { --r1: #ffffff; --r2: #a9bccd; --r3: #4d6478; --rg: #7fd0ff; --rp1: #3f5a74; --rp2: #1d2f41; --rt: #f3f9ff; }
+[data-rank="3"] { --r1: #fff5c4; --r2: #f0b429; --r3: #8c5a04; --rg: #e0402a; --rp1: #8f1d12; --rp2: #430a05; --rt: #fff6d6; }
+[data-rank="4"] { --r1: #d8ffe9; --r2: #2fcf8a; --r3: #04694a; --rg: #ffd95e; --rp1: #06694c; --rp2: #02291f; --rt: #ecfff6; }
+[data-rank="5"] { --r1: #fff7cf; --r2: #ffc83d; --r3: #a35bd6; --rg: #ff5fa8; --rp1: #2b1650; --rp2: #08040f; --rt: #fff8dc; }
+.rank-hi { stop-color: var(--r1); } .rank-mid { stop-color: var(--r2); } .rank-lo { stop-color: var(--r3); }
+.rank-edge { stroke: var(--rp2); } .rank-dark { fill: var(--rp2); } .rank-gem { fill: var(--rg); } .rank-leaf { fill: var(--r2); }
+.rank-turn { transform-origin: 50px 50px; animation: rank-turn 14s linear infinite; }
+@keyframes rank-turn { to { transform: rotate(360deg); } }
+.rank { @apply relative flex min-h-15 items-center gap-3 rounded-lg px-3 py-2; isolation: isolate; overflow: hidden; color: var(--rt); border: 2px solid transparent; background: linear-gradient(120deg, var(--rp1), var(--rp2)) padding-box, linear-gradient(135deg, var(--r1), var(--r2) 35%, var(--r3) 60%, var(--r1)) border-box; transition: transform 200ms, box-shadow 200ms; }
+.rank:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px var(--r2); }
+/* Trainees wear stitched cloth. */
+.rank[data-rank="0"]::before { content: ""; position: absolute; inset: 3px; border: 1.5px dashed color-mix(in srgb, var(--r1) 55%, transparent); border-radius: 6px; pointer-events: none; }
+/* From the third rank on, light runs over the metal. */
+.rank:is([data-rank="2"], [data-rank="3"], [data-rank="4"], [data-rank="5"])::after { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 -40%; width: 30%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.32), transparent); transform: skewX(-20deg); animation: rank-shine 4.8s ease-in-out infinite; }
+@keyframes rank-shine { 0%, 55% { left: -40%; } 100% { left: 130%; } }
+.rank:is([data-rank="3"], [data-rank="4"], [data-rank="5"]) { box-shadow: 0 6px 20px -10px var(--r2), inset 0 1px 0 rgb(255 255 255 / 0.25); }
+.rank[data-rank="5"]::before { content: ""; position: absolute; z-index: -1; inset: -60%; background: conic-gradient(from 0deg, transparent, rgb(255 95 168 / 0.45), transparent 30%, rgb(110 120 255 / 0.5), transparent 62%, rgb(255 200 61 / 0.4), transparent); animation: rank-turn 9s linear infinite; }
+.rank-panel:popover-open { animation: pop 180ms ease-out; }
+
 /* Home: a night scene for the ninja. */
 .night { min-height: 13rem; }
 .moon { position: absolute; top: 1.25rem; right: 2rem; width: 5.5rem; height: 5.5rem; border-radius: 50%; background: #f7e3a1; opacity: 0.9; }
