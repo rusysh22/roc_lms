@@ -81,6 +81,10 @@ Semua kuncian diperiksa di server melalui `src/server/access.ts`. Ikon gembok di
 | D48 | Poin dan hari beruntun tidak bisa menjadi syarat sertifikat | Sertifikat berbicara tentang kemampuan |
 | D49 | Cek sertifikat dengan nomor juga meminta nama pemegang | Nomornya berurutan, jadi tanpa nama daftar pemegang bisa disalin orang |
 | D50 | Tanda Live di menu mengikuti jam di browser | Tetap benar walau halaman dibuka berjam-jam |
+| D51 | Thumbnail YouTube diteruskan server lewat `/api/talks/[slug]/thumb` | Gambarnya asli, tetapi kode video terkunci tidak bocor dan browser belum menghubungi YouTube sebelum tombol putar ditekan |
+| D52 | Tontonan dihitung saat tombol putar ditekan, sekali sehari per browser, terpisah dari angka YouTube | Tidak butuh kunci API, dan menunjukkan minat peserta di situs ini |
+| D53 | Kategori konten dibuat pemilik. Kategori yang masih dipakai tidak bisa dihapus | Tidak ada konten yang kehilangan kategori |
+| D54 | Platform komunitas dikenali dari tautan dan bisa dipilih sendiri | Tautan pendek seperti bit.ly tidak menunjukkan tujuannya |
 
 ## 3. Batas mesin rumus
 

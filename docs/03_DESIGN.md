@@ -114,7 +114,9 @@ Semua memakai CSS `transform` dan `opacity`. Saat `prefers-reduced-motion` aktif
 
 - Bagian Sertifikasi (`.vault`) selalu gelap dan emas di kedua tema. Logam segel menandai tingkat: hijau, perak, emas, hitam emas.
 - Sertifikat digambar dari satu daftar bentuk di `src/lib/certificate.ts` untuk layar dan PDF. Hurufnya Libre Caslon dan Schibsted Grotesk.
-- Sampul video digambar sendiri dengan ninja, tanpa gambar dari YouTube. Alat ninja menandai jenisnya.
+- Kartu video memakai thumbnail YouTube lewat server sendiri. Bila gambarnya gagal dimuat, tampil sampul buatan sendiri dengan ninja.
+- Ucapan musiman ada di tombol ninja di samping Semua menu, jadi tidak mengambil tempat dari daftar menu.
+- Contoh sertifikat selalu memakai watermark CONTOH.
 - Kartu grup memakai warna dan logo tempatnya melalui `data-channel`.
 
 ## 8. Ponsel

@@ -115,6 +115,7 @@ Umpan balik menyebut sel mana yang salah dan apa penyebabnya.
 ### 5.7a Webinar dan komunitas
 
 - Menu Konten memuat webinar: jadwal sesi, sharing session, dan video lepas yang tidak terkait kursus. Satu entri untuk satu sesi: terjadwal, berlangsung, lalu menjadi rekaman.
+- Pemilik menambah video dengan menempel tautan YouTube. Judul dan thumbnail diambil dari YouTube, kategorinya bebas. Peserta melihat jumlah tontonan dan bisa menyukai video.
 - Menu Komunitas memuat tautan grup dan saluran, peserta paling rajin minggu ini, dan sesi berikutnya.
 - Setiap sesi, video, dan grup bisa dibuka untuk semua orang, yang sudah masuk, atau akses penuh.
 

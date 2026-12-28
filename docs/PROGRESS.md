@@ -1,6 +1,6 @@
 # Progres
 
-Diperbarui 27 Desember 2026.
+Diperbarui 28 Desember 2026.
 
 ## Rilis 1
 
@@ -18,6 +18,7 @@ Diperbarui 27 Desember 2026.
 | Pemilik membuat akun peserta dengan undangan atau kata sandi | Selesai | `learners.spec.ts` |
 | Sertifikat kelulusan dan kompetensi: PDF, QR, nomor, penanda tangan, cabut | Selesai | `certificate.test.ts`, `round9.spec.ts` |
 | Webinar, sharing session, video lepas, kalender | Selesai | `talks.test.ts`, `round9.spec.ts` |
+| Kategori konten bebas, thumbnail YouTube, tontonan, dan suka | Selesai | `round9.spec.ts` |
 | Halaman cek sertifikat dan tanda Live di menu | Selesai | `round9.spec.ts` |
 | Komunitas: grup, saluran, peserta paling rajin | Selesai | `round9.spec.ts` |
 | Data dummy untuk academy dan studio, `npm run db:demo` | Selesai | Tangkapan layar |
