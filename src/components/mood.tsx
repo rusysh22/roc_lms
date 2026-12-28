@@ -4,7 +4,6 @@ import { useEffect, useState, useTransition } from "react";
 import type { NinjaLook } from "@/content/ninja";
 import { seasons, type Look } from "@/content/seasons";
 import { fill } from "@/i18n/messages";
-import { cn } from "@/lib/cn";
 import { setFestive } from "@/server/actions";
 import { toast } from "./feedback";
 import { useLocale } from "./locale";
@@ -24,21 +23,25 @@ function useMood() {
   return { pending, choose };
 }
 
-/** Holiday greeting at the foot of the menu. Pointing at it offers to put the decoration away. */
-export function Greeting({ look, title, ninja, className }: { look: Look; title: string; ninja: NinjaLook; className?: string }) {
+/** The dressed-up ninja beside the menu button. It takes no room from the menu, and its greeting opens beside the sidebar. */
+export function Greeting({ look, title, ninja }: { look: Look; title: string; ninja: NinjaLook }) {
   const { t } = useLocale();
   const { pending, choose } = useMood();
+  const [open, setOpen] = useState(false);
   return (
-    <div data-ledge="" className={cn("group relative mx-3 mb-3 flex-col rounded-md bg-navbar-hover p-2.5", className)}>
-      <div className="flex items-center gap-3">
-        <Ninja look={ninja} hat={look} alive bare className="size-13 rounded-none" />
-        <p className="min-w-0 text-[1.0625rem] leading-tight font-bold text-balance break-words">{title}</p>
-      </div>
-      <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 group-focus-within:grid-rows-[1fr] group-hover:grid-rows-[1fr] pointer-coarse:grid-rows-[1fr]">
-        <div className="overflow-hidden">
-          <button type="button" disabled={pending} onClick={() => choose(false)} className="mt-2.5 flex min-h-10 w-full items-center justify-center gap-2 rounded-md border border-navbar-muted font-semibold hover:bg-navbar"><Power aria-hidden="true" className="size-4.5" />{t.mood.turnOff}</button>
+    <div className="relative shrink-0" onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(true)} onPointerLeave={(e) => e.pointerType === "mouse" && setOpen(false)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }} onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}>
+      <button type="button" aria-label={title} aria-expanded={open} onClick={() => setOpen(true)} className="flex size-11 items-end justify-center overflow-hidden rounded-md bg-navbar-hover">
+        <Ninja look={ninja} hat={look} alive bare className="size-11 rounded-none" />
+      </button>
+      {open && (
+        <div className="absolute top-0 left-full z-50 pl-3">
+          <div className="anim-pop w-60 rounded-lg border border-border-strong bg-surface p-4 text-foreground shadow-2xl">
+            <p className="text-xl leading-tight font-bold text-balance break-words">{title}</p>
+            <button type="button" disabled={pending} onClick={() => choose(false)} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-border-strong font-semibold hover:border-foreground"><Power aria-hidden="true" className="size-4.5" />{t.mood.turnOff}</button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

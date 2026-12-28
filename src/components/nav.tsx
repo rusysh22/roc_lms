@@ -227,6 +227,16 @@ export function Sidebar({ area, user, caseSlugs, narrow, focus, stats, festive, 
   const active = useActive(caseSlugs);
   const live = useLive(runs);
   const [small, setSmall] = useState(narrow);
+  const list = useRef<HTMLElement>(null);
+  const path = usePathname();
+  // On a short screen the current page may sit below the edge of the list.
+  useEffect(() => {
+    const [box, row] = [list.current, list.current?.querySelector("[aria-current=page]")];
+    if (!box || !row) return;
+    const [a, b] = [box.getBoundingClientRect(), row.getBoundingClientRect()];
+    if (b.bottom > a.bottom - 24) box.scrollTop += b.bottom - a.bottom + 24;
+    else if (b.top < a.top) box.scrollTop -= a.top - b.top;
+  }, [path]);
   const rail = small || Boolean(focus);
   const toggle = () => {
     setSmall(!small);
@@ -238,7 +248,7 @@ export function Sidebar({ area, user, caseSlugs, narrow, focus, stats, festive, 
       <li key={i.href} className={cn("flex border-b border-navbar-hover", rail && "border-b-0")}>
         {!rail && <span aria-hidden="true" className="mono flex w-9 shrink-0 items-center justify-center border-r border-navbar-hover text-xs text-navbar-muted">{n}</span>}
         <Link href={i.href} aria-current={active(i.href)} title={rail ? i.label : undefined} aria-label={rail ? i.label : undefined}
-          className={cn("flex min-h-12 flex-1 items-center gap-3 px-3.5 text-[0.9375rem] font-semibold text-navbar-muted hover:bg-navbar-hover hover:text-navbar-foreground", rail && "mx-2 justify-center px-0", active(i.href) && "cell-active bg-navbar-hover text-navbar-foreground")}>
+          className={cn("flex min-h-11 flex-1 items-center gap-3 px-3.5 text-[0.9375rem] font-semibold text-navbar-muted hover:bg-navbar-hover hover:text-navbar-foreground", rail && "mx-2 justify-center px-0", active(i.href) && "cell-active bg-navbar-hover text-navbar-foreground")}>
           <span className="relative shrink-0"><Icon aria-hidden="true" className="size-5" />{rail && live && isContent(i.href) && <LiveSign dot />}</span>{!rail && i.label}{!rail && live && isContent(i.href) && <LiveSign />}
         </Link>
       </li>
@@ -249,11 +259,13 @@ export function Sidebar({ area, user, caseSlugs, narrow, focus, stats, festive, 
       {festive && <Drift key={festive.look} look={festive.look} />}
       <Brand home={`/${locale}${area === "cms" ? "/admin" : user ? "/dashboard" : ""}`} sub={area === "cms" ? "studio" : undefined} rail={rail} fixed={focus} onToggle={toggle} />
       {festive && <div className="-mt-1 mb-2"><Garland look={festive.look} count={8} /></div>}
-      <MenuButton data-ledge="" data-tour="all-menus" title={t.nav.all} aria-label={t.nav.all} className={cn("mx-3 mb-3 flex min-h-11 items-center gap-3 rounded-md bg-accent px-3.5 font-bold text-accent-foreground hover:bg-accent-hover", rail && "justify-center px-0")}><LayoutGrid aria-hidden="true" className="size-5" />{!rail && t.nav.all}</MenuButton>
-      <nav data-tour="menu" aria-label={t.nav.main} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-width:thin]">
+      <div className={cn("relative z-10 mx-3 mb-3 flex shrink-0 gap-2", rail && "flex-col items-center")}>
+        <MenuButton data-ledge="" data-tour="all-menus" title={t.nav.all} aria-label={t.nav.all} className={cn("flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md bg-accent px-3.5 font-bold text-accent-foreground hover:bg-accent-hover", rail && "w-full justify-center px-0")}><LayoutGrid aria-hidden="true" className="size-5 shrink-0" />{!rail && t.nav.all}</MenuButton>
+        {festive && <Greeting {...festive} ninja={user?.look ?? mascot} />}
+      </div>
+      <nav ref={list} data-tour="menu" aria-label={t.nav.main} className="menu-list min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
         <ul className={cn("border-t border-navbar-hover pr-1", rail && "space-y-1 border-t-0 pt-1 pr-0")}>{[...main, ...(area === "cms" || user?.admin ? extra.slice(-1) : [])].map((i, n) => row(i, n + 1))}</ul>
       </nav>
-      {festive && !rail && <Greeting {...festive} ninja={user?.look ?? mascot} className="hidden shrink-0 [@media(min-height:52rem)]:flex" />}
       <div className={cn("shrink-0 space-y-2 border-t border-navbar-hover p-3", rail && "flex flex-col items-center px-0")}>
         {!rail && stats}
         {rail ? <div className="grid gap-3"><Languages stacked /><Themes stacked /></div> : <Preferences />}

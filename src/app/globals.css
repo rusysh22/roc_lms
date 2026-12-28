@@ -329,6 +329,8 @@
 .vault nav button { color: inherit; background: none; border-color: rgb(255 255 255 / 0.35); }
 .vault nav button:hover { background: rgb(255 255 255 / 0.1); }
 .vault nav button[aria-current="page"] { background: var(--v-gold); color: #1c1403; }
+/* The menu scrolls in its own colours, and its last row fades at the edge. */
+.menu-list { padding-bottom: 1rem; scrollbar-width: thin; scrollbar-color: var(--navbar-muted) transparent; mask-image: linear-gradient(#000 calc(100% - 1rem), transparent); }
 /* The last rows fade out while there is more below. */
 @media (min-width: 1024px) {
   .vault-scroll { overflow-y: auto; overscroll-behavior: auto; padding-right: 1rem; padding-bottom: 1.5rem; scrollbar-width: thin; scrollbar-color: var(--v-gold) rgb(255 255 255 / 0.08); mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent); }
