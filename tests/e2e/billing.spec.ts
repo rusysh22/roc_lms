@@ -161,7 +161,10 @@ test("owner dresses the sidebar, and only learners see it", async ({ page }) => 
   await expect(side).not.toHaveAttribute("data-season", /./);
   await page.goto("/id/dashboard");
   await expect(side).toHaveAttribute("data-season", "spring");
-  await expect(side).toContainText("Halo, musim semi");
+  // The greeting waits behind the ninja beside the menu button.
+  await side.getByRole("button", { name: "Halo, musim semi" }).hover();
+  await expect(side.getByText("Halo, musim semi")).toBeVisible();
+  await expect(side.getByRole("button", { name: "Matikan hiasan" })).toBeVisible();
   await page.goto("/id/admin/settings");
   await page.getByRole("button", { name: "Ikuti kalender" }).click();
   await page.getByRole("button", { name: "Tambah momen" }).click();
@@ -171,7 +174,7 @@ test("owner dresses the sidebar, and only learners see it", async ({ page }) => 
   await page.getByLabel("Selesai").fill(await page.getByLabel("Mulai").inputValue());
   await save();
   await page.goto("/id/dashboard");
-  await expect(side).toContainText("Ulang tahun ExcelHack");
+  await expect(side.getByRole("button", { name: "Ulang tahun ExcelHack" })).toBeVisible();
   await page.goto("/id/admin/settings");
   await page.getByRole("button", { name: "Mati", exact: true }).click();
   await save();
