@@ -3,6 +3,7 @@ import { cache } from "react";
 import { basePrograms } from "@/content/certificates";
 import { lessonsOf, type Course, type Exercise, type SiteData, type Talk } from "@/content/types";
 import type { ContentStatus } from "@/generated/prisma/enums";
+import { defaultCategories } from "@/lib/talks";
 import { db } from "./db";
 
 type Viewer = { role: string } | null | undefined;
@@ -28,6 +29,7 @@ function build(version: number, site: SiteData, courseRows: Entry<Course>[], exe
     site,
     /** Published webinars and videos. What a visitor may open is decided in src/server/talks.ts. */
     talks,
+    categories: site.categories ?? defaultCategories,
     programs: site.programs ?? basePrograms,
     signer: site.signer ?? null,
     /** Published courses and case studies, in the owner's order. */
@@ -72,7 +74,7 @@ export const getCatalog = cache(async (): Promise<Catalog> => {
     site.version, site.data as unknown as SiteData,
     courses.map((r) => ({ item: r.data as unknown as Course, status: r.status })),
     exercises.map((r) => ({ item: r.data as unknown as Exercise, status: r.status })),
-    talks.map((r) => r.data as unknown as Talk),
+    talks.map((r) => ({ ...(r.data as unknown as Talk), added: r.createdAt.toISOString() })),
   );
   return store.catalog;
 });

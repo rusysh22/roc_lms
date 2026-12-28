@@ -16,6 +16,10 @@ describe("webinars", () => {
     const [far, near, old, fresh, plain, wait] = [talk("2027-01-05T00:00:00Z"), talk("2026-12-28T00:00:00Z"), talk("2026-10-01T00:00:00Z", "x"), talk("2026-12-01T00:00:00Z", "x"), talk("", "x"), talk("2026-12-26T00:00:00Z")];
     expect(sortTalks([far, wait, near, old, plain, fresh], now)).toEqual({ next: [near, far], videos: [fresh, old, plain] });
   });
+  it("without a schedule count from the day they were added", () => {
+    const [old, added] = [talk("2026-12-01T00:00:00Z", "x"), { ...talk("", "x"), added: "2026-12-20T00:00:00Z" }];
+    expect(sortTalks([old, added], now).videos).toEqual([added, old]);
+  });
   it("light up the menu only while they run", () => {
     const runs = runsOf([talk("2026-12-27T13:00:00Z"), talk("", "x"), talk("2026-12-01T00:00:00Z")], now.getTime());
     expect(runs).toHaveLength(1);

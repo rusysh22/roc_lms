@@ -1,4 +1,4 @@
-import { ArrowRight, MessagesSquare } from "lucide-react";
+import { ArrowRight, MessagesSquare, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Countdown, Leaf, LiveBadge, TalkActions, TalkLibrary } from "@/components/talks";
@@ -6,6 +6,7 @@ import { Button, PageHead } from "@/components/ui";
 import type { Locale } from "@/content/types";
 import { fill, messages } from "@/i18n/messages";
 import { clock, when } from "@/lib/day";
+import { getCatalog } from "@/server/catalog";
 import { talksFor } from "@/server/talks";
 import { getUser } from "@/server/user";
 
@@ -18,10 +19,10 @@ export default async function Page({ params }: Props) {
   const locale = (await params).locale as Locale;
   const t = messages[locale];
   const k = t.talks;
-  const [{ next: [first, ...later], videos }, user] = [await talksFor(locale), await getUser()];
+  const [{ next: [first, ...later], videos }, user, { categories }] = [await talksFor(locale), await getUser(), await getCatalog()];
   return (
     <div className="wrap">
-      <PageHead title={k.title} lead={k.lead} />
+      <PageHead title={k.title} lead={k.lead}>{user?.role === "ADMIN" && <Button asChild variant="outline"><Link href={`/${locale}/admin/content`}><Plus aria-hidden="true" />{k.upload}</Link></Button>}</PageHead>
       {first ? (
         <section aria-labelledby="next" data-color={first.color} className="cover rounded-lg p-5 sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-6">
@@ -38,12 +39,7 @@ export default async function Page({ params }: Props) {
           {first.summary && <p className="mt-5 max-w-2xl text-[1.0625rem]">{first.summary}</p>}
           <div className="mt-6"><TalkActions talk={first} detail /></div>
         </section>
-      ) : (
-        <section className="panel flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
-          <p className="text-lg font-semibold">{k.noNext}</p>
-          {user?.role === "ADMIN" && <Button asChild><Link href={`/${locale}/admin/content`}>{t.nav.content}<ArrowRight aria-hidden="true" /></Link></Button>}
-        </section>
-      )}
+      ) : null}
       {later.length > 0 && (
         <section className="mt-8">
           <h2 className="mb-3 text-2xl">{k.later}</h2>
@@ -58,7 +54,7 @@ export default async function Page({ params }: Props) {
           </ul>
         </section>
       )}
-      <section className="mt-10"><h2 className="mb-4 text-2xl">{k.videos}</h2><TalkLibrary items={videos} /></section>
+      <section className={first ? "mt-10" : ""}><h2 className={first ? "mb-4 text-2xl" : "sr-only"}>{k.videos}</h2><TalkLibrary items={videos} categories={categories.map((c) => ({ id: c.id, name: c.name[locale] }))} /></section>
       <Link href={`/${locale}/community`} className="group mt-10 mb-10 flex min-h-16 items-center gap-4 rounded-lg bg-primary-soft p-5 text-lg font-bold"><MessagesSquare aria-hidden="true" className="size-6 shrink-0 text-primary-text" /><span className="flex-1">{k.talkMore}</span><ArrowRight aria-hidden="true" className="size-5 transition-transform group-hover:translate-x-1" /></Link>
     </div>
   );

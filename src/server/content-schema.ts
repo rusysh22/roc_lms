@@ -3,7 +3,7 @@ import { charms, tiers } from "@/content/crests";
 import { looks } from "@/content/seasons";
 import { shortcutGroups } from "@/content/shortcuts";
 import { certMetrics, certTiers } from "@/content/certificates";
-import { audiences, channelKinds, locales, covers, talkKinds, topicIds } from "@/content/types";
+import { audiences, channelKinds, locales, covers, topicIds } from "@/content/types";
 import { cleanState, labKinds } from "@/lib/lab";
 import { periods, providers } from "@/lib/billing";
 import { ALL_FUNCTIONS } from "@/lib/sheet/functions";
@@ -70,11 +70,13 @@ export const siteShape = z.object({
 /** Secure addresses only, never scripts. */
 const secure = z.string().trim().max(400).regex(/^https:\/\/[^\s/]+\S*$/);
 export const talkShape = z.object({
-  kind: z.enum(talkKinds), title: text(120), summary: text(240), about: text(4000), speaker: z.string().trim().max(80), role: text(120), color: z.enum(covers),
-  start: z.union([z.literal(""), z.iso.datetime()]), minutes: z.number().int().min(1).max(600), who: z.enum(audiences),
+  kind: z.string().min(1).max(60), title: text(120), summary: text(240), about: text(4000), speaker: z.string().trim().max(80), role: text(120), color: z.enum(covers),
+  start: z.union([z.literal(""), z.iso.datetime()]), minutes: z.number().int().min(0).max(600), who: z.enum(audiences),
   join: z.union([z.literal(""), secure]), youtubeId: z.string().regex(/^([\w-]{11})?$/),
 });
 const named = (max: number) => text(max).refine((v) => v.id !== "");
+/** New categories come without an id. */
+export const categoryShape = z.array(z.object({ id: z.union([slugShape, z.literal("")]), name: named(40) })).min(1).max(30);
 export const communityShape = z.array(z.object({ kind: z.enum(channelKinds), name: named(60), text: text(160), href: secure, who: z.enum(audiences) })).max(12);
 export const certShape = z.object({
   programs: z.array(z.object({

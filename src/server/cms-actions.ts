@@ -3,18 +3,21 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { programKey, type Program, type Signer } from "@/content/certificates";
-import { locales, type Channel, type Course, type Exercise, type SiteData, type Talk } from "@/content/types";
+import { locales, type Category, type Channel, type Course, type Exercise, type SiteData, type Talk } from "@/content/types";
 import { periods } from "@/lib/billing";
 import { methods } from "@/lib/invoice";
 import { jakartaDay } from "@/lib/progress";
 import { readFilters, type LearnerFilters } from "@/lib/learner-filters";
 import { getPlans } from "./berlanggan";
-import { certShape, communityShape, siteShape, slugify, unique } from "./content-schema";
+import { getCatalog } from "./catalog";
+import { categoryShape, certShape, communityShape, siteShape, slugify, unique } from "./content-schema";
 import { db } from "./db";
 import { sendInvoice, mailInvoice } from "./invoice";
 import { changeAccess } from "./learners";
 import { createLearner } from "./new-learner";
 import { openOrder, settleOrder } from "./orders";
+import { youtubeId } from "@/lib/talks";
+import { youtubeTitle } from "./youtube";
 import { blankCourse, blankExercise, change, fail, json, storeCourse, storeExercise, storeTalk, usedIn, type SaveResult } from "./store";
 import { requireAdmin } from "./user";
 
@@ -120,7 +123,7 @@ export async function saveSite(input: unknown): Promise<SaveResult<SiteData>> {
   await requireAdmin();
   const parsed = siteShape.safeParse(input);
   if (!parsed.success) return fail("site", parsed.error.issues[0]?.path.join("."));
-  const data = await mergeSite(parsed.data, (old) => ({ community: old.community, programs: old.programs, signer: old.signer }));
+  const data = await mergeSite(parsed.data, (old) => ({ community: old.community, categories: old.categories, programs: old.programs, signer: old.signer }));
   return { ok: true, data };
 }
 /** Settings live on several pages, so each one only replaces its own part. `keep` picks what stays as it is. */
@@ -139,6 +142,25 @@ export async function saveCommunity(input: unknown): Promise<SaveResult<Channel[
   if (!parsed.success) return fail("community", String(Number(parsed.error.issues[0]?.path[0] ?? 0) + 1));
   await mergeSite({ community: parsed.data });
   return { ok: true, data: parsed.data };
+}
+
+export async function saveCategories(input: unknown): Promise<SaveResult<Category[]>> {
+  await requireAdmin();
+  const parsed = categoryShape.safeParse(input);
+  if (!parsed.success) return fail("category", String(Number(parsed.error.issues[0]?.path[0] ?? 0) + 1));
+  const taken = new Set(parsed.data.map((c) => c.id).filter(Boolean));
+  const categories = parsed.data.map((c) => {
+    const id = c.id || unique(slugify(c.name.id), taken);
+    taken.add(id);
+    return { ...c, id };
+  });
+  if (new Set(categories.map((c) => c.id)).size !== categories.length) return fail("shape", "id");
+  const talks = await db().talk.findMany({ where: { status: { not: "DELETED" } }, select: { data: true } });
+  const lost = (talks.map((r) => r.data as unknown as Talk)).find((t) => !taken.has(t.kind));
+  if (lost) return fail("categoryUsed", lost.title.id);
+  await mergeSite({ categories });
+  refresh();
+  return { ok: true, data: categories };
 }
 
 type CertSetup = { programs: Program[]; signer: Signer };
@@ -174,12 +196,19 @@ export async function renameCertificate(code: string, name: string) {
   refresh();
 }
 
-export async function createTalk(l: string, form: FormData) {
+/** A video only needs its link. Its title comes from YouTube when the owner leaves it empty. */
+export async function createTalk(l: string, mode: "video" | "live", input: { title: string; link: string }): Promise<SaveResult<null>> {
   await requireAdmin();
-  const title = titleShape.parse(form.get("title"));
+  const video = z.enum(["video", "live"]).parse(mode) === "video" ? youtubeId(z.string().max(500).parse(input.link)) : "";
+  if (mode === "video" && !video) return fail("link");
+  const named = titleShape.safeParse(input.title.trim() || (video && (await youtubeTitle(video))));
+  if (!named.success) return fail("title");
+  const title = named.data;
+  const kinds = (await getCatalog()).categories.map((c) => c.id);
+  const kind = kinds.find((k) => k === (video ? "tips" : "webinar")) ?? kinds[0];
   const slug = await change(async (tx) => {
     const made = unique(slugify(title), new Set((await tx.talk.findMany({ select: { slug: true } })).map((r) => r.slug)));
-    const data: Talk = { slug: made, kind: "webinar", title: { id: title, en: title }, summary: { id: "", en: "" }, about: { id: "", en: "" }, speaker: "", role: { id: "", en: "" }, color: "blue", start: "", minutes: 60, who: "member", join: "", youtubeId: "" };
+    const data: Talk = { slug: made, kind, title: { id: title, en: title }, summary: { id: "", en: "" }, about: { id: "", en: "" }, speaker: "", role: { id: "", en: "" }, color: "blue", start: "", minutes: video ? 0 : 60, who: "member", join: "", youtubeId: video };
     await tx.talk.create({ data: { slug: made, data: json(data) } });
     return made;
   });

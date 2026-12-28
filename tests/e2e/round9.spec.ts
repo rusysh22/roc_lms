@@ -78,6 +78,7 @@ test("a webinar goes from draft to schedule to recording, and keeps its room pri
   await asOwner(page);
   const name = `Bedah laporan ${Date.now()}`;
   await page.goto("/id/admin/content");
+  await page.getByRole("button", { name: "Sesi langsung" }).click();
   await page.getByLabel("Judul konten").fill(name);
   await page.getByRole("button", { name: "Buat" }).click();
   await expect(page).toHaveURL(/admin\/content\/bedah/);
@@ -109,8 +110,57 @@ test("a webinar goes from draft to schedule to recording, and keeps its room pri
   expect(await (await guest.goto(`/id/content/${slug}`))!.text()).not.toContain("aqz-KE-bpKQ");
   await expect(guest.getByRole("link", { name: "Masuk untuk membuka" })).toHaveAttribute("href", new RegExp(`next=.*${slug}`));
   await page.goto(`/id/content/${slug}`);
-  await page.getByRole("button", { name: new RegExp(name) }).click();
+  await page.getByRole("button", { name: `Putar video: ${name}` }).click();
   await expect(page.locator("iframe")).toHaveAttribute("src", /youtube-nocookie\.com\/embed\/aqz-KE-bpKQ/);
+});
+
+test("the owner adds a video in an own category, and learners watch and like it", async ({ page, browser }) => {
+  await asOwner(page);
+  const name = `Trik uji ${Date.now()}`;
+  const group = `Tutorial ${Date.now()}`;
+  await page.goto("/id/admin/content");
+  await page.getByLabel("Tautan YouTube").fill("bukan video");
+  await page.getByLabel("Judul konten").fill(name);
+  await page.getByRole("button", { name: "Buat" }).click();
+  await expect(page.locator("[data-toast=error]")).toContainText("belum dikenali");
+  await page.getByLabel("Tautan YouTube").fill("https://youtu.be/aqz-KE-bpKQ");
+  await page.getByRole("button", { name: "Buat" }).click();
+  await expect(page).toHaveURL(/admin\/content\/trik-uji/);
+  const slug = page.url().split("/").pop()!;
+
+  await page.getByRole("button", { name: "Atur kategori" }).click();
+  const box = page.getByRole("dialog", { name: "Atur kategori" });
+  await box.getByRole("button", { name: "Tambah kategori" }).click();
+  await box.getByLabel(/^Kategori \d+$/).last().fill(group);
+  await box.getByRole("button", { name: "Simpan" }).click();
+  await expect(box).toBeHidden();
+  await page.getByRole("button", { name: /^Kategori / }).click();
+  await page.getByRole("option", { name: group }).click();
+  await page.getByRole("switch", { name: "Tayang" }).click();
+  await expect.poll(async () => (await sql(`SELECT status FROM "Talk" WHERE slug = $1`, [slug]))[0].status).toBe("PUBLISHED");
+
+  // A guest sees the card without the code of the video, and is asked to sign in.
+  const guest = await (await browser.newContext()).newPage();
+  expect(await (await guest.goto("/id/content"))!.text()).not.toContain("aqz-KE-bpKQ");
+  const card = guest.getByRole("article").filter({ hasText: name });
+  await expect(card).toContainText(group);
+  await card.getByRole("button", { name: /^Suka/ }).click();
+  await expect(guest).toHaveURL(/sign-in\?next=/);
+
+  await page.goto(`/id/content/${slug}`);
+  await page.getByRole("button", { name: `Suka: ${name}` }).click();
+  await expect(page.getByRole("button", { name: `Suka: ${name}, 1 suka` })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: new RegExp(`^Putar video: ${name}`) }).click();
+  await expect(page.locator("iframe")).toBeVisible();
+  const numbers = () => sql(`SELECT views, (SELECT COUNT(*)::int FROM "TalkLike" k WHERE k.slug = t.slug) likes FROM "Talk" t WHERE slug = $1`, [slug]).then((r) => r[0]);
+  await expect.poll(numbers).toEqual({ views: 1, likes: 1 });
+  // The same browser counts once a day.
+  await page.reload();
+  await expect(page.getByText("1 kali ditonton", { exact: true }).first()).toBeAttached();
+  await page.getByRole("button", { name: new RegExp(`^Putar video: ${name}`) }).click();
+  await expect(page.locator("iframe")).toBeVisible();
+  await page.getByRole("button", { name: `Suka: ${name}` }).click();
+  await expect.poll(numbers).toEqual({ views: 1, likes: 0 });
 });
 
 test("community links are recognised, saved, and closed to guests", async ({ page, browser }) => {

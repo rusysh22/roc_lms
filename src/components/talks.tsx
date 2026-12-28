@@ -1,20 +1,25 @@
 "use client";
-import { ArrowRight, CalendarPlus, Lock, Play, Search, Video as Camera } from "lucide-react";
+import { ArrowRight, CalendarPlus, Eye, Heart, Lock, Play, Search, Video as Camera } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import type { NinjaLook } from "@/content/ninja";
-import { talkKinds, type Locale, type TalkKind } from "@/content/types";
+import type { Locale } from "@/content/types";
 import { fill } from "@/i18n/messages";
 import { cn } from "@/lib/cn";
 import { formatDay, part } from "@/lib/day";
 import { until, type Gate } from "@/lib/talks";
 import type { TalkView } from "@/server/talks";
-import { Segmented } from "./controls";
+import { likeTalk, seeTalk } from "@/server/talk-actions";
+import { Combo, Segmented } from "./controls";
+import { toast } from "./feedback";
 import { useLocale } from "./locale";
 import { mascot, Ninja } from "./ninja";
 import { Paged } from "./pager";
 import { Badge, Button } from "./ui";
+import { usePicture, Video } from "./video";
+import { useViewer } from "./viewer";
 
 export function Leaf({ start, locale, className }: { start: string; locale: Locale; className?: string }) {
   return (
@@ -74,47 +79,96 @@ export function TalkActions({ talk, detail, variant = "light" }: { talk: TalkVie
   );
 }
 
+const count = (n: number, l: Locale) => new Intl.NumberFormat(l === "id" ? "id-ID" : "en-GB", { notation: n < 10_000 ? "standard" : "compact" }).format(n);
+export function Views({ n, className }: { n: number; className?: string }) {
+  const { locale, t } = useLocale();
+  const text = fill(t.talks.views, { n: count(n, locale) });
+  return <span title={text} className={cn("inline-flex items-center gap-1.5 tabular-nums", className)}><Eye aria-hidden="true" className="size-4.5" /><span aria-hidden="true">{count(n, locale)}</span><span className="sr-only">{text}</span></span>;
+}
+/** A heart with its number. Guests are asked to sign in, and a locked video only shows the number. */
+export function Like({ talk, large }: { talk: Pick<TalkView, "slug" | "gate" | "likes" | "liked" | "title">; large?: boolean }) {
+  const { locale, t } = useLocale();
+  const router = useRouter();
+  const [now, setNow] = useState({ likes: talk.likes, liked: talk.liked });
+  const [pending, start] = useTransition();
+  const user = useViewer();
+  const press = () => {
+    if (!user) return router.push(`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/content/${talk.slug}`)}`);
+    const [before, liked] = [now, !now.liked];
+    setNow({ liked, likes: before.likes + (liked ? 1 : -1) });
+    start(async () => {
+      const r = await likeTalk(talk.slug, liked).catch(() => null);
+      setNow(r ? { liked, likes: r.likes } : before);
+      if (!r) toast("error", t.practice.failed);
+    });
+  };
+  const heart = <Heart aria-hidden="true" className={cn(large ? "size-5.5" : "size-4.5", now.liked && "anim-burst fill-[#d3312b] text-[#d3312b]")} />;
+  const text = fill(t.talks.likes, { n: count(now.likes, locale) });
+  if (user && talk.gate !== "open") return <span title={text} className="inline-flex min-h-11 items-center gap-1.5 tabular-nums">{heart}{count(now.likes, locale)}</span>;
+  return (
+    <button type="button" aria-pressed={now.liked} aria-label={`${t.talks.like}: ${talk.title}, ${text}`} title={user ? t.talks.like : t.talks.likeFirst} disabled={pending} onClick={press}
+      className={cn("relative z-1 inline-flex min-h-11 items-center gap-1.5 rounded-md tabular-nums", large ? "gap-2 border border-border-strong bg-surface px-4 text-base font-bold hover:border-foreground" : "-mr-2 px-2 hover:bg-muted hover:text-foreground")}>
+      {heart}{count(now.likes, locale)}{large && <span>{t.talks.like.toLowerCase()}</span>}
+    </button>
+  );
+}
+/** The player of a content page. Pressing play counts as a view. */
+export function TalkVideo({ talk }: { talk: TalkView }) {
+  return <Video id={talk.video} title={talk.title} color={talk.color} poster={talk.thumb || undefined} onPlay={() => void seeTalk(talk.slug).catch(() => {})} />;
+}
+
 const bands = { green: "amber", blue: "amber", red: "ink", teal: "amber", forest: "green", amber: "red" } as Record<string, string>;
-const gears: Record<TalkKind, string> = { webinar: "headset", sharing: "scroll", tips: "shuriken" };
-/** Our own cover, so no picture comes from YouTube. A ninja with the right gear says what kind of video it is. */
+const gears: Record<string, string> = { webinar: "headset", sharing: "scroll", tips: "shuriken" };
+/** The picture from YouTube, or our own cover with a ninja when there is none. The whole card opens the video, except the heart. */
 export function TalkCard({ talk, as: Head = "h3" }: { talk: TalkView; as?: "h2" | "h3" }) {
   const { locale, t } = useLocale();
   const k = t.talks;
-  const look = { ...mascot, band: bands[talk.color] ?? "green", gear: gears[talk.kind] } as NinjaLook;
+  const [shown, image] = usePicture(talk.thumb || undefined);
+  const look = { ...mascot, band: bands[talk.color] ?? "green", gear: gears[talk.kind] ?? "shuriken" } as NinjaLook;
+  const day = talk.start || talk.added;
+  const link = <Link href={`/${locale}/content/${talk.slug}`} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-primary">{talk.title}</Link>;
   return (
-    <Link href={`/${locale}/content/${talk.slug}`} className="group flex h-full flex-col overflow-hidden rounded-lg border border-border-strong bg-surface transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-xl">
-      <span data-color={talk.color} className="cover relative flex aspect-video overflow-hidden p-4 sm:p-5">
-        <Head className="relative z-1 max-w-[78%] text-xl leading-tight font-bold text-balance">{talk.title}</Head>
-        <Ninja look={look} bare className="absolute -right-2 -bottom-3 size-30 rounded-none transition-transform duration-300 group-hover:-translate-y-2" />
-        <span className="absolute bottom-4 left-4 flex items-center gap-2.5 font-bold sm:left-5"><span className="flex size-11 items-center justify-center rounded-full bg-white text-[#0b2e1b] transition-transform group-hover:scale-110">{talk.gate === "open" ? <Play aria-hidden="true" className="ml-0.5 size-5 fill-current" /> : <Lock aria-hidden="true" className="size-5" />}</span>{fill(k.length, { n: talk.minutes })}</span>
-      </span>
-      <span className="flex flex-1 flex-col gap-1 p-4 sm:px-5">
-        <span className="font-semibold">{k.kinds[talk.kind]}{talk.speaker && <span className="font-medium text-muted-foreground"> {fill(k.with, { name: talk.speaker }).replace(/^./, (c) => c.toLowerCase())}</span>}</span>
-        {talk.summary && <span className="line-clamp-2 text-muted-foreground">{talk.summary}</span>}
-        <span className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2 text-sm font-medium text-muted-foreground">{talk.start && formatDay(new Date(talk.start), locale)}{talk.who === "full" && talk.gate !== "open" && <Badge tone="wait" icon={Lock}>{t.paid}</Badge>}</span>
-      </span>
-    </Link>
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-border-strong bg-surface transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-xl">
+      <div data-color={talk.color} className="cover relative flex aspect-video overflow-hidden">
+        {shown ? <Image {...image} src={talk.thumb} unoptimized fill className="object-cover transition-transform duration-300 group-hover:scale-104" /> : (
+          <><Head className="max-w-[78%] p-4 text-xl leading-tight font-bold text-balance sm:p-5">{link}</Head><Ninja look={look} bare className="absolute -right-2 -bottom-3 size-30 rounded-none transition-transform duration-300 group-hover:-translate-y-2" /></>
+        )}
+        <span className="absolute bottom-3 left-3 flex size-11 items-center justify-center rounded-full bg-white text-[#0b2e1b] shadow-lg transition-transform group-hover:scale-110">{talk.gate === "open" ? <Play aria-hidden="true" className="ml-0.5 size-5 fill-current" /> : <Lock aria-hidden="true" className="size-5" />}</span>
+        {talk.minutes > 0 && <span className={cn("absolute bottom-3 rounded-sm bg-black/80 px-2 py-0.5 text-sm font-bold text-white", shown ? "right-3" : "left-17 bottom-5")}>{fill(k.length, { n: talk.minutes })}</span>}
+      </div>
+      <div className="flex flex-1 flex-col gap-1 p-4 pb-2 sm:px-5">
+        {shown && <Head className="mb-0.5 line-clamp-2 text-lg leading-snug font-bold group-hover:text-primary-text">{link}</Head>}
+        <p className="font-semibold">{talk.category}{talk.speaker && <span className="font-medium text-muted-foreground"> {fill(k.with, { name: talk.speaker }).replace(/^./, (c) => (talk.category ? c.toLowerCase() : c))}</span>}</p>
+        {talk.summary && <p className="line-clamp-2 text-muted-foreground">{talk.summary}</p>}
+        <div className="mt-auto flex min-h-11 flex-wrap items-center gap-x-4 pt-1 text-sm font-medium text-muted-foreground">
+          {day && <span>{formatDay(new Date(day), locale)}</span>}{talk.who === "full" && talk.gate !== "open" && <Badge tone="wait" icon={Lock}>{t.paid}</Badge>}
+          <span className="ml-auto flex items-center gap-3"><Views n={talk.views} /><Like talk={talk} /></span>
+        </div>
+      </div>
+    </article>
   );
 }
 
-/** Recordings and videos, by kind or by words. */
-export function TalkLibrary({ items }: { items: TalkView[] }) {
+/** Every video in a grid, by category or by words. */
+export function TalkLibrary({ items, categories }: { items: TalkView[]; categories: { id: string; name: string }[] }) {
   const { t } = useLocale();
   const k = t.talks;
-  const [kind, setKind] = useState<TalkKind | "all">("all");
+  const [kind, setKind] = useState("");
   const [query, setQuery] = useState("");
-  const kinds = talkKinds.filter((x) => items.some((i) => i.kind === x));
+  const kinds = categories.map((x) => ({ value: x.id, label: x.name, n: items.filter((i) => i.kind === x.id).length })).filter((x) => x.n);
   const q = query.trim().toLowerCase();
-  const found = items.filter((i) => (kind === "all" || i.kind === kind) && `${i.title} ${i.summary} ${i.speaker}`.toLowerCase().includes(q));
+  const found = items.filter((i) => (!kind || i.kind === kind) && `${i.title} ${i.summary} ${i.speaker} ${i.category}`.toLowerCase().includes(q));
   return (
     <>
       {items.length > 3 && (
         <div className="mb-5 flex flex-wrap gap-2">
           <label className="relative min-w-56 flex-1"><span className="sr-only">{k.videos}</span><Search aria-hidden="true" className="absolute top-3 left-3 size-5 text-muted-foreground" /><input type="search" className="field pl-10" value={query} placeholder={k.search} onChange={(e) => setQuery(e.target.value)} /></label>
-          {kinds.length > 1 && <Segmented label={k.videos} value={kind} onChange={setKind} options={[{ value: "all" as const, label: k.all }, ...kinds.map((x) => ({ value: x, label: k.kinds[x] }))]} />}
+          {/* A few fit beside the search. More of them go into a list that can be searched. */}
+          {kinds.length > 4 ? <Combo label={k.category} hideLabel value={kind} onChange={setKind} className="w-full sm:w-64" options={[{ value: "", label: k.all, note: String(items.length) }, ...kinds.map(({ n, ...x }) => ({ ...x, note: String(n) }))]} />
+            : kinds.length > 1 && <Segmented label={k.category} value={kind} onChange={setKind} options={[{ value: "", label: k.all }, ...kinds]} />}
         </div>
       )}
-      {found.length ? <Paged key={`${kind}${q}`} size={6} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{found.map((i) => <li key={i.slug}><TalkCard talk={i} /></li>)}</Paged> : <p className="panel p-8 text-center font-medium">{items.length ? k.none : k.empty}</p>}
+      {found.length ? <Paged key={`${kind}${q}`} size={9} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{found.map((i) => <li key={i.slug}><TalkCard talk={i} /></li>)}</Paged> : <p className="panel p-8 text-center font-medium">{items.length ? k.none : k.empty}</p>}
     </>
   );
 }

@@ -1,4 +1,9 @@
-import type { Audience, ChannelKind, Talk } from "@/content/types";
+import type { Audience, Category, ChannelKind, Talk } from "@/content/types";
+
+/** Where every site starts. The owner renames, adds, and removes them. */
+export const defaultCategories: Category[] = [
+  { id: "webinar", name: { id: "Webinar", en: "Webinar" } }, { id: "sharing", name: { id: "Sharing session", en: "Sharing session" } }, { id: "tips", name: { id: "Tips Excel", en: "Excel tips" } },
+];
 
 export type Phase = "soon" | "live" | "video" | "wait";
 const MIN = 60_000;
@@ -14,10 +19,10 @@ export const gateOf = (who: Audience, viewer: { full: boolean } | null): Gate =>
   who === "all" || (who === "member" && viewer) || viewer?.full ? "open" : viewer ? "premium" : "sign-in";
 
 /** Nearest session first, then recordings with the newest first. */
-export function sortTalks<T extends Pick<Talk, "start" | "minutes" | "youtubeId">>(list: T[], now = new Date()) {
+export function sortTalks<T extends Pick<Talk, "start" | "minutes" | "youtubeId" | "added">>(list: T[], now = new Date()) {
   const next = list.filter((t) => ["soon", "live"].includes(phaseOf(t, now))).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
-  const time = (t: T) => (t.start ? Date.parse(t.start) : 0);
-  // Videos without a day keep the order they came in, after the dated ones.
+  // A video without a schedule counts from the day it was added.
+  const time = (t: T) => Date.parse(t.start || t.added || "") || 0;
   const videos = list.filter((t) => phaseOf(t, now) === "video").sort((a, b) => time(b) - time(a));
   return { next, videos };
 }

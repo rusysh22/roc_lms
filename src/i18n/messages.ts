@@ -167,10 +167,10 @@ const id = {
     button: "Periksa", none: "Tidak ditemukan. Periksa lagi ejaannya, atau scan QR di sertifikat.", scan: "Punya sertifikatnya di tangan? Scan QR di kanan bawah dengan kamera ponsel.", another: "Cek sertifikat lain",
   },
   talks: {
-    title: "Konten", lead: "Webinar, sharing session, dan tips Excel. Ikut langsung atau tonton rekamannya.", next: "Sesi berikutnya", later: "Jadwal lainnya", videos: "Rekaman dan video", kinds: { webinar: "Webinar", sharing: "Sharing session", tips: "Tips Excel" }, all: "Semua",
+    title: "Konten", lead: "Video, tips, dan sesi langsung seputar Excel.", next: "Sesi berikutnya", later: "Jadwal lainnya", videos: "Video", category: "Kategori", all: "Semua kategori", views: "{n} kali ditonton", like: "Suka", likes: "{n} suka", likeFirst: "Masuk dulu untuk menyukai video ini", upload: "Tambah konten",
     now: "Live", live: "Sedang berlangsung", soon: "Akan datang", starts: "Dimulai dalam", units: { days: "hari", hours: "jam", minutes: "menit" }, zone: "WIB", length: "{n} menit", with: "Bersama {name}", join: "Gabung sesi", noRoom: "Tautan sesi menyusul", calendar: "Simpan ke kalender", detail: "Lihat detail", watch: "Tonton",
-    search: "Contoh: pivot atau nama pembicara", none: "Tidak ada video yang cocok.", empty: "Belum ada video. Rekaman sesi akan tersimpan di sini.", noNext: "Jadwal sesi berikutnya segera diumumkan.", waiting: "Rekaman sedang disiapkan", waitingText: "Sesinya sudah selesai. Rekamannya akan tampil di halaman ini.",
-    signIn: "Masuk untuk membuka", premium: "Buka dengan akses penuh", about: "Tentang sesi ini", speaker: "Pembicara", more: "Video lainnya", back: "Semua konten", talkMore: "Lanjut ngobrol di komunitas",
+    search: "Contoh: pivot atau nama pembicara", none: "Tidak ada video yang cocok.", empty: "Belum ada video. Yang baru akan tampil di sini.", noNext: "Jadwal sesi berikutnya segera diumumkan.", waiting: "Rekaman sedang disiapkan", waitingText: "Sesinya sudah selesai. Rekamannya akan tampil di halaman ini.",
+    signIn: "Masuk untuk membuka", premium: "Buka dengan akses penuh", about: "Tentang konten ini", speaker: "Pembicara", more: "Video lainnya", back: "Semua konten", talkMore: "Lanjut ngobrol di komunitas",
   },
   community: {
     title: "Belajar lebih seru bersama", lead: "Tanya jawab, berbagi trik, dan dapat kabar sesi terbaru.", active: "{n} orang belajar minggu ini", channels: "Pilih tempat berkumpul", empty: "Grup sedang disiapkan. Sampai saat itu, sapa teman belajar di bawah ini.", add: "Tambah grup", signIn: "Masuk dulu", premium: "Khusus akses penuh", top: "Paling rajin minggu ini", topNone: "Belum ada kegiatan minggu ini. Jadilah yang pertama.", board: "Lihat peringkat",
@@ -359,10 +359,10 @@ const en: Messages = {
     button: "Check", none: "Not found. Check the spelling, or scan the QR code on the certificate.", scan: "Holding the certificate? Scan the QR code at the bottom right with a phone camera.", another: "Check another certificate",
   },
   talks: {
-    title: "Content", lead: "Webinars, sharing sessions, and Excel tips. Join live or watch the recording.", next: "Next session", later: "More sessions", videos: "Recordings and videos", kinds: { webinar: "Webinar", sharing: "Sharing session", tips: "Excel tips" }, all: "All",
+    title: "Content", lead: "Videos, tips, and live sessions about Excel.", next: "Next session", later: "More sessions", videos: "Videos", category: "Category", all: "All categories", views: "{n} views", like: "Like", likes: "{n} likes", likeFirst: "Sign in to like this video", upload: "Add content",
     now: "Live", live: "Live now", soon: "Coming up", starts: "Starts in", units: { days: "days", hours: "hours", minutes: "minutes" }, zone: "Jakarta time", length: "{n} minutes", with: "With {name}", join: "Join the session", noRoom: "The link will follow", calendar: "Save to calendar", detail: "See details", watch: "Watch",
-    search: "Example: pivot or a speaker", none: "No videos match.", empty: "No videos yet. Recordings will be kept here.", noNext: "The next session will be announced soon.", waiting: "The recording is on its way", waitingText: "The session has ended. Its recording will appear on this page.",
-    signIn: "Sign in to open", premium: "Open with full access", about: "About this session", speaker: "Speaker", more: "More videos", back: "All content", talkMore: "Keep talking in the community",
+    search: "Example: pivot or a speaker", none: "No videos match.", empty: "No videos yet. New ones will appear here.", noNext: "The next session will be announced soon.", waiting: "The recording is on its way", waitingText: "The session has ended. Its recording will appear on this page.",
+    signIn: "Sign in to open", premium: "Open with full access", about: "About this content", speaker: "Speaker", more: "More videos", back: "All content", talkMore: "Keep talking in the community",
   },
   community: {
     title: "Learning is better together", lead: "Ask questions, share tricks, and hear about new sessions first.", active: "{n} people learned this week", channels: "Choose where to meet", empty: "The groups are being prepared. Until then, say hello to fellow learners below.", add: "Add a group", signIn: "Sign in first", premium: "Full access only", top: "Most active this week", topNone: "Nothing yet this week. Be the first.", board: "See the leaderboard",

@@ -57,6 +57,7 @@ model User {
   orders       Order[]          @relation("buyer")
   decisions    Order[]          @relation("decider")
   license      License?
+  likes        TalkLike[]
 }
 
 /// A Berlanggan license entered by a learner. The key and token never reach the browser.
@@ -276,8 +277,21 @@ model Talk {
   slug      String        @id
   status    ContentStatus @default(DRAFT)
   data      Json
+  /// Times play was pressed, once a day for each browser.
+  views     Int           @default(0)
   createdAt DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt DateTime      @updatedAt @db.Timestamptz(3)
+  likes     TalkLike[]
+}
+model TalkLike {
+  slug      String
+  userId    String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  talk      Talk     @relation(fields: [slug], references: [slug], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([slug, userId])
+  @@index([userId])
 }
 
 /// One row. `version` grows with every content change and refreshes the cache.

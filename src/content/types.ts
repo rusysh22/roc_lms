@@ -91,12 +91,13 @@ export type Promo = { title: L; text: L; button: L; href: string; color: Cover }
 /** Who may open a video, a session link, or a group. */
 export const audiences = ["all", "member", "full"] as const;
 export type Audience = (typeof audiences)[number];
-export const talkKinds = ["webinar", "sharing", "tips"] as const;
-export type TalkKind = (typeof talkKinds)[number];
+/** Kind of content, named by the owner. Its id never changes. */
+export type Category = { id: string; name: L };
 /** One session from its announcement to its recording. A video without a schedule has no start. */
 export type Talk = {
   slug: string;
-  kind: TalkKind;
+  /** Id of a category. */
+  kind: string;
   title: L;
   summary: L;
   about: L;
@@ -110,6 +111,8 @@ export type Talk = {
   /** Zoom, Meet, or any other room. Only sent to people who may join. */
   join: string;
   youtubeId: string;
+  /** Moment the entry was made. Added by the catalog, never stored. */
+  added?: string;
 };
 export const channelKinds = ["whatsapp", "telegram", "discord", "instagram", "facebook", "youtube", "tiktok", "threads", "x", "linkedin", "line", "slack", "signal", "link"] as const;
 export type ChannelKind = (typeof channelKinds)[number];
@@ -129,6 +132,8 @@ export type SiteData = {
   seller?: Seller;
   /** Groups and channels on the community page. Saved on their own page of the studio. */
   community?: Channel[];
+  /** Kinds of content. Without it, the ones in src/lib/talks.ts. */
+  categories?: Category[];
   /** Certificates for milestones. Without it, the ones in src/content/certificates.ts. */
   programs?: Program[];
   signer?: Signer;

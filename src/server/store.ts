@@ -71,6 +71,8 @@ export async function storeTalk(tx: Tx, slug: string, input: unknown, next: Live
   const talk: Talk = { ...parsed.data, slug };
   if (!talk.title.id) return fail("title");
   if (next === "PUBLISHED" && !talk.start && !talk.youtubeId) return fail("talk");
+  // Without a length nobody knows when a session ends. A video may leave it out.
+  if (talk.start && !talk.minutes) return fail("length");
   const row = await tx.talk.findUnique({ where: { slug } });
   if (!row || row.status === "DELETED") return fail("gone");
   await tx.talk.update({ where: { slug }, data: { data: json(talk), status: next } });
