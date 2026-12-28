@@ -12,10 +12,11 @@ import { badges, type Metric } from "../src/content/badges";
 import { basePrograms, programKey, type Signer } from "../src/content/certificates";
 import { crestId } from "../src/content/crests";
 import { defaultNinja, packNinja } from "../src/content/ninja";
-import { courseMinutes, lessonKey, lessonsOf, levelPoints, type Course, type Exercise, type SiteData, type Talk } from "../src/content/types";
+import { courseMinutes, lessonKey, lessonsOf, levelPoints, type Category, type Course, type Exercise, type SiteData, type Talk } from "../src/content/types";
 import type { Period } from "../src/lib/billing";
 import type { Method } from "../src/lib/invoice";
 import { reached, stepsOf, type CertData } from "../src/lib/certificate";
+import { defaultCategories } from "../src/lib/talks";
 import { addDays, jakartaDay, levelFor, practicePoints, streaks } from "../src/lib/progress";
 
 const url = process.env.DATABASE_URL ?? "";
@@ -64,8 +65,15 @@ const site = {
     { kind: "whatsapp", name: { id: "Grup Belajar Excel", en: "Excel Study Group" }, text: { id: "Tanya jawab harian dan bantuan saat rumus macet.", en: "Daily questions, and help when a formula is stuck." }, href: "https://example.com/contoh-whatsapp", who: "member" },
     { kind: "telegram", name: { id: "Kanal Trik Harian", en: "Daily Tricks Channel" }, text: { id: "Satu trik singkat setiap pagi, tanpa obrolan.", en: "One short trick every morning, without the chatter." }, href: "https://example.com/contoh-telegram", who: "all" },
     { kind: "discord", name: { id: "Ruang Studi Kasus", en: "Case Study Room" }, text: { id: "Diskusi kasus dan file bersama mentor.", en: "Discuss cases and files with a mentor." }, href: "https://example.com/contoh-discord", who: "full" },
+    { kind: "instagram", name: { id: "Trik Excel Bergambar", en: "Excel Tricks in Pictures" }, text: { id: "Satu trik dalam satu gambar, mudah disimpan.", en: "One trick in one picture, easy to save." }, href: "https://example.com/contoh-instagram", who: "all" },
+    { kind: "youtube", name: { id: "Kanal Video ExcelHack", en: "ExcelHack Video Channel" }, text: { id: "Video pendek baru setiap pekan.", en: "New short videos every week." }, href: "https://example.com/contoh-youtube", who: "all" },
+    { kind: "linkedin", name: { id: "Jejaring Alumni", en: "Alumni Network" }, text: { id: "Kabar karier dan lowongan yang butuh Excel.", en: "Career news, and jobs that need Excel." }, href: "https://example.com/contoh-linkedin", who: "member" },
   ],
 } satisfies Partial<SiteData>;
+/** Categories an owner could add beside the first three. */
+const ownKinds: Category[] = [
+  { id: "demo-tutorial", name: { id: "Tutorial singkat", en: "Short tutorials" } }, { id: "demo-fungsi", name: { id: "Bedah fungsi", en: "One function, explained" } }, { id: "demo-kantor", name: { id: "Cerita kantor", en: "Office stories" } },
+];
 const signer: Signer = { name: "Rina Lestari", role: { id: "Direktur Akademik", en: "Academic Director" }, sign: "M42 74L46 58L54 34L63 18L72 16L76 26L70 40L58 48L50 50L64 52L76 62L88 70L98 64L104 54L106 62L110 68L118 60L122 54L124 64L132 66L140 56L146 52L142 62L148 66L158 58L170 60L184 52L200 56L222 46L250 50M96 40L98 38M36 84L120 78L214 74" };
 
 const client = new pg.Client(url);
@@ -87,6 +95,7 @@ const resetNumbers = async () => { for (const t of ["Order", "Certificate"]) awa
 await resetNumbers();
 const [{ data: live }] = (await client.query(`SELECT data FROM "Site" WHERE id = 1`)).rows as { data: SiteData }[];
 const same = (a: unknown, b: unknown) => JSON.stringify(Object.entries(a ?? {}).sort()) === JSON.stringify(Object.entries(b ?? {}).sort());
+const madeUp = (list: SiteData["community"]) => Boolean(list?.length && list.every((c) => site.community.some((x) => x.href === c.href)));
 const saveSite = (data: SiteData) => client.query(`UPDATE "Site" SET data = $1, version = version + 1 WHERE id = 1`, [JSON.stringify(data)]);
 
 if (clearing) {
@@ -95,7 +104,11 @@ if (clearing) {
   if (live.instructions === site.instructions) live.instructions = "";
   if (same(live.seller, site.seller)) delete live.seller;
   if (live.promos?.length === site.promos.length && live.promos.every((p, i) => p.href === site.promos[i].href && p.title.id === site.promos[i].title.id)) delete live.promos;
-  if (live.community?.length && live.community.every((c) => site.community.some((x) => x.href === c.href))) delete live.community;
+  if (madeUp(live.community)) delete live.community;
+  // A category stays when the owner has already used it.
+  const kept = new Set(((await client.query(`SELECT DISTINCT data->>'kind' AS kind FROM "Talk" WHERE status <> 'DELETED'`)).rows as { kind: string }[]).map((r) => r.kind));
+  live.categories = live.categories?.filter((c) => kept.has(c.id) || !ownKinds.some((x) => x.id === c.id));
+  if (!live.categories?.length || same(live.categories, defaultCategories)) delete live.categories;
   if (live.signer?.name === signer.name && live.signer.sign === signer.sign) delete live.signer;
   await saveSite(live);
   await client.query("COMMIT");
@@ -314,7 +327,8 @@ await insert("Exercise", [
   { ...template, id: EXERCISES[1], title: l("Soal draf yang siap terbit", "A draft that is ready to publish") },
 ].map((e, i) => ({ id: e.id, position: place.e + 1 + i, status: "DRAFT", data: e, updatedAt: new Date() })));
 // Webinars in every state. The film is a free one, only there to show the player.
-const FILM = "aqz-KE-bpKQ";
+// Open films by Blender (Creative Commons), so every card has a picture of its own and nobody's lesson is passed off as ours.
+const films = ["aqz-KE-bpKQ", "WhWc3b3KhnY", "R6MlUcmOul8", "Y-rmzh0PI3c", "_cMxraX_5RE", "mN0zPOpADL4", "UXqq0ZvbOnk", "SkVqJ1SGeL0", "TLkA0RELQ1g"];
 const at = (ago: number, time: string) => new Date(`${day(ago)}T${time}:00+07:00`).toISOString();
 const talk = (slug: string, title: [string, string], summary: [string, string], more: Partial<Talk>): Talk => ({
   slug: `demo-${slug}`, kind: "webinar", title: l(...title), summary: l(...summary), about: l(`${summary[0]}\nSiapkan Excel di laptopmu supaya bisa ikut mencoba. Ada waktu tanya jawab di akhir sesi.`, `${summary[1]}\nKeep Excel open on your laptop so you can follow along. There is time for questions at the end.`),
@@ -325,18 +339,22 @@ const talks: [Talk, "PUBLISHED" | "DRAFT"][] = [
   [talk("bedah-laporan", ["Bedah laporan penjualan dari nol", "A sales report, from raw data"], ["Dari data mentah sampai dashboard siap rapat dalam satu sesi.", "From raw data to a dashboard ready for the meeting, in one session."], { start: at(-3, "19:30"), minutes: 90, join: room, color: "forest" }), "PUBLISHED"],
   [talk("karier-analis", ["Cerita pindah karier ke analis data", "Changing careers to data analysis"], ["Sharing session tentang portofolio, wawancara, dan bulan pertama kerja.", "A sharing session on portfolios, interviews, and the first month at work."], { kind: "sharing", start: at(-10, "20:00"), join: room, color: "amber", speaker: "Bayu Nugroho", role: l("Analis di perusahaan logistik", "Analyst at a logistics company"), who: "all" }), "PUBLISHED"],
   [talk("klinik-rumus", ["Klinik rumus: bawa file kerjamu", "Formula clinic: bring your own file"], ["Kita perbaiki rumus peserta satu per satu.", "We fix the formulas of participants one by one."], { start: at(-24, "10:00"), join: room, color: "teal", who: "full" }), "PUBLISHED"],
-  [talk("pivot-cepat", ["Pivot Table untuk laporan mingguan", "Pivot Tables for weekly reports"], ["Rekaman kelas langsung bersama 40 peserta.", "Recording of a live class with 40 participants."], { start: at(12, "19:30"), minutes: 72, youtubeId: FILM, color: "green" }), "PUBLISHED"],
-  [talk("lima-trik", ["5 trik rapikan data berantakan", "5 tricks to tidy messy data"], ["Spasi ganda, tanggal terbalik, dan nama ganda selesai dalam hitungan menit.", "Double spaces, swapped dates, and duplicates solved in minutes."], { kind: "tips", minutes: 9, youtubeId: FILM, color: "red", who: "all" }), "PUBLISHED"],
-  [talk("excel-ai", ["Excel dan AI untuk kerja harian", "Excel and AI in daily work"], ["Kapan AI membantu, dan kapan rumus biasa lebih cepat.", "When AI helps, and when a plain formula is faster."], { start: at(33, "20:00"), minutes: 58, youtubeId: FILM, color: "blue", speaker: "Dewi Anggraini", role: l("Konsultan produktivitas", "Productivity consultant"), who: "full" }), "PUBLISHED"],
-  [talk("umkm", ["Pembukuan toko kecil yang tahan lama", "Bookkeeping that lasts for small shops"], ["Pemilik warung kopi berbagi lembar kerja yang ia pakai tiga tahun.", "A coffee shop owner shares the workbook used for three years."], { kind: "sharing", start: at(47, "19:00"), minutes: 45, youtubeId: FILM, color: "amber", speaker: "Joko Santoso", role: l("Pemilik warung kopi", "Coffee shop owner"), who: "all" }), "PUBLISHED"],
-  [talk("tombol-pintas", ["10 tombol pintas yang paling sering dipakai", "The 10 shortcuts used most"], ["Latihan jari selama tujuh menit.", "Seven minutes of finger practice."], { kind: "tips", minutes: 7, youtubeId: FILM, color: "teal", who: "all" }), "PUBLISHED"],
-  [talk("grafik", ["Memilih grafik yang tepat", "Choosing the right chart"], ["Grafik mana untuk pertanyaan mana.", "Which chart answers which question."], { start: at(61, "19:30"), youtubeId: FILM, color: "forest" }), "PUBLISHED"],
+  [talk("pivot-cepat", ["Pivot Table untuk laporan mingguan", "Pivot Tables for weekly reports"], ["Rekaman kelas langsung bersama 40 peserta.", "Recording of a live class with 40 participants."], { start: at(12, "19:30"), minutes: 72, youtubeId: films[0], color: "green" }), "PUBLISHED"],
+  [talk("lima-trik", ["5 trik rapikan data berantakan", "5 tricks to tidy messy data"], ["Spasi ganda, tanggal terbalik, dan nama ganda selesai dalam hitungan menit.", "Double spaces, swapped dates, and duplicates solved in minutes."], { kind: "tips", minutes: 9, youtubeId: films[1], color: "red", who: "all" }), "PUBLISHED"],
+  [talk("excel-ai", ["Excel dan AI untuk kerja harian", "Excel and AI in daily work"], ["Kapan AI membantu, dan kapan rumus biasa lebih cepat.", "When AI helps, and when a plain formula is faster."], { start: at(33, "20:00"), minutes: 58, youtubeId: films[2], color: "blue", speaker: "Dewi Anggraini", role: l("Konsultan produktivitas", "Productivity consultant"), who: "full" }), "PUBLISHED"],
+  [talk("umkm", ["Pembukuan toko kecil yang tahan lama", "Bookkeeping that lasts for small shops"], ["Pemilik warung kopi berbagi lembar kerja yang ia pakai tiga tahun.", "A coffee shop owner shares the workbook used for three years."], { kind: "sharing", start: at(47, "19:00"), minutes: 45, youtubeId: films[3], color: "amber", speaker: "Joko Santoso", role: l("Pemilik warung kopi", "Coffee shop owner"), who: "all" }), "PUBLISHED"],
+  [talk("tombol-pintas", ["10 tombol pintas yang paling sering dipakai", "The 10 shortcuts used most"], ["Latihan jari selama tujuh menit.", "Seven minutes of finger practice."], { kind: "tips", minutes: 7, youtubeId: films[4], color: "teal", who: "all" }), "PUBLISHED"],
+  [talk("grafik", ["Memilih grafik yang tepat", "Choosing the right chart"], ["Grafik mana untuk pertanyaan mana.", "Which chart answers which question."], { start: at(61, "19:30"), youtubeId: films[5], color: "forest" }), "PUBLISHED"],
+  [talk("xlookup", ["XLOOKUP dalam lima menit", "XLOOKUP in five minutes"], ["Cari harga produk tanpa menghitung nomor kolom.", "Find a product price without counting columns."], { kind: "demo-fungsi", minutes: 5, youtubeId: films[6], color: "blue", who: "all" }), "PUBLISHED"],
+  [talk("dropdown", ["Membuat dropdown yang saling terhubung", "Dropdowns that depend on each other"], ["Pilih provinsi, lalu daftar kotanya menyesuaikan.", "Pick a province, and the list of cities follows."], { kind: "demo-tutorial", minutes: 8, youtubeId: films[7], color: "green" }), "PUBLISHED"],
+  [talk("lembur", ["Laporan akhir bulan tanpa lembur", "Month end reports without overtime"], ["Tim keuangan bercerita cara memangkas dua hari kerja menjadi dua jam.", "A finance team on cutting two days of work down to two hours."], { kind: "demo-kantor", minutes: 21, youtubeId: films[8], color: "amber", speaker: "Bayu Nugroho", role: l("Staf keuangan", "Finance officer") }), "PUBLISHED"],
   [talk("menunggu-rekaman", ["Tanya jawab bulanan", "Monthly questions and answers"], ["Sesi sudah selesai, rekamannya belum ditempel.", "The session is over, and its recording is still missing."], { start: at(2, "20:00"), join: room, color: "green" }), "PUBLISHED"],
   [talk("draf", ["Webinar yang masih draf", "A webinar that is still a draft"], ["", ""], { color: "red", speaker: "" }), "DRAFT"],
 ];
-await insert("Talk", talks.map(([t, status], i) => ({ slug: t.slug, status, data: t, createdAt: new Date(now - i * 60_000), updatedAt: new Date() })));
+await insert("Talk", talks.map(([t, status], i) => ({ slug: t.slug, status, views: t.youtubeId ? 1240 - i * 97 : 0, data: t, createdAt: new Date(now - i * 60_000), updatedAt: new Date() })));
+await insert("TalkLike", talks.flatMap(([t, status], i) => (t.youtubeId && status === "PUBLISHED" ? rows.User.filter((_, n) => (n + i) % (i + 2) === 0).map((u) => ({ slug: t.slug, userId: u.id, createdAt: new Date() })) : [])));
 // On a site that visitors can open, a made-up bank account and phone number would mislead them.
-await saveSite({ ...live, ...(home && { whatsapp: live.whatsapp || site.whatsapp, instructions: live.instructions || site.instructions, seller: live.seller ?? site.seller, signer: live.signer ?? signer }), community: live.community?.length ? live.community : (site.community as SiteData["community"]), promos: live.promos?.length ? live.promos : (site.promos as SiteData["promos"]) });
+await saveSite({ ...live, ...(home && { whatsapp: live.whatsapp || site.whatsapp, instructions: live.instructions || site.instructions, seller: live.seller ?? site.seller, signer: live.signer ?? signer }), categories: [...(live.categories ?? defaultCategories), ...ownKinds.filter((k) => !live.categories?.some((c) => c.id === k.id))], community: live.community?.length && !madeUp(live.community) ? live.community : (site.community as SiteData["community"]), promos: live.promos?.length ? live.promos : (site.promos as SiteData["promos"]) });
 
 await client.query("COMMIT");
 await client.end();
