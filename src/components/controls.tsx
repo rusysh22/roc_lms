@@ -33,7 +33,7 @@ export function Segmented<T extends string>({ label, value, onChange, options, c
   );
 }
 
-export type Option = { value: string; label: string; note?: string; group?: string };
+export type Option = { value: string; label: string; note?: string; group?: string; icon?: React.ReactNode };
 /** Dropdown with a search box. Works with the mouse, touch, and the keyboard. */
 export function Combo({ label, value, onChange, options, hideLabel, className }: { label: string; value: string; onChange: (v: string) => void; options: Option[]; hideLabel?: boolean; className?: string }) {
   const { t } = useLocale();
@@ -92,7 +92,7 @@ export function Combo({ label, value, onChange, options, hideLabel, className }:
     <div className={className}>
       <span id={`${id}-l`} className={hideLabel ? "sr-only" : "mb-1.5 block font-semibold"}>{label}</span>
       <button ref={trigger} type="button" popoverTarget={`${id}-p`} aria-haspopup="listbox" aria-expanded={open} aria-labelledby={`${id}-l ${id}-v`} className="field flex items-center justify-between gap-2 text-left font-medium hover:border-foreground">
-        <span id={`${id}-v`} className="truncate">{current?.label ?? t.ui.choose}</span><ChevronDown aria-hidden="true" className={cn("size-5 shrink-0 transition-transform", open && "rotate-180")} />
+        <span className="flex min-w-0 items-center gap-2.5">{current?.icon}<span id={`${id}-v`} className="truncate">{current?.label ?? t.ui.choose}</span></span><ChevronDown aria-hidden="true" className={cn("size-5 shrink-0 transition-transform", open && "rotate-180")} />
       </button>
       <div ref={panel} id={`${id}-p`} popover="auto" onBeforeToggle={place} onToggle={(e) => toggled(e.newState === "open")} className="anim-pop fixed inset-auto m-0 flex-col overflow-hidden rounded-lg border border-border-strong bg-surface p-0 text-foreground shadow-2xl open:flex">
         {open && (
@@ -106,7 +106,7 @@ export function Combo({ label, value, onChange, options, hideLabel, className }:
                   {o.group && o.group !== found[i - 1]?.group && <p className="px-2.5 pt-3 pb-1 text-sm font-bold text-muted-foreground">{o.group}</p>}
                   <div id={`${id}-${i}`} role="option" aria-selected={o.value === value} onClick={() => choose(o.value)} onPointerMove={() => i !== at && setAt(i)}
                     className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2.5 py-1.5 font-medium", i === at && "bg-muted", o.value === value && "font-bold text-primary-text")}>
-                    <span className="min-w-0 flex-1">{o.label}</span>{o.note && <span className="shrink-0 text-sm font-semibold text-muted-foreground tabular-nums">{o.note}</span>}{o.value === value && <Check aria-hidden="true" className="size-4.5 shrink-0" />}
+                    {o.icon}<span className="min-w-0 flex-1">{o.label}</span>{o.note && <span className="shrink-0 text-sm font-semibold text-muted-foreground tabular-nums">{o.note}</span>}{o.value === value && <Check aria-hidden="true" className="size-4.5 shrink-0" />}
                   </div>
                 </li>
               ))}

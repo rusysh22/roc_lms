@@ -174,7 +174,7 @@ const id = {
   },
   community: {
     title: "Belajar lebih seru bersama", lead: "Tanya jawab, berbagi trik, dan dapat kabar sesi terbaru.", active: "{n} orang belajar minggu ini", channels: "Pilih tempat berkumpul", empty: "Grup sedang disiapkan. Sampai saat itu, sapa teman belajar di bawah ini.", add: "Tambah grup", signIn: "Masuk dulu", premium: "Khusus akses penuh", top: "Paling rajin minggu ini", topNone: "Belum ada kegiatan minggu ini. Jadilah yang pertama.", board: "Lihat peringkat",
-    join: { whatsapp: "Gabung di WhatsApp", telegram: "Buka di Telegram", discord: "Masuk server Discord", instagram: "Ikuti di Instagram", facebook: "Gabung di Facebook", youtube: "Tonton di YouTube", tiktok: "Ikuti di TikTok", threads: "Ikuti di Threads", x: "Ikuti di X", link: "Buka tautan" },
+    join: { whatsapp: "Gabung di WhatsApp", telegram: "Buka di Telegram", discord: "Masuk server Discord", instagram: "Ikuti di Instagram", facebook: "Gabung di Facebook", youtube: "Tonton di YouTube", tiktok: "Ikuti di TikTok", threads: "Ikuti di Threads", x: "Ikuti di X", linkedin: "Ikuti di LinkedIn", line: "Gabung di LINE", slack: "Masuk ke Slack", signal: "Gabung di Signal", link: "Buka tautan" },
   },
   invoice: {
     title: "Invoice", number: "Nomor invoice", from: "Dari", to: "Ditagihkan kepada", tax: "NPWP", date: "Tanggal", code: "Kode pesanan", status: "Status", about: "Keterangan", amount: "Jumlah", total: "Total", method: "Cara bayar", download: "Unduh invoice", item: "Akses penuh ExcelHack Academy, {period}", periods: { once: "sekali bayar", monthly: "1 bulan", yearly: "1 tahun" },
@@ -366,7 +366,7 @@ const en: Messages = {
   },
   community: {
     title: "Learning is better together", lead: "Ask questions, share tricks, and hear about new sessions first.", active: "{n} people learned this week", channels: "Choose where to meet", empty: "The groups are being prepared. Until then, say hello to fellow learners below.", add: "Add a group", signIn: "Sign in first", premium: "Full access only", top: "Most active this week", topNone: "Nothing yet this week. Be the first.", board: "See the leaderboard",
-    join: { whatsapp: "Join on WhatsApp", telegram: "Open in Telegram", discord: "Enter the Discord server", instagram: "Follow on Instagram", facebook: "Join on Facebook", youtube: "Watch on YouTube", tiktok: "Follow on TikTok", threads: "Follow on Threads", x: "Follow on X", link: "Open the link" },
+    join: { whatsapp: "Join on WhatsApp", telegram: "Open in Telegram", discord: "Enter the Discord server", instagram: "Follow on Instagram", facebook: "Join on Facebook", youtube: "Watch on YouTube", tiktok: "Follow on TikTok", threads: "Follow on Threads", x: "Follow on X", linkedin: "Follow on LinkedIn", line: "Join on LINE", slack: "Enter the Slack", signal: "Join on Signal", link: "Open the link" },
   },
   invoice: {
     title: "Invoice", number: "Invoice number", from: "From", to: "Billed to", tax: "Tax number", date: "Date", code: "Order code", status: "Status", about: "Description", amount: "Amount", total: "Total", method: "Payment method", download: "Download invoice", item: "ExcelHack Academy full access, {period}", periods: { once: "one payment", monthly: "1 month", yearly: "1 year" },

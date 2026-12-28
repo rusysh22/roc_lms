@@ -10,6 +10,7 @@ import { ninjaOf } from "@/content/ninja";
 import type { Locale } from "@/content/types";
 import { fill, messages } from "@/i18n/messages";
 import { clock, when } from "@/lib/day";
+import { channelNames } from "@/lib/talks";
 import { cn } from "@/lib/cn";
 import { addDays, jakartaDay } from "@/lib/progress";
 import { getCatalog } from "@/server/catalog";
@@ -64,7 +65,7 @@ export default async function Page({ params }: Props) {
               const body = (
                 <>
                   <ChannelIcon kind={c.kind} className="absolute -right-7 -bottom-8 size-44 opacity-15 transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6" />
-                  <span className="flex size-14 items-center justify-center rounded-md bg-white text-[var(--cover)]"><ChannelIcon kind={c.kind} className="size-8" /></span>
+                  <span className="flex items-center gap-3.5"><span className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-white text-[var(--cover)] shadow-lg"><ChannelIcon kind={c.kind} className="size-10" /></span><span className="text-lg font-bold">{channelNames[c.kind]}</span></span>
                   <span className="mt-5 text-2xl leading-tight font-bold">{c.name}</span>
                   {c.text && <span className="mt-1.5 max-w-sm font-medium">{c.text}</span>}
                   <span className="mt-auto flex items-center gap-2 pt-6 text-[1.0625rem] font-bold">{c.gate !== "open" && <Lock aria-hidden="true" className="size-4.5" />}{c.gate === "open" ? k.join[c.kind] : c.gate === "sign-in" ? k.signIn : k.premium}<ArrowRight aria-hidden="true" className="size-5 transition-transform group-hover:translate-x-1.5" /></span>

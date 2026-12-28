@@ -359,6 +359,10 @@ a.cert-sheet:hover { transform: translateY(-4px); }
 [data-channel="facebook"] { --cover: #155ec2; }
 [data-channel="youtube"] { --cover: #bd1219; }
 [data-channel="tiktok"], [data-channel="threads"], [data-channel="x"] { --cover: #16181c; }
+[data-channel="linkedin"] { --cover: #0a5fae; }
+[data-channel="line"] { --cover: #067a3a; }
+[data-channel="slack"] { --cover: #4a154b; }
+[data-channel="signal"] { --cover: #2b57c9; }
 [data-channel="link"] { --cover: var(--cover-teal); }
 /* A row of ninjas that peek over the edge. */
 .crowd { display: flex; align-items: flex-end; }

@@ -111,7 +111,7 @@ export type Talk = {
   join: string;
   youtubeId: string;
 };
-export const channelKinds = ["whatsapp", "telegram", "discord", "instagram", "facebook", "youtube", "tiktok", "threads", "x", "link"] as const;
+export const channelKinds = ["whatsapp", "telegram", "discord", "instagram", "facebook", "youtube", "tiktok", "threads", "x", "linkedin", "line", "slack", "signal", "link"] as const;
 export type ChannelKind = (typeof channelKinds)[number];
 export type Channel = { kind: ChannelKind; name: L; text: L; href: string; who: Audience };
 export type Seller = { name: string; address: string; email: string; tax: string };

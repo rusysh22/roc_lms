@@ -120,13 +120,20 @@ test("community links are recognised, saved, and closed to guests", async ({ pag
   await page.goto("/id/admin/community");
   await page.getByRole("button", { name: "Tambah grup" }).click();
   await page.getByLabel(/^Tautan undangan/).last().fill("https://chat.whatsapp.com/undangan-rahasia");
-  await expect(page.getByText("Jenis: WhatsApp").last()).toBeVisible();
-  await page.getByLabel("Nama grup atau saluran").last().fill("Grup Uji Belajar");
-  await page.getByRole("button", { name: "Yang sudah masuk" }).last().click();
+  await expect(page.getByRole("button", { name: "Platform WhatsApp" })).toBeVisible();
+  await page.getByLabel("Nama grup atau saluran").fill("Grup Uji Belajar");
+  await page.getByRole("button", { name: "Yang sudah masuk" }).click();
+  // A short link hides the place, so the owner chooses it.
+  await page.getByRole("button", { name: "Tambah grup" }).click();
+  await page.getByLabel(/^Tautan undangan/).last().fill("https://bit.ly/kanal-uji");
+  await page.getByRole("button", { name: "Platform Situs lain" }).click();
+  await page.getByRole("option", { name: "Telegram" }).click();
+  await page.getByLabel("Nama grup atau saluran").last().fill("Kanal Uji Pendek");
   await page.getByRole("button", { name: "Simpan", exact: true }).click();
   await saved(page);
   await page.goto("/id/community");
   await expect(page.getByRole("link", { name: /Grup Uji Belajar/ })).toHaveAttribute("href", "https://chat.whatsapp.com/undangan-rahasia");
+  await expect(page.getByRole("link", { name: /Telegram.*Kanal Uji Pendek/ })).toHaveAttribute("href", "https://bit.ly/kanal-uji");
   const guest = await (await browser.newContext()).newPage();
   expect(await (await guest.goto("/id/community"))!.text()).not.toContain("undangan-rahasia");
   await expect(guest.getByRole("link", { name: /Grup Uji Belajar.*Masuk dulu/ })).toHaveAttribute("href", /sign-in\?next=/);

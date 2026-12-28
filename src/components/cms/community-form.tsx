@@ -1,15 +1,19 @@
 "use client";
 import { Check, ExternalLink, MessagesSquare, Plus } from "lucide-react";
 import { useState, useTransition } from "react";
-import type { Channel, Locale } from "@/content/types";
+import { channelKinds, type Channel, type ChannelKind, type Locale } from "@/content/types";
 import { fill } from "@/i18n/messages";
-import { channelKind } from "@/lib/talks";
+import { channelKind, channelNames } from "@/lib/talks";
 import { saveCommunity } from "@/server/cms-actions";
 import { ChannelIcon } from "../channel-icon";
+import { Combo } from "../controls";
 import { toast } from "../feedback";
 import { Flow, shift } from "../flow";
 import { Button } from "../ui";
 import { drop, LangSwitch, Move, put, TextL, useCms, useProblem, WhoPick } from "./fields";
+
+/** A recognised address picks the platform. Anything else keeps what the owner chose. */
+const known = (href: string, now: ChannelKind) => { const kind = channelKind(href); return kind === "link" ? now : kind; };
 
 export function CommunityForm({ channels: first }: { channels: Channel[] }) {
   const { c, locale } = useCms();
@@ -43,7 +47,8 @@ export function CommunityForm({ channels: first }: { channels: Channel[] }) {
               <Move at={i} count={list.length} name={x.name[lang] || fill(k.item, { n: i + 1 })} onMove={(by) => move(i, i + by)} onRemove={() => { setKeys(drop(keys, i)); setList(drop(list, i)); }} />
             </div>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <label className="block sm:col-span-2"><span className="mb-1.5 block font-semibold">{k.link}</span><input type="url" required maxLength={500} className="field" value={x.href} placeholder={c.eg.channelLink} onChange={(e) => set(i, { href: e.target.value.trim(), kind: channelKind(e.target.value) })} />{x.href && <span className="mt-1 block text-sm text-muted-foreground">{k.kind}: {k.kinds[x.kind]}</span>}</label>
+              <label className="block"><span className="mb-1.5 block font-semibold">{k.link}</span><input type="url" required maxLength={500} className="field" value={x.href} placeholder={c.eg.channelLink} onChange={(e) => set(i, { href: e.target.value.trim(), kind: known(e.target.value, x.kind) })} /></label>
+              <Combo label={k.kind} value={x.kind} onChange={(kind) => set(i, { kind: kind as ChannelKind })} options={channelKinds.map((v) => ({ value: v, label: channelNames[v] || k.other, icon: <ChannelIcon kind={v} className="size-5" /> }))} />
               <TextL eg="channel" label={k.name} lang={lang} max={60} value={x.name} onChange={(name) => set(i, { name })} />
               <TextL eg="channelText" label={k.text} lang={lang} max={160} value={x.text} onChange={(text) => set(i, { text })} />
               <div className="sm:col-span-2"><WhoPick value={x.who} onChange={(who) => set(i, { who })} /></div>

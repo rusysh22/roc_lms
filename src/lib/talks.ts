@@ -42,8 +42,11 @@ export const youtubeId = (s: string) => /(?:v=|youtu\.be\/|embed\/|shorts\/|live
 const hosts: [RegExp, ChannelKind][] = [
   [/(^|\.)(whatsapp\.com|wa\.me)$/, "whatsapp"], [/(^|\.)(t\.me|telegram\.(me|org))$/, "telegram"], [/(^|\.)(discord\.(gg|com))$/, "discord"], [/(^|\.)instagram\.com$/, "instagram"],
   [/(^|\.)(facebook\.com|fb\.(me|com))$/, "facebook"], [/(^|\.)(youtube\.com|youtu\.be)$/, "youtube"], [/(^|\.)tiktok\.com$/, "tiktok"], [/(^|\.)threads\.(net|com)$/, "threads"], [/(^|\.)(x|twitter)\.com$/, "x"],
+  [/(^|\.)(linkedin\.com|lnkd\.in)$/, "linkedin"], [/(^|\.)line\.me$/, "line"], [/(^|\.)slack\.com$/, "slack"], [/(^|\.)signal\.(group|me|org)$/, "signal"],
 ];
-/** The place is recognised from its address, so the owner only pastes a link. */
+/** Names of the places are the same in every language. A plain link has none. */
+export const channelNames: Record<ChannelKind, string> = { whatsapp: "WhatsApp", telegram: "Telegram", discord: "Discord", instagram: "Instagram", facebook: "Facebook", youtube: "YouTube", tiktok: "TikTok", threads: "Threads", x: "X", linkedin: "LinkedIn", line: "LINE", slack: "Slack", signal: "Signal", link: "" };
+/** The place is recognised from its address, so the owner only pastes a link. Short links need a choice by hand. */
 export function channelKind(href: string): ChannelKind {
   try { const { hostname } = new URL(href.trim()); return hosts.find(([r]) => r.test(hostname))?.[1] ?? "link"; } catch { return "link"; }
 }
