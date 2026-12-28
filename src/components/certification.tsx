@@ -45,7 +45,7 @@ export async function Certification({ user, s, catalog, locale }: { user: { id: 
         <div className="min-w-0 lg:min-h-[32rem]">
           {sheet && (best
             ? <Link href={`/${locale}/certificate/${best.code}`} className="cert-sheet"><CertificateArt shapes={sheet.shapes} label={sheet.label} /></Link>
-            : <><div className="cert-sheet" data-dim=""><CertificateArt shapes={sheet.shapes} label={t.none} /></div><p className="mt-5 flex items-center gap-2.5 text-lg font-bold"><Lock aria-hidden="true" className="vault-gold size-5 shrink-0" />{t.none}</p></>)}
+            : <><div className="cert-sheet" data-dim=""><CertificateArt shapes={sheet.shapes} label={t.none} stamp={t.sample} /></div><p className="mt-5 flex items-center gap-2.5 text-lg font-bold"><Lock aria-hidden="true" className="vault-gold size-5 shrink-0" />{t.none}</p></>)}
           {!mine.length && near && <Button asChild size="lg" variant="light" className="mt-5 max-sm:w-full"><Link href={`/${locale}/learn/${near.c.slug}`}>{near.now ? messages[locale].courses.resume : messages[locale].courses.start}<ArrowRight aria-hidden="true" /></Link></Button>}
           {mine.length > 0 && (
             <>

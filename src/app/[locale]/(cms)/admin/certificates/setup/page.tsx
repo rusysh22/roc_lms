@@ -30,7 +30,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       <div className="[&>header]:pt-0"><PageHead title={c.certs.setup} /></div>
       <CertSetup programs={catalog.programs} signer={catalog.signer} most={most} holders={Object.fromEntries(held.map((h) => [h.courseSlug.slice(programKey("").length), h._count._all]))}
         courses={catalog.all.map((x) => ({ value: x.slug, label: x.title[locale], group: x.kind === "case" ? c.nav.cases : c.nav.courses }))}
-        sample={sheet && <div className="cert-sheet"><CertificateArt shapes={sheet.shapes} label={sheet.label} /></div>} />
+        sample={sheet && <div className="cert-sheet"><CertificateArt shapes={sheet.shapes} label={sheet.label} stamp={messages[locale].cert.sample} /></div>} />
     </div>
   );
 }
