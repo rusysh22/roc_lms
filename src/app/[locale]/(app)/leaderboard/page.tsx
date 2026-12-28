@@ -24,7 +24,7 @@ export default async function Page({ params, searchParams }: Props) {
   const user = await getUser();
   const since = all ? new Date(0) : new Date(`${jakartaDay().slice(0, 7)}-01T00:00:00+07:00`);
   const me = user?.id ?? "";
-  // Top 50, plus the viewer when they rank lower.
+  // Top 50, plus the viewer when they rank lower. Many equal scores never push the viewer off the list.
   const rows = await db().$queryRaw<Row[]>`
     WITH board AS (
       SELECT u.id, u.name, u.avatar,
@@ -36,7 +36,7 @@ export default async function Page({ params, searchParams }: Props) {
     ), ranked AS (
       SELECT *, RANK() OVER (ORDER BY points DESC)::int AS rank FROM board WHERE points > 0
     )
-    SELECT * FROM ranked WHERE rank <= 50 OR id = ${me} ORDER BY rank, name LIMIT 60`;
+    SELECT * FROM (SELECT * FROM ranked WHERE rank <= 50 OR id = ${me} ORDER BY (id = ${me}) DESC, rank, name LIMIT 60) shown ORDER BY rank, name`;
   const medal = ["bg-points text-surface", "bg-border-strong", "bg-points-soft text-points"];
   return (
     <div className="wrap max-w-3xl">
