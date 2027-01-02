@@ -91,7 +91,7 @@ Semua kuncian diperiksa di server melalui `src/server/access.ts`. Ikon gembok di
 | D58 | Pengunjung dikenali dengan kode yang berganti setiap hari, tanpa alamat IP. Permintaan browser untuk tidak dilacak dihormati | Cukup untuk menghitung, tidak cukup untuk mengikuti seseorang |
 | D59 | Asal pertama pendaftar disimpan sekali, hanya untuk akun yang berumur kurang dari sehari | Iklan tidak mendapat nama dari peserta lama yang kebetulan mengkliknya |
 | D60 | Nomor calon pembeli hanya tampil dan terunduh bila orangnya mengizinkan dan tidak di bawah 18 tahun | Izin diperiksa di server, apa pun filter yang dipilih |
-| D61 | Catatan keamanan menyimpan kode dan sebagian alamat jaringan, selama 90 hari. Catatan kunjungan selama 400 hari | Cukup untuk memblokir jaringan di firewall. Setahun lebih supaya bulan yang sama bisa dibandingkan |
+| D61 | Catatan keamanan menyimpan kode dan sebagian alamat jaringan, selama 90 hari. Catatan kunjungan selama 400 hari | Cukup untuk memblokir jaringan di hosting atau firewall. Setahun lebih supaya bulan yang sama bisa dibandingkan |
 | D62 | Halaman keamanan memberi tahu, tidak memblokir. Pembatasan percobaan masuk tetap berjalan sendiri | Blokir otomatis bisa mengunci satu kantor yang berbagi alamat |
 
 ## 3. Batas mesin rumus

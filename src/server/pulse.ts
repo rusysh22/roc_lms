@@ -24,11 +24,12 @@ const home = () => new URL(process.env.BETTER_AUTH_URL ?? "http://localhost").ho
 async function write(headers: Headers, o: Origin, v: { path: string; view: boolean; tried: boolean; member: boolean }) {
   const agent = headers.get("user-agent") ?? "", day = jakartaDay();
   const visitor = scramble("visit", day, ipOf(headers), agent), pricing = v.path === "/pricing";
+  // One trip for both counts, because the database may be in another building.
   await db().$executeRaw`
+    WITH page AS (INSERT INTO "PageDay" (day, path) SELECT ${day}, ${v.path} WHERE ${v.view} ON CONFLICT (day, path) DO UPDATE SET views = "PageDay".views + 1)
     INSERT INTO "Visit" (day, visitor, source, medium, campaign, landing, device, views, tried, pricing, member)
     VALUES (${day}, ${visitor}, ${o.source}, ${o.medium}, ${o.campaign}, ${v.path}, ${deviceKind(agent)}, ${v.view ? 1 : 0}, ${v.tried}, ${pricing}, ${v.member})
     ON CONFLICT (day, visitor) DO UPDATE SET views = LEAST("Visit".views + EXCLUDED.views, 9999), tried = "Visit".tried OR EXCLUDED.tried, pricing = "Visit".pricing OR EXCLUDED.pricing, member = "Visit".member OR EXCLUDED.member`;
-  if (v.view) await db().$executeRaw`INSERT INTO "PageDay" (day, path) VALUES (${day}, ${v.path}) ON CONFLICT (day, path) DO UPDATE SET views = "PageDay".views + 1`;
   await sweep(day);
 }
 
