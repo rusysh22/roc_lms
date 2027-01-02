@@ -5,6 +5,7 @@
 // DEMO_PASSWORD=... npm run db:demo -- --site=preview.example.com
 // Real accounts are never touched: everything here has an id that starts with "demo-".
 import "dotenv/config";
+import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import pg from "pg";
 import { askKeys, asks, type About } from "../src/content/about";
@@ -87,6 +88,11 @@ async function insert(table: string, rows: Record<string, unknown>[]) {
 }
 
 await client.query(`DELETE FROM "User" WHERE id LIKE 'demo-%'`);
+// Page counts hold no names, so the made-up share is taken out again before its visits go.
+await client.query(`UPDATE "PageDay" p SET views = p.views - v.n FROM (SELECT day, landing, SUM(views)::int AS n FROM "Visit" WHERE visitor LIKE 'demo-%' GROUP BY 1, 2) v WHERE p.day = v.day AND p.path = v.landing`);
+await client.query(`DELETE FROM "PageDay" WHERE views <= 0`);
+await client.query(`DELETE FROM "Visit" WHERE visitor LIKE 'demo-%'`);
+await client.query(`DELETE FROM "SecurityEvent" WHERE who LIKE 'demo-%'`);
 await client.query(`DELETE FROM "Course" WHERE slug = ANY($1)`, [SLUGS]);
 await client.query(`DELETE FROM "Exercise" WHERE id = ANY($1)`, [EXERCISES]);
 await client.query(`DELETE FROM "Talk" WHERE slug LIKE 'demo-%'`);
@@ -301,12 +307,43 @@ for (let n = 1; n <= COUNT; n++) {
 }
 
 rows.Certificate.sort((a, b) => (a.issuedAt as Date).getTime() - (b.issuedAt as Date).getTime());
+// Where people came from, and how far the owner is with them.
+const ways: [source: string, medium: string, campaign: string, weight: number][] = [
+  ["direct", "", "", 20], ["google", "", "", 17], ["google", "ads", "kelas-excel-kantor", 8], ["instagram", "", "", 9], ["instagram", "bio", "tautan-bio", 11], ["instagram", "ads", "promo-akhir-tahun", 9],
+  ["tiktok", "post", "pivot-gratis", 12], ["youtube", "post", "tutorial-xlookup", 7], ["whatsapp", "message", "grup-alumni", 5], ["facebook", "", "", 2],
+];
+const way = () => { let at = rnd() * ways.reduce((n, w) => n + w[3], 0); return ways.find((w) => (at -= w[3]) < 0) ?? ways[0]; };
+for (const u of rows.User) {
+  const [source, medium, campaign] = way(), looked = rnd() < 0.45, held = orders.some((o) => o.userId === u.id);
+  Object.assign(u, { origin: rnd() < 0.9 ? { source, medium, campaign } : null, pricingAt: looked || held ? new Date(now - int(1, 30) * 86_400_000) : null, leadStage: rnd() < 0.7 ? "new" : pick(["contacted", "contacted", "interested", "closed"]) });
+}
 await insert("User", rows.User);
 for (const table of ["Account", "LessonProgress", "PracticeProgress", "PointEntry", "ActivityDay", "UserBadge", "Certificate"] as const) await insert(table, rows[table]);
 // Invoice numbers follow the calendar.
 orders.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
 await insert("Order", orders);
 await insert("OrderEvent", events);
+
+// Half a year of visits. Every row is a code that starts with demo-, like all the rest.
+const landings = ["/", "/", "/", "/practice", "/practice", "/pricing", "/courses", "/content", "/functions/vlookup", "/functions/xlookup", "/shortcuts", "/sign-up"];
+const visits = Array.from({ length: 180 }, (_, ago) => Array.from({ length: Math.round((46 - ago * 0.19) * (0.75 + rnd() * 0.5)) }, (_, n) => {
+  const [source, medium, campaign] = way(), landing = pick(landings), tried = landing === "/practice" ? rnd() < 0.7 : rnd() < 0.24;
+  return { day: day(ago), visitor: `demo-${ago}-${n}`, source, medium, campaign, landing, device: rnd() < 0.68 ? "phone" : rnd() < 0.93 ? "computer" : "tablet", views: 1 + Math.floor(rnd() * rnd() * 9), tried, pricing: landing === "/pricing" || rnd() < 0.13, member: rnd() < 0.2 };
+})).flat();
+await insert("Visit", visits);
+await client.query(`INSERT INTO "PageDay" (day, path, views) SELECT day, landing, SUM(views)::int FROM "Visit" WHERE visitor LIKE 'demo-%' GROUP BY 1, 2 ON CONFLICT (day, path) DO UPDATE SET views = "PageDay".views + EXCLUDED.views`);
+// Ordinary noise of the internet, from addresses that are reserved for examples.
+const nets = ["192.0.2.*", "198.51.100.*", "203.0.113.*", "2001:db8:5:*", "2001:db8:9:*"], browsers = ["Chrome, Android", "Chrome, Windows", "Safari, iPhone", "Edge, Windows"];
+const seen = new Set<string>();
+const alarms = Array.from({ length: 150 }, (_, n) => {
+  const kind = lean(["probe", "login", "login", "limit", "cert", "file", "studio"] as const), from = int(0, 4), ago = n < 6 ? 0 : int(1, 60);
+  const at = moment(day(ago)), hour = new Date(Math.floor(at.getTime() / 3600_000) * 3600_000);
+  const target = kind === "probe" ? pick(["wordpress", "wordpress", "env", "php", "git"]) : kind === "login" ? (rnd() < 0.6 ? String(pick(rows.User).id) : "") : kind === "limit" ? pick(["/sign-in/email", "/request-password-reset"]) : kind === "studio" ? String(pick(rows.User).id) : "";
+  return { id: `demo-${n}`, hour, kind, who: `demo-${from}`, target, net: nets[from], device: kind === "probe" ? "" : pick(browsers), hits: kind === "probe" ? int(3, 24) : int(1, 4), lastAt: at };
+}).filter((e) => { const key = [e.hour.getTime(), e.kind, e.who, e.target].join(); return !seen.has(key) && seen.add(key); });
+await insert("SecurityEvent", alarms);
+// One password used in many places. The sessions are already over and their keys are random, so nobody can sign in with them.
+await insert("Session", Array.from({ length: 5 }, (_, n) => ({ id: `demo-session-${n}`, token: randomUUID(), userId: "demo-bulanan", expiresAt: new Date(now - 60_000), createdAt: new Date(now - (n + 1) * 20 * 3600_000), updatedAt: new Date(), ipAddress: `198.51.100.${n + 10}`, userAgent: `Contoh ${n % 3}` })));
 
 // Studio: content in every state the lists and the publishing checks can show.
 const l = (id: string, en: string) => ({ id, en });
