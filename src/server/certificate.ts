@@ -49,9 +49,11 @@ export async function certSheet(cert: Shown, l: Locale) {
     signer: { name: d.signer?.name || "ExcelHack Academy", role: d.signer?.name ? d.signer.role[l] : t.issuer, sign: d.signer?.sign ?? "" },
     code: cert.code, site: `${new URL(url).host}/certificate`, qr: encode(url, { ecc: "M", border: 0 }).data,
   }, measure);
-  return { data: d, no: certNo(cert), title: d.title[l], facts, url, shapes, label: `${d.kind === "program" ? t.titleProgram : t.title}: ${d.title[l]}, ${cert.name}` };
+  return { data: d, no: certNo(cert), trace: `EXCELHACK ACADEMY ${certNo(cert)}`, title: d.title[l], facts, url, shapes, label: `${d.kind === "program" ? t.titleProgram : t.title}: ${d.title[l]}, ${cert.name}` };
 }
 
+/** The clean PDF is for its holder and the owner. Everyone else sees the page, with its watermark. */
+export const mayDownload = (user: { id: string; role: string } | null, cert: { userId: string }) => user !== null && (user.id === cert.userId || user.role === "ADMIN");
 const hex = (c: string) => rgb(...([1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as [number, number, number]));
 export async function certPdf(cert: Shown, l: Locale) {
   const { shapes, title, no } = await certSheet(cert, l);
@@ -75,6 +77,6 @@ export async function certPdf(cert: Shown, l: Locale) {
     // Letters the font does not know would print as empty boxes.
     const safe = [...s.s.normalize("NFC")].map((ch) => (face.hasGlyphForCodePoint(ch.codePointAt(0)!) ? ch : "?")).join("");
     const wide = font.widthOfTextAtSize(safe, s.size);
-    page.drawText(safe, { x: s.at === "middle" ? s.x - wide / 2 : s.at === "end" ? s.x - wide : s.x, y: PAGE.h - s.y, size: s.size, font, color: hex(s.fill) });
+    page.drawText(safe, { x: s.at === "middle" ? s.x - wide / 2 : s.at === "end" ? s.x - wide : s.x, y: PAGE.h - s.y, size: s.size, font, color: hex(s.fill), opacity: s.opacity ?? 1 });
   }
 }

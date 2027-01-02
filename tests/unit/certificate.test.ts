@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { basePrograms, certTiers, type Program } from "@/content/certificates";
 import { seedCourses, seedExercises } from "@/content/seed";
-import { certFile, certNo, certNumberIn, isCertNo, drawCertificate, reached, share, stepsOf, wrapText, type Measure, type Sheet } from "@/lib/certificate";
+import { certFile, certNo, certNumberIn, isCertNo, drawCertificate, lace, reached, share, stepsOf, wrapText, type Measure, type Sheet } from "@/lib/certificate";
 
 const measure: Measure = (s, _f, size) => s.length * size * 0.5;
 const done = { metrics: { courses: 3, studies: 0, solved: 20, lessons: 30 }, finished: ["a"] };
@@ -48,6 +48,21 @@ describe("the drawing", () => {
     const name = "Raden Mas Bambang Kusumawardhana Adiningrat Suryaningrat";
     const shown = texts({ name }).find((s) => s.k === "text" && s.s.startsWith("Raden"));
     expect(shown?.k === "text" && measure(shown.s, "display", shown.size)).toBeLessThanOrEqual(640);
+  });
+  it("repeats holder, code, and number in microprint, always behind the QR code", () => {
+    const shapes = drawCertificate({ ...sheet, name: "Rina Putri", code: "KODE77" }, measure);
+    const tiny = shapes.flatMap((s, i) => (s.k === "text" && s.size < 4 ? [{ s, i }] : []));
+    expect(tiny.length).toBeGreaterThan(25);
+    for (const { s } of tiny) expect(s.s).toContain("RINA PUTRI KODE77 NOMOR 1");
+    expect(Math.max(...tiny.map((x) => x.i))).toBeLessThan(shapes.findIndex((s) => s.k === "path" && s.fill === "#ffffff"));
+    for (const { s } of tiny) expect(measure(s.s, "sans", s.size)).toBeLessThanOrEqual(842 - 2 * 48 - 20);
+  });
+  it("weaves another ribbon for every name and code, and the same one every time", () => {
+    const drawn = (v: Partial<Sheet>) => JSON.stringify(drawCertificate({ ...sheet, ...v }, measure).filter((s) => s.k === "path" && (s.width ?? 1) < 0.5));
+    expect(drawn({})).toBe(drawn({}));
+    expect(drawn({ name: "Rini" })).not.toBe(drawn({}));
+    expect(drawn({ code: "ABD" })).not.toBe(drawn({}));
+    expect(lace("a", 0, 100, 0, 10)).not.toMatch(/NaN/);
   });
   it("wraps and cuts", () => {
     expect(wrapText("satu dua tiga", "text", 10, 45, 2, measure)).toEqual(["satu dua", "tiga"]);
