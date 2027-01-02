@@ -2,6 +2,7 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { db } from "./db";
+import { noteOwner } from "./guard";
 import { mailReady, sendMail } from "./mail";
 
 export const googleReady = () =>
@@ -57,6 +58,17 @@ function create() {
           },
         }
       : {},
+    // Every way of signing in ends here, Google included.
+    databaseHooks: {
+      session: {
+        create: {
+          after: async (session, context) => {
+            const from = context?.headers ?? context?.request?.headers;
+            if (from && (await db().user.count({ where: { id: session.userId, role: "ADMIN" } }))) await noteOwner(session.userId, new Headers(from));
+          },
+        },
+      },
+    },
     session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
     rateLimit: {
       enabled: true,

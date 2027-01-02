@@ -14,6 +14,11 @@ const config: NextConfig = {
       // The menu had another name for a short while.
       { source: "/:l(id|en)/webinars/:path*", destination: "/:l/content/:path*", permanent: true }];
   },
+  // Addresses that only scanners ask for. They are counted on the security page of the studio.
+  async rewrites() {
+    const doors = ["/:at(\\.env.*)", "/:at(\\.git.*)", "/:at(\\.git)/:rest*", "/:at(wp-[a-z-]+.*)", "/:at(wp-admin|wp-includes|wp-content|wordpress|phpmyadmin)/:rest*", "/:at([a-zA-Z0-9_-]+\\.php)"];
+    return { beforeFiles: doors.map((source) => ({ source, destination: "/api/probe?at=:at" })), afterFiles: [], fallback: [] };
+  },
   async headers() {
     return [
       {

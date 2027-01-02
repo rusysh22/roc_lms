@@ -6,6 +6,7 @@ import { after } from "next/server";
 import type { Locale } from "@/content/types";
 import { auth } from "./auth";
 import { db } from "./db";
+import { note } from "./guard";
 import { due, recheckLater } from "./license";
 
 /** Signed-in user, read from the database so role and access are never stale. */
@@ -25,8 +26,16 @@ export async function requireUser(locale: Locale, next: string) {
   if (!user) redirect(`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}${next}`)}`);
   return user;
 }
+/** Written down once per request, although the layout and the page both ask. */
+const refused = cache(async (userId: string) => {
+  const from = await headers();
+  after(() => note("studio", from, userId));
+});
 export async function requireAdmin() {
   const user = await getUser();
-  if (user?.role !== "ADMIN") notFound();
+  if (user?.role !== "ADMIN") {
+    await refused(user?.id ?? "");
+    notFound();
+  }
   return user;
 }
