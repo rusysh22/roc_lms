@@ -42,3 +42,7 @@ Read `docs/PROGRESS.md` first, then the document for the area you touch.
 - The menu for `Talk` rows is called Konten (`/content`). `/webinars` only redirects.
 - Certificate numbers are sequential, so a public search by number always needs the name too (`findCertificate()`).
 - `Site.data` is edited on several pages. Each one saves only its part through `mergeSite()` in `src/server/cms-actions.ts`.
+- Visits are counted only by the site itself (`src/server/pulse.ts`, `Pulse`), never by an outside service. A visitor is a code that changes every day. Never store a visitor's IP address in `Visit` or `SecurityEvent` (`ipOf()`, `scramble()` in `src/server/address.ts`, `netOf()` in `src/lib/guard.ts`).
+- Owners, robots, and browsers that ask not to be tracked are not counted. New public pages need an entry in `sections` (`src/lib/traffic.ts`) and a name in `analytics.web.pageNames`.
+- Security events are written only through `note()` (`src/server/guard.ts`), which never throws. Alarm limits are in `judge()`.
+- Lead signals and their weights are in `src/lib/leads.ts` and add up to 100. Phone numbers leave the server only for people who allowed contact and are not under 18, also in the export.

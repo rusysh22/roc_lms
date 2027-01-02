@@ -87,6 +87,12 @@ Semua kuncian diperiksa di server melalui `src/server/access.ts`. Ikon gembok di
 | D54 | Platform komunitas dikenali dari tautan dan bisa dipilih sendiri | Tautan pendek seperti bit.ly tidak menunjukkan tujuannya |
 | D55 | PDF sertifikat tanpa watermark hanya untuk pemegang dan pemilik situs. Pengunjung lain melihat halaman cek dengan watermark | Orang yang memindai QR tidak ikut mendapat berkas bersih untuk diubah |
 | D56 | Keaslian ditentukan oleh QR dan halaman cek, bukan oleh gambarnya | Gambar apa pun bisa ditiru. Teks mikro dan jalinan garis hanya membuat tiruan lebih mudah terlihat |
+| D57 | Kunjungan dihitung sendiri di database, tanpa Google Analytics | Tidak ada data peserta yang keluar, dan pembayaran bisa dihubungkan dengan asal kunjungannya |
+| D58 | Pengunjung dikenali dengan kode yang berganti setiap hari, tanpa alamat IP. Permintaan browser untuk tidak dilacak dihormati | Cukup untuk menghitung, tidak cukup untuk mengikuti seseorang |
+| D59 | Asal pertama pendaftar disimpan sekali, hanya untuk akun yang berumur kurang dari sehari | Iklan tidak mendapat nama dari peserta lama yang kebetulan mengkliknya |
+| D60 | Nomor calon pembeli hanya tampil dan terunduh bila orangnya mengizinkan dan tidak di bawah 18 tahun | Izin diperiksa di server, apa pun filter yang dipilih |
+| D61 | Catatan keamanan menyimpan kode dan sebagian alamat jaringan, selama 90 hari. Catatan kunjungan selama 400 hari | Cukup untuk memblokir jaringan di firewall. Setahun lebih supaya bulan yang sama bisa dibandingkan |
+| D62 | Halaman keamanan memberi tahu, tidak memblokir. Pembatasan percobaan masuk tetap berjalan sendiri | Blokir otomatis bisa mengunci satu kantor yang berbagi alamat |
 
 ## 3. Batas mesin rumus
 

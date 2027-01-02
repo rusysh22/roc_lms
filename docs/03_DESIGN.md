@@ -118,6 +118,8 @@ Semua memakai CSS `transform` dan `opacity`. Saat `prefers-reduced-motion` aktif
 - Ucapan musiman ada di tombol ninja di samping Semua menu, jadi tidak mengambil tempat dari daftar menu.
 - Contoh sertifikat selalu memakai watermark CONTOH. Sertifikat yang sudah terbit memakai watermark nama situs dan nomornya saat tampil di web.
 - Tiap level sertifikat menambah sesuatu dari level sebelumnya: hijau dengan bingkai anyaman, perak dengan daun laurel dan medali sudut, emas dengan sinar dan pita, lalu hitam dengan tinta emas.
+- Halaman Analitik dimulai dari jawaban, baru rinciannya: empat angka dengan pembanding, atau satu kalimat tentang keadaan situs. Tiap temuan keamanan menyebut apa yang harus dilakukan.
+- Nilai minat calon pembeli selalu disertai alasannya.
 - Latar sertifikat berisi teks mikro dan jalinan garis yang mengikuti nama dan kode pemegangnya.
 - Kartu grup memakai warna dan logo tempatnya melalui `data-channel`.
 

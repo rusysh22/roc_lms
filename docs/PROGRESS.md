@@ -1,6 +1,6 @@
 # Progres
 
-Diperbarui 28 Desember 2026.
+Diperbarui 2 Januari 2027.
 
 ## Rilis 1
 
@@ -43,16 +43,19 @@ Diperbarui 28 Desember 2026.
 | Tombol pintas dan kamus rumus terbatas tanpa akses penuh | Selesai | `round7.spec.ts` |
 | Rincian peserta dan analisa pasar | Selesai | `about.test.ts`, `round7.spec.ts` |
 | Ekspor dan impor soal, kursus, peserta, dan pesanan | Selesai | `workbook.test.ts`, `round7.spec.ts` |
+| Analitik pengunjung: asal, kampanye, perjalanan sampai membayar, pembuat tautan kampanye | Selesai | `traffic.test.ts`, `analytics.spec.ts` |
+| Calon pembeli: nilai minat, tindak lanjut, unduh kontak berizin | Selesai | `traffic.test.ts`, `analytics.spec.ts` |
+| Analitik keamanan: gagal masuk, pemindai, akun dipakai bersama, pertahanan situs | Selesai | `traffic.test.ts`, `analytics.spec.ts` |
 | CMS pemilik: kursus, studi kasus, soal, pesanan, peserta, pengaturan | Selesai | `tests/e2e/cms.spec.ts` |
 
 ## Sebelum dibuka untuk umum
 
 - [ ] Kredensial Google OAuth dan SMTP
 - [ ] Nomor WhatsApp, cara pembayaran, dan identitas di invoice di CMS, menu Pengaturan
-- [ ] `AUTH_PROXY_IP_HEADER` sesuai proxy server
+- [ ] `AUTH_PROXY_IP_HEADER` sesuai proxy server. Tanpa ini, pengunjung dan sumber serangan tidak bisa dibedakan
 - [ ] Teks privasi dan ketentuan ditinjau pemilik. Drafnya sudah tayang
 - [ ] Bila berlangganan: produk Berlanggan, rahasia webhook, dan teks Ketentuan yang masih menyebut sekali bayar
-- [ ] Halaman Privasi yang tayang ditambah penjelasan pertanyaan profil dan nomor WhatsApp. Teks barunya ada di `src/content/seed.ts`
+- [ ] Halaman Privasi yang tayang ditambah penjelasan pertanyaan profil, nomor WhatsApp, catatan kunjungan, dan catatan keamanan. Teks barunya ada di `src/content/seed.ts`
 - [ ] Tautan grup, penanda tangan sertifikat, dan webinar pertama di studio
 - [ ] Materi contoh ditinjau pemilik
 - [ ] Logo SVG asli dan foto pengajar resolusi penuh
@@ -62,6 +65,7 @@ Diperbarui 28 Desember 2026.
 
 - [ ] Pendaftaran dan pengingat email untuk webinar
 - [ ] Pemindahan 47 video ke blok video, bisa lewat CMS
+- [ ] Email ke pemilik saat ada temuan keamanan yang serius
 - [ ] Payment gateway lain, lewat `settleOrder()`
 - [ ] Pengingat email untuk hari beruntun
 
