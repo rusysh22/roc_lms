@@ -29,6 +29,7 @@ test("a milestone certificate is issued, downloaded, renamed, and revoked", asyn
   const pdf = await page.request.get(`/api/certificates/${mine.code}?locale=id`);
   expect(pdf.headers()["content-type"]).toContain("application/pdf");
   expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  await expect(page.locator("[data-trace]")).toContainText("EXCELHACK ACADEMY EHA/");
   expect((await page.request.get("/api/certificates/TIDAKADA")).status()).toBe(404);
 
   const owner = await (await browser.newContext()).newPage();
@@ -209,6 +210,11 @@ test("anyone checks a certificate by code, or by number together with the name",
   await guest.getByLabel(/^Nama pemegang/).fill(" tono  pemegang ");
   await check.click();
   await expect(guest.getByText("Sertifikat ini asli")).toBeVisible();
+  // A visitor sees the page with its watermark, never the clean PDF.
+  await expect(guest.locator("[data-trace]")).toHaveCount(1);
+  await expect(guest.getByRole("link", { name: "Unduh PDF" })).toHaveCount(0);
+  expect((await guest.request.get(`/api/certificates/${code}`)).status()).toBe(403);
+  expect((await page.request.get(`/api/certificates/${code}`)).status()).toBe(200);
   await guest.getByRole("link", { name: "Cek sertifikat lain" }).click();
   await field.fill(code.toLowerCase());
   await check.click();

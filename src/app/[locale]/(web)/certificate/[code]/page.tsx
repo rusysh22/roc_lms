@@ -8,7 +8,7 @@ import { Button, formatDay } from "@/components/ui";
 import type { Locale } from "@/content/types";
 import { messages } from "@/i18n/messages";
 import { jakartaDay } from "@/lib/progress";
-import { certSheet } from "@/server/certificate";
+import { certSheet, mayDownload } from "@/server/certificate";
 import { db } from "@/server/db";
 import { getUser } from "@/server/user";
 
@@ -38,13 +38,13 @@ export default async function Page({ params }: Props) {
         <p className={`flex items-center gap-2.5 text-lg font-bold ${gone ? "text-danger" : "text-on-text"}`}>{gone ? <CircleX aria-hidden="true" className="size-6 shrink-0" /> : <BadgeCheck aria-hidden="true" className="size-6 shrink-0" />}{gone ? t.revoked : t.valid}</p>
         {!gone && (
           <div className="flex flex-wrap gap-2">
-            <Button asChild><a href={`/api/certificates/${code}?locale=${locale}`} download><FileDown aria-hidden="true" />{t.download}</a></Button>
+            {mayDownload(user, cert) && <Button asChild><a href={`/api/certificates/${code}?locale=${locale}`} download><FileDown aria-hidden="true" />{t.download}</a></Button>}
             <CopyLink url={v.url} />
             {user?.id === cert.userId && <Button asChild variant="outline"><a href={linkedin} target="_blank" rel="noopener"><SquareArrowOutUpRight aria-hidden="true" />{t.linkedin}</a></Button>}
           </div>
         )}
       </div>
-      <div className="cert-sheet" data-dim={gone ? "" : undefined}><CertificateArt shapes={v.shapes} label={v.label} /></div>
+      <div className="cert-sheet" data-dim={gone ? "" : undefined}><CertificateArt shapes={v.shapes} label={v.label} trace={v.trace} /></div>
       <section className="no-print panel mt-8 p-5 sm:p-7">
         <div className="flex items-center gap-4"><Seal tier={v.data.tier} /><div><h1 className="text-2xl leading-tight">{v.title}</h1><p className="flex items-center gap-1.5 font-medium text-muted-foreground"><ShieldCheck aria-hidden="true" className="size-4.5" />{t.proof}</p></div></div>
         <div className="mt-5 grid gap-x-10 gap-y-6 md:grid-cols-2">
