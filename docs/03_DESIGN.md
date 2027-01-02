@@ -116,7 +116,9 @@ Semua memakai CSS `transform` dan `opacity`. Saat `prefers-reduced-motion` aktif
 - Sertifikat digambar dari satu daftar bentuk di `src/lib/certificate.ts` untuk layar dan PDF. Hurufnya Libre Caslon dan Schibsted Grotesk.
 - Kartu video memakai thumbnail YouTube lewat server sendiri. Bila gambarnya gagal dimuat, tampil sampul buatan sendiri dengan ninja.
 - Ucapan musiman ada di tombol ninja di samping Semua menu, jadi tidak mengambil tempat dari daftar menu.
-- Contoh sertifikat selalu memakai watermark CONTOH.
+- Contoh sertifikat selalu memakai watermark CONTOH. Sertifikat yang sudah terbit memakai watermark nama situs dan nomornya saat tampil di web.
+- Tiap level sertifikat menambah sesuatu dari level sebelumnya: hijau dengan bingkai anyaman, perak dengan daun laurel dan medali sudut, emas dengan sinar dan pita, lalu hitam dengan tinta emas.
+- Latar sertifikat berisi teks mikro dan jalinan garis yang mengikuti nama dan kode pemegangnya.
 - Kartu grup memakai warna dan logo tempatnya melalui `data-channel`.
 
 ## 8. Ponsel

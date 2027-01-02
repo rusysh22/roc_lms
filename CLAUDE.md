@@ -37,7 +37,8 @@ Read `docs/PROGRESS.md` first, then the document for the area you touch.
 - Certificates are issued only by `issueCertificates()` (`src/server/progress.ts`). One shape list in `src/lib/certificate.ts` draws the page and the PDF. Program ids never change.
 - Webinars and loose videos are `Talk` rows. Rooms, video codes, and group links reach the browser only through `talkView()` and `channelView()` (`src/server/talks.ts`).
 - Content categories belong to the owner (`Site.data.categories`, saved by `saveCategories()`). Pictures of videos go through `/api/talks/[slug]/thumb`. Views and likes are written by `src/server/talk-actions.ts` without touching `Site.version`.
-- Sample certificates always carry the `stamp` watermark. Issued ones and PDFs never do.
+- Certificates on the web always carry a watermark: samples `stamp`, issued ones `trace`. The PDF has none, but only its holder and the owner can download it (`mayDownload()`). Microprint and `lace()` are part of the drawing, so both have them.
+- Certificate levels (`looks` in `src/lib/certificate.ts`) add to each other: emerald, silver with laurel, gold with rays and ribbon, black paper with gold ink. No gradients, because the PDF cannot draw them.
 - The menu for `Talk` rows is called Konten (`/content`). `/webinars` only redirects.
 - Certificate numbers are sequential, so a public search by number always needs the name too (`findCertificate()`).
 - `Site.data` is edited on several pages. Each one saves only its part through `mergeSite()` in `src/server/cms-actions.ts`.

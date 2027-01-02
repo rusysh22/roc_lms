@@ -85,6 +85,8 @@ Semua kuncian diperiksa di server melalui `src/server/access.ts`. Ikon gembok di
 | D52 | Tontonan dihitung saat tombol putar ditekan, sekali sehari per browser, terpisah dari angka YouTube | Tidak butuh kunci API, dan menunjukkan minat peserta di situs ini |
 | D53 | Kategori konten dibuat pemilik. Kategori yang masih dipakai tidak bisa dihapus | Tidak ada konten yang kehilangan kategori |
 | D54 | Platform komunitas dikenali dari tautan dan bisa dipilih sendiri | Tautan pendek seperti bit.ly tidak menunjukkan tujuannya |
+| D55 | PDF sertifikat tanpa watermark hanya untuk pemegang dan pemilik situs. Pengunjung lain melihat halaman cek dengan watermark | Orang yang memindai QR tidak ikut mendapat berkas bersih untuk diubah |
+| D56 | Keaslian ditentukan oleh QR dan halaman cek, bukan oleh gambarnya | Gambar apa pun bisa ditiru. Teks mikro dan jalinan garis hanya membuat tiruan lebih mudah terlihat |
 
 ## 3. Batas mesin rumus
 
