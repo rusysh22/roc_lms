@@ -1,6 +1,7 @@
 "use server";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { lessonKey, lessonsOf, levelPoints, locales } from "@/content/types";
@@ -16,10 +17,12 @@ import { canPractice, canSeeSolution, lessonGate } from "./access";
 import { auth } from "./auth";
 import { getCatalog } from "./catalog";
 import { db } from "./db";
+import { note } from "./guard";
 import { connect, recheck } from "./license";
 import { mailInvoice } from "./invoice";
 import { openOrder } from "./orders";
 import { issueCertificates, reward, snapshot, snapshotOf } from "./progress";
+import { tried } from "./pulse";
 import { getUser } from "./user";
 
 const localeSchema = z.enum(locales);
@@ -37,7 +40,11 @@ export async function checkAnswer(exerciseId: string, input: unknown) {
   if (!ex || !answer.success) return { status: "invalid" as const };
   if (!canPractice(user, ex)) return { status: "locked" as const };
   const result = grade(ex, answer.data);
-  if (!user) return { status: "graded" as const, result, reward: null, attempts: 0, saved: false };
+  if (!user) {
+    const from = await headers();
+    after(() => tried(from));
+    return { status: "graded" as const, result, reward: null, attempts: 0, saved: false };
+  }
 
   const where = { userId_exerciseId: { userId: user.id, exerciseId } };
   const { gained, attempts } = await db().$transaction(async (tx) => {
@@ -136,12 +143,18 @@ export async function findCertificate(text: string, name: string) {
   const [q, who] = [z.string().max(300).parse(text).trim(), z.string().max(120).parse(name)];
   const same = (s: string) => s.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
   const number = isCertNo(q) ? certNumberIn(q) : null;
-  if (number !== null) {
-    const cert = await db().certificate.findUnique({ where: { number } });
-    return cert && certNo(cert) === q.toUpperCase().replaceAll("-", "/") && same(cert.name) === same(who) ? cert.code : null;
-  }
-  const code = (/\/certificate\/([\w-]+)/.exec(q)?.[1] ?? q).toUpperCase();
-  return (await db().certificate.findUnique({ where: { code }, select: { code: true } }))?.code ?? null;
+  const look = async () => {
+    if (number !== null) {
+      const cert = await db().certificate.findUnique({ where: { number } });
+      return cert && certNo(cert) === q.toUpperCase().replaceAll("-", "/") && same(cert.name) === same(who) ? cert.code : null;
+    }
+    const code = (/\/certificate\/([\w-]+)/.exec(q)?.[1] ?? q).toUpperCase();
+    return (await db().certificate.findUnique({ where: { code }, select: { code: true } }))?.code ?? null;
+  };
+  const found = await look();
+  // One miss is a typing mistake. Many from one place is someone guessing numbers.
+  if (!found) { const from = await headers(); after(() => note("cert", from)); }
+  return found;
 }
 
 export async function chooseStart(locale: string, courseSlug: string) {

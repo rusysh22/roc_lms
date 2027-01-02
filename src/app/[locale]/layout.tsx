@@ -5,6 +5,7 @@ import "@fontsource-variable/schibsted-grotesk/wght.css";
 import "@fontsource-variable/martian-mono/wdth.css";
 import { Feedback } from "@/components/feedback";
 import { LocaleProvider } from "@/components/locale";
+import { Pulse } from "@/components/pulse";
 import { isLocale, locales } from "@/content/types";
 import { messages } from "@/i18n/messages";
 import { themeBoot } from "@/lib/theme";
@@ -32,7 +33,7 @@ export default async function RootLayout({ children, params }: Props) {
   return (
     <html lang={locale} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeBoot }} /></head>
-      <body><LocaleProvider locale={locale} languages={languages}>{children}<Feedback /></LocaleProvider></body>
+      <body><LocaleProvider locale={locale} languages={languages}>{children}<Feedback /><Pulse /></LocaleProvider></body>
     </html>
   );
 }

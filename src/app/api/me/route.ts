@@ -17,7 +17,7 @@ export async function GET() {
     db().order.findMany({ ...own, omit: { userId: true, decidedById: true } }),
     db().talkLike.findMany({ ...own, omit: { userId: true } }),
   ]);
-  const { name, email, createdAt, premiumAt, premiumUntil, startCourse, showOnLeaderboard, festive, avatar } = user;
-  const body = { profile: { name, email, createdAt, premiumAt, premiumUntil, startCourse, showOnLeaderboard, festive, avatar }, about: aboutOf(user.about), lessons, practice, points, days, badges, certificates, orders, likes };
+  const { name, email, origin, pricingAt, createdAt, premiumAt, premiumUntil, startCourse, showOnLeaderboard, festive, avatar } = user;
+  const body = { profile: { name, email, origin, pricingAt, createdAt, premiumAt, premiumUntil, startCourse, showOnLeaderboard, festive, avatar }, about: aboutOf(user.about), lessons, practice, points, days, badges, certificates, orders, likes };
   return new Response(JSON.stringify(body, null, 2), { headers: { "Content-Type": "application/json; charset=utf-8", "Content-Disposition": 'attachment; filename="excelhack-data.json"', "Cache-Control": "no-store" } });
 }

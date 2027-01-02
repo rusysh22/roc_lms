@@ -1,6 +1,6 @@
 "use client";
 import {
-  ArrowLeft, Award, BookOpen, BriefcaseBusiness, ChevronsUpDown, ClipboardList, FileSpreadsheet, House, IdCard, Keyboard, LayoutGrid, LogOut, Menu, MessagesSquare, MonitorPlay, PanelLeftClose, PanelLeftOpen,
+  ArrowLeft, Award, BookOpen, BriefcaseBusiness, ChartColumn, ChevronsUpDown, ClipboardList, FileSpreadsheet, House, IdCard, Keyboard, LayoutGrid, LogOut, Menu, MessagesSquare, MonitorPlay, PanelLeftClose, PanelLeftOpen,
   ReceiptText, Settings, SlidersHorizontal, Sigma, Table2, Tag, TrendingUp, Trophy, UsersRound, UserRound, X,
 } from "lucide-react";
 import Link from "next/link";
@@ -37,7 +37,7 @@ export function useMenu(area: Area, user: NavUser) {
     return {
       main: at([
         ["admin", c.nav.home, House, "ink"], ["admin/orders", c.nav.orders, ReceiptText, "ink"], ["admin/courses", c.nav.courses, BookOpen, "ink"],
-        ["admin/cases", c.nav.cases, BriefcaseBusiness, "ink"], ["admin/exercises", c.nav.exercises, ClipboardList, "ink"], ["admin/content", c.nav.content, MonitorPlay, "ink"], ["admin/community", c.nav.community, MessagesSquare, "ink"], ["admin/learners", c.nav.learners, UsersRound, "ink"], ["admin/certificates", c.nav.certificates, Award, "ink"], ["admin/data", c.nav.data, FileSpreadsheet, "ink"], ["admin/settings", c.nav.settings, SlidersHorizontal, "ink"],
+        ["admin/cases", c.nav.cases, BriefcaseBusiness, "ink"], ["admin/exercises", c.nav.exercises, ClipboardList, "ink"], ["admin/content", c.nav.content, MonitorPlay, "ink"], ["admin/community", c.nav.community, MessagesSquare, "ink"], ["admin/learners", c.nav.learners, UsersRound, "ink"], ["admin/certificates", c.nav.certificates, Award, "ink"], ["admin/analytics", c.nav.analytics, ChartColumn, "ink"], ["admin/data", c.nav.data, FileSpreadsheet, "ink"], ["admin/settings", c.nav.settings, SlidersHorizontal, "ink"],
       ]),
       extra: at([["dashboard", c.nav.back, ArrowLeft, "green"]]),
     };

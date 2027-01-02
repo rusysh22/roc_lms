@@ -47,4 +47,4 @@ export function Paged({ size, as: Tag = "ul", className, children }: { size: num
 }
 
 /** Long lists scroll in their own frame, so the title and the filters stay in view. */
-export const ScrollBox = ({ className, ...props }: React.ComponentProps<"div">) => <div data-scroll-box="" className={cn("scroll-box", className)} {...props} />;
+export const ScrollBox = ({ className, ...props }: React.ComponentProps<"div">) => <div data-scroll-box="" className={cn("scroll-box relative", className)} {...props} />;

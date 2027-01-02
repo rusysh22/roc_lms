@@ -45,6 +45,12 @@ model User {
   about             Json?
   /// Private note of the owner. Never shown to the learner.
   ownerNote         String    @default("")
+  /// Where this learner came from, kept once at sign-up. See Origin in src/lib/traffic.ts.
+  origin            Json?
+  /// Last time the prices were opened while signed in.
+  pricingAt         DateTime? @db.Timestamptz(3)
+  /// How far the owner is with this lead, one of `leadStages` in src/lib/leads.ts.
+  leadStage         String    @default("new")
 
   sessions     Session[]
   accounts     Account[]
@@ -299,4 +305,50 @@ model Site {
   id      Int  @id @default(1)
   version Int  @default(1)
   data    Json
+}
+
+/// One visitor on one day. The code changes every day, so nobody can be followed from day to day.
+model Visit {
+  /// Calendar day in Asia/Jakarta, YYYY-MM-DD.
+  day      String
+  visitor  String
+  source   String
+  medium   String  @default("")
+  campaign String  @default("")
+  landing  String
+  device   String
+  views    Int     @default(1)
+  /// Answered a question without an account.
+  tried    Boolean @default(false)
+  pricing  Boolean @default(false)
+  member   Boolean @default(false)
+
+  @@id([day, visitor])
+}
+model PageDay {
+  day   String
+  path  String
+  views Int    @default(1)
+
+  @@id([day, path])
+}
+
+/// Something worth knowing about safety. Repeats within the same hour raise `hits`, so an attack never fills the table.
+model SecurityEvent {
+  id     String   @id @default(cuid())
+  hour   DateTime @db.Timestamptz(3)
+  /// One of `guardKinds` in src/lib/guard.ts.
+  kind   String
+  /// Scrambled address, only used to see that two events came from the same place.
+  who    String
+  /// The account or the door that was tried.
+  target String   @default("")
+  /// The address without its last part.
+  net    String   @default("")
+  device String   @default("")
+  hits   Int      @default(1)
+  lastAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([hour, kind, who, target])
+  @@index([lastAt])
 }

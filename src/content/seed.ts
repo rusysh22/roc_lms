@@ -26,18 +26,22 @@ Jawaban tentang dirimu bila kamu mengisinya, seperti kesibukan, bidang, usia, ko
 Nomor WhatsApp hanya disimpan bila kamu mengizinkan kami menghubungimu.
 Catatan pengelola tentang bantuan yang pernah kamu minta.
 Alamat IP dan jenis browser untuk menjaga keamanan sesi masuk.
+Kunjungan ke situs ini, seperti halaman yang dibuka, asal kunjungan, dan jenis perangkat. Pengunjung dicatat dengan kode acak yang berganti setiap hari, tanpa alamat IP. Catatannya dihapus setelah 400 hari.
+Untuk pemilik akun, asal kunjungan pertama dan kapan terakhir membuka halaman harga.
+Catatan keamanan, seperti gagal masuk, dengan sebagian alamat jaringan. Dihapus setelah 90 hari.
 
 # Untuk apa data dipakai
 Menyimpan kemajuanmu, membuka akses yang sudah dibeli, dan menerbitkan sertifikat.
 Memahami siapa yang belajar di sini, supaya materi dan penawaran kami sesuai.
-Kami tidak menjual data dan tidak memasang iklan.
+Menawarkan akses penuh kepada orang yang mengizinkan kami menghubunginya.
+Kami menghitung kunjungan sendiri, tanpa layanan analitik lain. Kami tidak menjual data dan tidak memasang iklan.
 
 # Yang bisa dilihat orang lain
 Nama, level, dan poinmu tampil di peringkat. Kamu bisa menyembunyikannya di pengaturan.
 Sertifikat bisa dibuka siapa saja yang memiliki kodenya.
 
 # Cookie
-Kami memakai cookie untuk menjaga kamu tetap masuk dan mengingat ukuran menu. Pilihan tema disimpan di browsermu.
+Kami memakai cookie untuk menjaga kamu tetap masuk dan mengingat ukuran menu. Pilihan tema disimpan di browsermu. Asal kunjunganmu disimpan di browser selama 30 hari. Bila browsermu meminta tidak dilacak, kunjunganmu tidak dicatat.
 
 # Menghapus data
 Hubungi pengelola dari email yang terdaftar untuk meminta salinan atau penghapusan data.`,
@@ -48,18 +52,22 @@ Answers about yourself if you give them, such as occupation, field, age, city, a
 Your WhatsApp number, only if you allow us to contact you.
 Notes by the owner about help you asked for.
 IP address and browser type to keep your session secure.
+Visits to this site, such as pages opened, where the visit came from, and the type of device. A visitor is a random code that changes every day, without an IP address. These records are deleted after 400 days.
+For account holders, where the first visit came from and when the pricing page was last opened.
+Security records, such as failed sign-ins, with part of the network address. Deleted after 90 days.
 
 # How we use it
 To save your progress, open the access you bought, and issue certificates.
 To understand who learns here, so our lessons and offers fit.
-We do not sell data and we do not show ads.
+To offer full access to people who allowed us to contact them.
+We count visits ourselves, without another analytics service. We do not sell data and we do not show ads.
 
 # What others can see
 Your name, level, and points appear on the leaderboard. You can hide them in settings.
 Anyone with a certificate code can open that certificate.
 
 # Cookies
-We use cookies to keep you signed in and to remember the size of the menu. Your theme choice stays in your browser.
+We use cookies to keep you signed in and to remember the size of the menu. Your theme choice stays in your browser. Where your visit came from stays in your browser for 30 days. If your browser asks not to be tracked, your visits are not recorded.
 
 # Deleting your data
 Contact the owner from your registered email to ask for a copy or for deletion.`,

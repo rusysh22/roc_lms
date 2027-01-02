@@ -8,6 +8,7 @@ import { evaluateSheet, formatValue } from "@/lib/sheet/engine";
 import { grade } from "@/lib/sheet/grade";
 import { addr, colName, parseAddr } from "@/lib/sheet/parser";
 import { useLocale } from "./locale";
+import { pulse } from "./pulse";
 import { Steps } from "./showcase";
 import { Button, Rich } from "./ui";
 
@@ -59,7 +60,7 @@ export function CheckDemo() {
         <div>
           <div role="radiogroup" aria-label={d.title[locale]} className="grid gap-2">
             {d.options.map((o, i) => (
-              <button key={o} type="button" role="radio" aria-checked={choice === i} onClick={() => setChoice(i)} className={cn("mono min-h-12 rounded-md border border-border-strong px-4 text-left text-sm break-all transition-colors hover:border-foreground", choice === i && (result.ok ? "border-primary bg-primary-soft" : "border-danger bg-danger-soft"))}>{o}</button>
+              <button key={o} type="button" role="radio" aria-checked={choice === i} onClick={() => { setChoice(i); if (choice === null) pulse(true); }} className={cn("mono min-h-12 rounded-md border border-border-strong px-4 text-left text-sm break-all transition-colors hover:border-foreground", choice === i && (result.ok ? "border-primary bg-primary-soft" : "border-danger bg-danger-soft"))}>{o}</button>
             ))}
           </div>
           <div aria-live="polite" className="mt-5 min-h-28">
