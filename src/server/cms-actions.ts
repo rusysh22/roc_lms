@@ -6,6 +6,7 @@ import { programKey, type Program, type Signer } from "@/content/certificates";
 import { locales, type Category, type Channel, type Course, type Exercise, type SiteData, type Talk } from "@/content/types";
 import { periods } from "@/lib/billing";
 import { methods } from "@/lib/invoice";
+import { leadStages } from "@/lib/leads";
 import { jakartaDay } from "@/lib/progress";
 import { readFilters, type LearnerFilters } from "@/lib/learner-filters";
 import { getPlans } from "./berlanggan";
@@ -255,6 +256,12 @@ export async function addLearner(l: string, input: z.input<typeof newLearner>): 
   return made ? { ok: true, data: made } : fail("email");
 }
 
+/** How far the owner is with a lead. */
+export async function setLeadStage(userId: string, stage: string) {
+  await requireAdmin();
+  await db().user.update({ where: { id: z.string().max(80).parse(userId) }, data: { leadStage: z.enum(leadStages).parse(stage) } });
+  refresh();
+}
 /** The owner's private note about a learner. */
 export async function saveNote(userId: string, note: string) {
   await requireAdmin();

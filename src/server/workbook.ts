@@ -52,6 +52,18 @@ function dataSheet(book: ExcelJS.Workbook, name: string, columns: Column[], rows
   });
 }
 
+/** One plain table. Every value stays text, so a name can never become a formula. */
+export async function writeList(name: string, columns: string[], rows: string[][]) {
+  const book = new ExcelJS.Workbook();
+  book.creator = "ExcelHack Academy";
+  const ws = book.addWorksheet(name, { views: [{ state: "frozen", xSplit: 1, ySplit: 1 }], properties: { tabColor: { argb: GOLD } } });
+  ws.columns = columns.map((c, i) => ({ width: Math.min(40, Math.max(c.length, ...rows.slice(0, 200).map((r) => r[i].length)) + 4) }));
+  head(ws.addRow(columns));
+  for (const r of rows) ws.addRow(r);
+  ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: columns.length } };
+  return Buffer.from(await book.xlsx.writeBuffer());
+}
+
 /** A workbook that explains itself: the guide first, then the data, then every allowed value. */
 export async function writeBook(kind: DataKind, sheets: Sheets, l: Locale, exercises: { id: string; title: string }[] = []) {
   const book = new ExcelJS.Workbook();
